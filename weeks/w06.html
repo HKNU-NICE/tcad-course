@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6주차 MOSFET 소자 시뮬레이션 · TCAD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/style.css"><script defer src="../assets/site.js"></script>
+</head><body>
+<header class="top"><div class="wrap"><a class="brand" href="../index.html">TCAD<span>소자 시뮬레이션과 설계</span></a>
+<button class="menu" type="button" aria-label="메뉴">☰</button><nav><a href="../index.html">홈</a><a href="../schedule.html" class="on">주차별 일정</a><a href="../labs.html">실습</a><a href="../projects.html">프로젝트</a><a href="../grading.html">평가</a><a href="../ai.html">AI 활용</a><a href="../start.html">시작하기</a></nav></div></header>
+<div class="wrap main"><main><div class="crumb"><a href="../schedule.html">주차별 일정</a> › 6주차</div><h1>6주차  MOSFET 소자 시뮬레이션</h1><p class="sub">이론: Id-Vg·Id-Vd, Vt·SS·DIBL, 단채널효과 · 실습/활동: 실습 4</p><div class="actions"><a class="btn" href="../lectures/w06.html">▶ 강의 슬라이드 (나레이션)</a><a class="btn" href="../labs/lab4.html">실습 4 따라하기</a></div><div class="box goals"><div class="boxt">학습 목표</div><ul><li>MOSFET의 4단자 구조와 NMOS의 반전층 형성 원리를 설명할 수 있다.</li><li>전달특성에서 문턱전압을 선형외삽법과 일정전류법으로 추출할 수 있다.</li><li>서브문턱 기울기 SS를 정의하고 상온 이상값 60 mV/dec의 유래를 설명할 수 있다.</li><li>출력특성에서 선형영역, 포화영역, 핀치오프, 채널길이변조를 읽을 수 있다.</li><li>단채널효과와 DIBL을 정량적으로 계산할 수 있다.</li><li>Victory Device 덱으로 Id-Vg와 Id-Vd를 직접 계산하고, 추출한 지표의 물리적 의미와 회로적 의미를 해석할 수 있다.</li></ul></div><h2>이 주의 내용</h2><ol class='outline'><li>6.1 MOSFET의 구조와 동작</li><li>6.2 전달특성 Id-Vg</li><li>6.3 서브문턱 영역과 SS</li><li>6.4 출력특성 Id-Vd</li><li>6.5 단채널효과와 DIBL</li><li>6.6 MOS 반전과 에너지 밴드</li><li>6.7 실습: Id-Vg와 Id-Vd의 계산과 지표 추출</li><li>6.8 추출 파라미터의 의미</li><li>실습 4  MOSFET 전달·출력 특성</li></ol><div class="aibox"><h2 id="ai-활용-이론-학습-mosfet-특성과-추출-파라미터">AI 활용 이론 학습: MOSFET 특성과 추출 파라미터</h2>
+<p>이 주차에서 다룬 MOSFET의 전류식과 Vt, SS, DIBL 같은 지표는 교과서에 널리 실려 있어 생성형 AI가 막힘없이 설명한다. 그러나 AI는 식의 분자와 분모를 바꾸거나, 추출 조건(Vd)을 빠뜨리거나, 다른 도구의 덱 문법을 섞는 실수를 자주 한다. 원칙은 앞의 두 장과 같다. 해석·설계는 내가 하고, AI는 리뷰·검증 파트너다. 혼자 먼저 풀고 나서 AI의 답을 감별한다. 판정 근거는 ① 이 주차의 식·가정·물리, ② 시뮬레이션 결과(로그, 구조, EXTRACT 값), ③ Victory 매뉴얼·덱 문법, ④ 원출처 문헌·측정 데이터의 네 가지뿐이며, &#x27;AI가 그렇다고 했다&#x27;는 근거가 아니다.</p>
+<h3 id="혼자-먼저-풀기">혼자 먼저 풀기</h3>
+<p>6주차 강의를 덮고 다음 질문에 답을 쓴다. 질문: &#x27;이 주차의 예제 NMOS(채널 도핑 10¹⁷ cm⁻³, tox = 8 nm, 게이트 일함수 4.5 eV)에서 SS의 이론식을 쓰고, SS를 줄이려면 산화막 두께를 어느 쪽으로 바꾸어야 하는지 밝혀라. Lg = 0.2 µm 소자의 Vt가 Vd = 0.05 V에서 0.425 V, Vd = 1.0 V에서 0.303 V일 때 DIBL을 구하라. 끝으로 Vd = 0.1 V에서 Id-Vg를 계산하는 Victory Device 해석부를 써라.&#x27; 식에는 각 기호의 뜻을, 계산에는 단위를 적는다.</p>
+<h3 id="ai-답-감별">AI 답 감별</h3>
+<p>코드 6.1는 같은 질문에 AI가 낼 법한 답을 흉내 내어 교수자가 작성한 예시이다. 실제 AI의 출력이 아니며, 이 주차에서 흔히 나오는 유형의 오류가 3개 들어 있다. AI를 쓰지 말고 오류를 모두 찾아 표 6.1에 적는다. 각 오류마다 반박 근거가 ①~④ 가운데 무엇인지 절, 식, 표, 그림 번호를 들어 밝힌다. 맞는 문장을 틀렸다고 지적한 경우도 오답으로 친다.</p>
+<div class="code"><div class="cap"><b>코드 6.1</b> 감별 연습용 &#x27;AI가 낼 법한 답&#x27;. 교수자가 AI의 답을 흉내 내어 작성하였고 오류 3개를 일부러 넣었다.<button class="copy" type="button">복사</button></div><pre><code>[AI가 낼 법한 답 - 교수자 작성 예시, 오류 3개 포함]
+1. 서브문턱 전류는 표면전위에 지수적으로 의존하므로 SS = (kT/q) ln10 x m이고,
+   상온에서 m = 1일 때의 약 60 mV/dec가 하한이다.
+2. 바디 팩터는 m = 1 + Cox/Cdep이다. 따라서 산화막을 두껍게 하면 Cox가 작아져
+   m이 1에 가까워지고 SS가 좋아진다.
+3. DIBL = (Vt,lin - Vt,sat)/(Vd,high - Vd,low)
+        = (0.425 - 0.303) V / 1.0 V = 122 mV/V.
+   같은 구조의 Lg = 0.5 um 소자는 DIBL이 19 mV/V로 작아 단채널효과가 약하다.
+4. 해석부(구조와 모델 정의는 생략):
+go atlas
+# structure, contacts and models omitted
+SOLVE init
+SOLVE vdrain=0.05
+SOLVE vdrain=0.1
+LOG outfile=mos_dev_idvg.log
+SOLVE vgate=0.0
+SOLVE vstep=0.05 vfinal=2.0 name=gate
+LOG off</code></pre></div>
+<div class="tbl"><div class="cap"><b>표 6.1</b> AI 답 감별 기록표. 오류 하나에 한 줄씩 적는다.</div><table><thead><tr><th>위치</th><th>무엇이 틀렸나</th><th>왜 틀렸나 (근거 ①~④와 출처)</th><th>확인 방법</th></tr></thead><tbody><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr></tbody></table></div>
+<p>식과 설계 방향의 오류는 6주차 강의, 강의의 표「추출 파라미터의 물리적 의미, 조절 손잡이, 회로 영향」으로 반박할 수 있다(①). 계산의 오류는 같은 식에 이 주차의 값을 다시 넣어 확인하고(①), 강의의 그림「DIBL의 의미」에 적힌 시뮬레이션 값과 대조한다(②). 덱의 오류는 강의의 표「실행과 물리 관련 명령」와 Victory 매뉴얼로 확인한다(③).</p>
+<h3 id="ai-유도-검증-선형영역과-포화영역의-전류식">AI 유도 검증: 선형영역과 포화영역의 전류식</h3>
+<p>식 \(Q_{inv} \approx -C_{ox}\,(V_g - V_t),\qquad C_{ox} = \frac{\varepsilon_{ox}}{t_{ox}}\)에서 출발하여 식 \(I_d \approx \mu C_{ox}\frac{W}{L}\left[(V_g-V_t)V_d - \frac{V_d^{2}}{2}\right]\)와 \(I_{dsat} \approx \frac{1}{2}\mu C_{ox}\frac{W}{L}(V_g-V_t)^{2}\)을 먼저 혼자 유도한다. 채널 위치 x의 전위 V(x)를 넣어 반전층 전하를 쓰고, 드리프트 전류를 채널 길이 방향으로 0에서 L까지 적분한 뒤, 핀치오프 조건 \(V_{dsat} = V_g - V_t\)을 대입하는 순서이다. 이어서 식 \(I_d \approx \mu C_{ox}\frac{W}{L}\left[(V_g-V_t)V_d - \frac{V_d^{2}}{2}\right]\)에서 선형외삽 절편이 Vt + Vd/2에 놓이는 이유(\(V_t = V_{g,\mathrm{int}} - \frac{V_d}{2},\qquad V_{g,\mathrm{int}} = V_{g}^{*} - \frac{I_d(V_g^{*})}{g_{m,max}}\))와 식 \(g_m = \mu_{eff}\,C_{ox}\frac{W}{L}V_d\quad\Longrightarrow\quad \mu_{eff} = \frac{g_{m,max}\,L}{C_{ox}\,W\,V_d}\)도 유도한다. 자기 유도를 마친 뒤 코드 6.2로 AI에게 같은 유도를 시키고 비교한다.</p>
+<div class="code"><div class="cap"><b>코드 6.2</b> MOSFET 전류식 유도를 요청하는 질의 양식. 단계마다 가정을 따로 적게 한다.<button class="copy" type="button">복사</button></div><pre><code>장채널 NMOS에서 반전층 전하 Qinv = -Cox(Vg - Vt)를 출발점으로
+선형영역 전류식과 포화영역 전류식을 유도하라.
+각 단계마다 (쓴 식) (그 단계에서 들인 가정)을 따로 적어라.
+선형영역 Id-Vg의 최대 기울기 접선이 Id = 0과 만나는 Vg가
+Vt가 아니라 Vt + Vd/2인 이유를 식으로 보여라.
+이 식들이 짧은 채널이나 고전계에서 맞지 않게 되는 이유를 적어라.</code></pre></div>
+<ol><li>AI의 각 단계를 자기 유도와 나란히 놓고 적분 구간, 부호, Vd²/2 항이 나오는 과정을 확인한다(①). 틀린 단계는 번호와 함께 기록한다.</li><li>AI가 적은 가정에 점진적 채널 근사, 일정한 이동도, 장채널, 드리프트 전류만 고려함이 들어 있는지 본다(①). 이 주차의 덱이 fldmob과 cvt를 켜므로 실제 시뮬레이션은 일정 이동도 가정과 다르다는 점을 6주차 강의와 연결한다.</li><li>6주차 강의의 Id-Vd 곡선에서 실제 포화가 Vdsat = Vg − Vt보다 낮은 Vd에서 시작되는지 확인하고, 그 원인을 유도의 가정과 연결한다(②).</li><li>식 \(g_m = \mu_{eff}\,C_{ox}\frac{W}{L}V_d\quad\Longrightarrow\quad \mu_{eff} = \frac{g_{m,max}\,L}{C_{ox}\,W\,V_d}\)에 6주차 강의의 값(gm,max = 19.7 µS/µm, L = 0.5 µm, Cox = 4.3×10⁻⁷ F/cm², Vd = 0.05 V)을 넣어 유효 이동도를 직접 계산하고, 이 주차의 값(약 460 cm²/V·s)과 비교한다(①, ②). 단위 환산 과정을 모두 적는다.</li><li>AI에게 Vt의 전압 예산(\(V_t = V_{FB} + 2\varphi_F + \frac{Q_{dep}}{C_{ox}},\qquad Q_{dep} = qN_A W_{dm},\quad W_{dm} = \sqrt{\frac{2\varepsilon_s(2\varphi_F)}{qN_A}}\), \(V_{FB} = \Phi_M - \left(\chi_{Si} + \frac{E_g}{2q} + \varphi_F\right) = 4.5 - (4.17 + 0.54 + 0.41) = -0.62\ \mathrm{V}\))도 계산하게 했다면, AI가 쓴 밴드갭 값이 이 주차가 쓴 값과 같은지 확인한다. 값이 다르면 결과가 강의의 그림「Vt의 전압 예산」과 얼마나 달라지는지 직접 계산하여 적는다(①).</li></ol>
+<h3 id="ai에게-리뷰-받기">AI에게 리뷰 받기</h3>
+<p>감별 기록표와 자기 유도를 모두 마친 뒤에만 코드 6.3로 AI의 리뷰를 받는다. AI가 Ion이나 Ioff를 말할 때는 어느 Vd에서의 값인지 반드시 확인한다. 이 주차의 예제에서 Vd = 0.1 V의 52 µA/µm와 Vd = 1.0 V의 253 µA/µm는 조건이 다른 숫자이다(6주차 강의). AI의 지적도 ①~④로 판정해야 할 주장이다.</p>
+<div class="code"><div class="cap"><b>코드 6.3</b> 자기 감별 결과와 유도를 리뷰받는 질의 양식. 지적만 받는다.<button class="copy" type="button">복사</button></div><pre><code>아래는 내가 혼자 작성한 (1) 오류 감별 결과와 (2) MOSFET 전류식 유도이다.
+[내 감별 기록표]
+[내 유도]
+
+규칙:
+1. 고친 전체 답은 주지 말고 지적만 해라.
+2. 지적은 많아야 5개, 각각 (어디가) (무엇이) (왜) (어떤 식·시뮬레이션으로 확인할 수 있는지)를 적어라.
+3. 확신이 없으면 &#x27;불확실&#x27;이라고 표시해라.
+4. 전류나 문턱전압을 말할 때는 바이어스 조건(Vg, Vd)과 단위를 함께 적어라.
+5. 덱에 관한 지적은 Silvaco Victory Device 문법 기준으로만 하고 Atlas 문법은 쓰지 마라.</code></pre></div>
+<div class="box tip"><div class="boxt">실무 팁</div><p>단위: 2차원 시뮬레이션의 전류는 µA/µm, SS는 mV/dec, DIBL은 mV/V, Cox는 F/cm², 이동도는 cm²/V·s이다.</p><p>부호: 식 강의의 그림「DIBL의 의미」은 Vt가 높은 Vd에서 낮아질 때 양수가 되도록 정의되어 있다. 분모가 두 Vd의 차이인지 확인한다.</p><p>자릿수: SS가 60 mV/dec보다 작게 나오거나, 온·오프 비가 이 주차의 값(약 10¹⁰)과 자릿수가 크게 다르면 계산이나 조건을 다시 본다.</p><p>가정: 식 \(I_d \approx \mu C_{ox}\frac{W}{L}\left[(V_g-V_t)V_d - \frac{V_d^{2}}{2}\right]\)와 \(I_{dsat} \approx \frac{1}{2}\mu C_{ox}\frac{W}{L}(V_g-V_t)^{2}\)은 장채널·일정 이동도, 식 \(V_t = V_{FB} + 2\varphi_F + \frac{Q_{dep}}{C_{ox}},\qquad Q_{dep} = qN_A W_{dm},\quad W_{dm} = \sqrt{\frac{2\varepsilon_s(2\varphi_F)}{qN_A}}\)는 1차원 장채널 식이다. Lg = 0.2 µm처럼 짧은 채널의 Vt 롤오프와 DIBL은 이 식으로 나오지 않는다(6주차 강의).</p><p>문법: 덱은 GO victorydevice로 시작하고, LOG는 스윕 바로 앞에서 켠다(6주차 강의). go atlas 같은 다른 도구의 문법이 섞이지 않았는지 본다.</p></div>
+<p>AI를 쓴 뒤에는 그 주의 &#x27;AI 사용 기록&#x27;에 물은 것, 받아들인 것, 틀린 것과 그것을 알아챈 근거(①~④)를 적는다. 이 기록은 형성 평가 자료이며 별도로 채점하지 않는다. AI에게는 개인정보, 시험 문제, 과제의 답을 보내지 않는다.</p></div></main></div>
+<footer><div class="wrap">TCAD를 이용한 반도체 소자 시뮬레이션과 설계 · AX 교과목 (AI 활용 학습·AI 채점 피드백) · 생성 2026-12-03</div></footer>
+</body></html>

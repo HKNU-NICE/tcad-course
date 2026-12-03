@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시작하기 · TCAD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="assets/style.css"><script defer src="assets/site.js"></script>
+</head><body>
+<header class="top"><div class="wrap"><a class="brand" href="index.html">TCAD<span>소자 시뮬레이션과 설계</span></a>
+<button class="menu" type="button" aria-label="메뉴">☰</button><nav><a href="index.html">홈</a><a href="schedule.html">주차별 일정</a><a href="labs.html">실습</a><a href="projects.html">프로젝트</a><a href="grading.html">평가</a><a href="ai.html">AI 활용</a><a href="start.html" class="on">시작하기</a></nav></div></header>
+<div class="wrap main"><main><h1>시작하기</h1>
+<h2>1. Silvaco Victory 환경</h2><ul>
+<li>학교 실습실 PC 또는 원격 환경의 Silvaco Victory(DeckBuild, Victory Visual, TonyPlot)를 쓴다. 라이선스는 학교 서버에서 받는다.</li>
+<li>덱 실행: DeckBuild에서 파일을 열고 ▶Run(F9). 한 단계씩 따라 할 때는 실행할 줄까지 선택해 실행한다.</li>
+<li>헤드리스 실행: <code>deckbuild -ascii -run deck.in -outfile run.log</code></li>
+<li>덱 파일은 ASCII 문자만 쓴다. 한글 주석은 줄바꿈을 깨뜨려 뒤의 명령이 실행되지 않는다.</li></ul>
+<h2>2. GitHub 계정과 Classroom</h2><ol class="flow">
+<li>GitHub 계정을 만든다(학교 이메일 권장). 첫 과제 링크를 누를 때 명단에서 본인 학번을 고른다.</li>
+<li>과제 링크를 누르면 개인(기말은 팀) 저장소가 만들어진다. README에 단계별 안내가 있다.</li>
+<li>결과 파일 올리기: git이 익숙하면 clone → 파일 복사 → commit·push. 익숙하지 않으면 웹 화면에서 <b>Add file → Upload files</b>로 <code>submission/</code>에 올리고, <code>report.md</code>는 웹에서 연필 아이콘으로 고친다.</li>
+<li>몇 분 뒤 <b>Actions</b> 탭이 초록색이 되고 <code>feedback/REPORT.md</code>가 생긴다. 빨간색이면 로그를 열어 원인을 확인한다(파일 이름 오류가 가장 흔하다).</li></ol>
+<h2>3. 자주 묻는 질문</h2><ul>
+<li><b>몇 번 제출할 수 있나?</b> 마감 전까지 제한 없다. 마지막 push가 채점된다.</li>
+<li><b>점수가 0점인데 결과는 맞다.</b> 보고서의 '자동 채점 항목' 근거 열을 본다. 파일 이름·열 이름·단위가 다르면 추출이 실패한다.</li>
+<li><b>AI를 써도 되나?</b> 된다. <a href="ai.html">AI 활용 원칙</a>을 따르고 반드시 기록한다.</li></ul></main></div>
+<footer><div class="wrap">TCAD를 이용한 반도체 소자 시뮬레이션과 설계 · AX 교과목 (AI 활용 학습·AI 채점 피드백) · 생성 2026-12-03</div></footer>
+</body></html>

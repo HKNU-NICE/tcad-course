@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>16주차 혼합모드 시뮬레이션 · TCAD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/style.css"><script defer src="../assets/site.js"></script>
+</head><body>
+<header class="top"><div class="wrap"><a class="brand" href="../index.html">TCAD<span>소자 시뮬레이션과 설계</span></a>
+<button class="menu" type="button" aria-label="메뉴">☰</button><nav><a href="../index.html">홈</a><a href="../schedule.html" class="on">주차별 일정</a><a href="../labs.html">실습</a><a href="../projects.html">프로젝트</a><a href="../grading.html">평가</a><a href="../ai.html">AI 활용</a><a href="../start.html">시작하기</a></nav></div></header>
+<div class="wrap main"><main><div class="crumb"><a href="../schedule.html">주차별 일정</a> › 16주차</div><h1>16주차  혼합모드 시뮬레이션</h1><div class="actions"><a class="btn" href="../lectures/w16.html">▶ 강의 슬라이드 (나레이션)</a></div><div class="box goals"><div class="boxt">학습 목표</div><ul><li>혼합모드가 무엇이고 왜 필요한지 설명할 수 있다.</li><li>회로 방정식(KCL/KVL)과 소자 물리 방정식을 함께 푸는 원리를 이해한다.</li><li>victorydevice 혼합모드 덱의 구조(.begin/.end, 물리 소자 인스턴스와 전극-노드 매핑)를 읽을 수 있다.</li><li>회로 소자 문법(v, r, c, m)과 해석 명령(.dc/.tran)을 작성할 수 있다.</li><li>저항부하 NMOS 인버터의 VTC와 과도 응답을 계산하고 설계 관점에서 해석할 수 있다.</li></ul></div><h2>이 주의 내용</h2><ol class='outline'><li>16.1 단일 소자 해석에서 회로 속 소자로</li><li>16.2 혼합모드가 필요한 경우</li><li>16.3 동작 원리: 회로 방정식과 소자 방정식의 결합</li><li>16.4 혼합모드 덱의 구조</li><li>16.5 회로 소자 문법</li><li>16.6 해석 종류와 수치 제어</li><li>16.7 예제 A: 저항부하 NMOS 인버터의 전달 특성</li><li>16.8 예제 B: 인버터의 과도 응답</li><li>16.9 확장과 실무</li><li>16.10 과정 속 혼합모드의 위치</li></ol><div class="aibox"><h2 id="ai-활용-이론-학습-결합-원리와-회로-해석-결과의-리뷰">AI 활용 이론 학습: 결합 원리와 회로 해석 결과의 리뷰</h2>
+<p>이 주차에도 설계 과제와 같은 리뷰 파트너 방식을 쓴다. &#x27;해석·설계는 내가 하고, AI는 리뷰·검증 파트너다.&#x27; 혼합모드의 원리를 먼저 스스로 설명하고 식을 유도하고 결과를 해석한 뒤, AI에게 지적만 받고 그 지적을 맞음·틀림·불확실로 판정한다. 판정 근거는 네 가지뿐이다. 근거 ①은 이 주차의 식·가정·물리, 근거 ②는 직접 실행한 시뮬레이션 결과(mm_inv_dc_dc_1.log 같은 로그와 구조 파일), 근거 ③은 Victory 매뉴얼과 덱 문법, 근거 ④는 원출처 문헌과 측정 데이터이다. &#x27;AI가 그렇다고 했다&#x27;는 근거가 아니다.</p>
+<p>혼합모드는 회로 문법(SPICE 계열)과 소자 문법(Victory Device)이 한 덱에 섞이므로, AI가 다른 시뮬레이터의 문법을 그럴듯하게 섞어 쓰기 쉬운 주제이다. 문법에 관한 판단은 반드시 근거 ③, 곧 이 주차의 예제 덱과 매뉴얼로 한다.</p>
+<h3 id="먼저-혼자-결합-원리의-설명">먼저 혼자: 결합 원리의 설명</h3>
+<p>AI를 쓰기 전에 다음을 직접 쓴다. 회로 방정식 \(\sum_{k \in \mathrm{node}\ j} I_k(V_1, V_2, \ldots) = 0\)과 소자 방정식 \(\nabla\cdot\left(\varepsilon\nabla\psi\right) = -q\left(p - n + N_D^{+} - N_A^{-}\right)\), \(\dfrac{\partial n}{\partial t} = \dfrac{1}{q}\nabla\cdot\mathbf{J}_n - R, \qquad \dfrac{\partial p}{\partial t} = -\dfrac{1}{q}\nabla\cdot\mathbf{J}_p - R\)가 전극에서 어떻게 묶이는지(식 강의의 표「회로와 소자를 잇는 결합 변수」), 한 번의 뉴턴 반복에서 식 \(\begin{bmatrix} \mathbf{J}_{cc} &amp; \mathbf{J}_{cd} \\ \mathbf{J}_{dc} &amp; \mathbf{J}_{dd} \end{bmatrix}\begin{bmatrix} \Delta\mathbf{v} \\ \Delta\mathbf{u} \end{bmatrix} = -\begin{bmatrix} \mathbf{F}_c \\ \mathbf{F}_d \end{bmatrix}\)의 네 블록이 각각 무엇을 뜻하는지, 그리고 width 인자(식 \(I_{elec} = W \times I_{2D}\,[\mathrm{A/\mu m}\)])가 왜 회로 설계 변수가 되는지를 한 쪽 이내로 정리한다. 이어서 강의의 그림「예제 A의 혼합모드 VTC(mm_inv_dc_dc_1.log)」와 강의의 표「VTC 로그(mm_inv_dc_dc_1.log)에서 읽은…」로 예제 A의 VTC를 해석한 문단을 쓴다.</p>
+<h3 id="ai-리뷰-지적만-받고-판정한다">AI 리뷰: 지적만 받고 판정한다</h3>
+<div class="code"><div class="cap"><b>코드 16.1</b> 결합 원리 설명과 VTC 해석의 리뷰 질의문<button class="copy" type="button">복사</button></div><pre><code>다음은 내가 쓴 혼합모드 결합 원리 설명과 저항부하 NMOS 인버터 VTC 해석이다.
+[설명과 해석 붙여넣기]
+고친 전체 답은 주지 말고 지적만 해라.
+1) 지적은 많아야 5개. 각각 (어디가)(무엇이)(왜)(어떤 식이나 시뮬레이션으로
+   확인할 수 있는지)를 적어라.
+2) 이 회로나 해석 조건에서 결과가 틀리기 쉬운 경계 사례 3개를 제안해라.
+3) 확신이 없는 지적에는 &#x27;불확실&#x27;이라고 표시해라.</code></pre></div>
+<ul><li>풀이 방식에 관한 지적은 근거 ①로 본다. 이 주차의 혼합모드는 회로와 소자 미지수를 하나의 자코비안으로 묶어 뉴턴 반복으로 함께 푸는 방식이다(16주차 강의). AI가 SPICE와 TCAD를 번갈아 푸는 방식을 기본으로 설명했다면 이 서술과 대조해 판정한다.</li><li>전극 전류에 관한 지적은 식 강의의 표「회로와 소자를 잇는 결합 변수」과 16주차 강의(과도 해석에서는 변위 전류 포함)로 판정한다(근거 ①).</li><li>덱 문법에 관한 지적은 근거 ③으로 본다. 물리 소자 이름이 a로 시작해야 한다는 점, &#x27;전극이름=노드번호&#x27; 매핑, .begin과 .end, .end 뒤의 CONTACT·MODEL device=amos는 강의의 코드「mm_inverter.in의 둘째·셋째 단계: DC 전달…」와 강의의 표「전극-노드 매핑과 인스턴스 인자」, 강의의 표「.end 뒤에서 물리 소자에 물리 모델을 부여하는 명령」로 확인한다.</li><li>VTC 수치에 관한 지적은 근거 ②로 본다. Vm ≈ 0.87 V가 0.85 V와 0.90 V 두 점 사이의 보간이라는 점, VOL = 0.0228 V는 강의의 표「VTC 로그(mm_inv_dc_dc_1.log)에서 읽은…」처럼 로그에서 직접 읽은 값이다. 더 촘촘한 값이 필요하면 .dc 간격을 줄여 다시 실행한다.</li><li>AI가 제안한 경계 사례(부하 저항이나 폭을 크게 바꾸는 경우, 전원 램프를 빼는 경우 등)는 근거 ①로 기대 방향을 적은 뒤 실행해(근거 ②) 판정한다.</li></ul>
+<h3 id="유도-리뷰-부하선과-rc-충전">유도 리뷰: 부하선과 RC 충전</h3>
+<p>출력 노드의 KCL에서 식 \(V_{out} = V_{dd} - R_L\, I_d\!\left(V_{in}, V_{out}\right)\)을, 부하 커패시터를 더한 KCL에서 식 \(V_{out}(t) = V_{dd} - \left(V_{dd} - V_0\right)e^{-t/\tau}, \qquad \tau = R_L C_L\)를, 그리고 출력이 낮은 상태의 정적 전력 식 \(P_{static} = V_{dd}\,\dfrac{V_{dd} - V_{OL}}{R_L}\)을 먼저 혼자 유도한다. 그다음 코드 16.2로 검토받는다.</p>
+<div class="code"><div class="cap"><b>코드 16.2</b> 부하선·RC·정적 전력 유도를 검토받는 질의문<button class="copy" type="button">복사</button></div><pre><code>다음은 내가 직접 쓴 유도다. 저항부하 NMOS 인버터의 출력 노드에서
+(1) DC 부하선 식, (2) 트랜지스터가 꺼진 뒤의 RC 충전 식, (3) 정적 전력 식을 얻었다.
+[유도 붙여넣기]
+고친 유도 전체는 주지 말고, 틀리거나 빠진 단계만 지적해라(많아야 5개).
+각 지적에 그 단계의 가정을 적고, 확신이 없으면 &#x27;불확실&#x27;이라고 표시해라.</code></pre></div>
+<ol><li>KCL의 전류 방향과 부호를 일관되게 잡았는지 식 \(V_{out} = V_{dd} - R_L\, I_d\!\left(V_{in}, V_{out}\right)\)과 대조한다(근거 ①).</li><li>식 \(V_{out}(t) = V_{dd} - \left(V_{dd} - V_0\right)e^{-t/\tau}, \qquad \tau = R_L C_L\)를 얻을 때 &#x27;트랜지스터 전류가 0이고 출력 노드의 용량은 CL뿐&#x27;이라는 가정을 썼는지 확인한다. 이 주차의 로그에서 역산한 실효 시정수가 약 1.1 ns로 \(R_L C_L\) = 0.5 ns의 두 배를 넘는다는 결과(16주차 강의, 근거 ②)가 바로 그 가정의 한계를 보여 준다.</li><li>AI가 이 차이를 수치 오차로 설명했다면, 16주차 강의가 물리 소자의 드레인 접합 용량과 게이트-드레인 결합 용량으로 설명한 점과 대조해 판정한다.</li><li>식 \(P_{static} = V_{dd}\,\dfrac{V_{dd} - V_{OL}}{R_L}\)에 예제 값을 넣어 2.0 V × 39.5 µA ≈ 79 µW가 되는지, 39.5 µA가 로그의 I(vdd)와 일치한다는 16주차 강의의 서술과 맞는지 확인한다(근거 ①, ②).</li></ol>
+<h3 id="예측-대조와-경계-사례">예측 대조와 경계 사례</h3>
+<p>AI에게 먼저 경향이나 크기를 예측하게 하고, 이 주차의 식과 숫자로 손계산하거나 직접 실행해 대조한다.</p>
+<ul><li>부하 저항과 폭: rl을 25k, 100k로 바꾸거나 width를 20.0으로 바꾸었을 때 Vm, VOL, 정적 전력의 방향을 AI가 예측하게 한다. 방향은 16주차 강의와 식 \(P_{static} = V_{dd}\,\dfrac{V_{dd} - V_{OL}}{R_L}\)으로(근거 ①), 크기는 직접 실행해(근거 ②) 판정한다.</li><li>미지수의 수: 회로 노드 3개, 소자 격자점 4000개일 때 미지수의 수를 AI에게 묻고, 격자점마다 전위와 전자·정공 농도가 미지수라는 16주차 강의의 서술로 직접 계산하여 비교한다(근거 ①).</li><li>링 오실레이터: 식 \(f_{osc} = \dfrac{1}{2 N t_p}\)에 넣을 단당 지연 \(t_p\)를 AI가 숫자로 제시하면 받아들이지 않는다. \(t_p\)는 직접 실행한 과도 파형(근거 ②)에서 읽는다.</li><li>과도 파형의 튀어 오름(2.14 V)과 꺼짐(−0.36 V)을 AI가 수렴 실패로 해석하는지 본다. 16주차 강의는 이를 용량성 결합으로 설명하며, 시간 스텝을 바꾼 재실행으로 수치 인공물이 아님을 확인할 수 있다(근거 ②).</li></ul>
+<h3 id="victory-오류-메시지의-해석">Victory 오류 메시지의 해석</h3>
+<p>혼합모드는 수렴 실패가 잦다. 실행이 멈추면 코드 16.3처럼 원인 후보와 확인 방법만 묻는다.</p>
+<div class="code"><div class="cap"><b>코드 16.3</b> 혼합모드 오류 메시지 해석 질의문<button class="copy" type="button">복사</button></div><pre><code>Victory Device 혼합모드 덱(.begin ... .end 회로 블록 포함)을 실행하다
+다음 메시지와 함께 멈췄다.
+[오류 메시지와 그 앞 20줄, 회로 블록과 .numeric 줄 붙여넣기]
+원인 후보를 가능성 높은 순으로 3개 적어라. 고친 덱은 주지 말고,
+각 후보를 확인하는 방법(어느 줄, 어느 출력, 어느 매뉴얼 항목)을 알려 줘라.</code></pre></div>
+<p>후보는 근거 ③과 ②로 판정한다. 먼저 강의의 표「혼합모드의 수렴을 안정시키는 기법」의 기법(전원 램프, vchange 제한, lte와 dtmin 조정, 물리 소자 수 최소화)과 대조하고, .tran 앞에 .dc 전원 램프가 있는지(16주차 강의), 같은 이름의 로그를 두 덱이 덮어쓰지 않았는지 확인한다. 후보가 가리키는 한 곳만 고쳐 다시 실행해야 판정이 끝난다. 처방을 여러 개 한꺼번에 넣으면 어느 것이 효과였는지 가릴 수 없다. 모든 AI 사용은 &#x27;AI 사용 기록&#x27;(물은 것, 받아들인 것, 틀린 것과 알아챈 근거)에 적는다.</p>
+<div class="box tip"><div class="boxt">실무 팁</div><p>단위 접두어: k, u, n, p, f의 뜻을 강의의 표「netlist의 단위 접두어」로 확인한다. cl을 10ff 대신 10으로 쓰면 10 F가 된다. 표에 없는 접두어를 AI가 쓰면 매뉴얼(근거 ③)에서 확인한다.</p><p>부호: KCL에서 전류의 방향 약속과 I(vdd)의 부호를 일관되게 읽는다.</p><p>크기: 이 예제의 시간 규모는 ps~ns, 용량은 fF, 전류는 수십 µA이다. 자릿수가 벗어나면 접두어부터 의심한다.</p><p>가정: 2차원 단면에 width를 곱하는 환산(식 \(I_{elec} = W \times I_{2D}\,[\mathrm{A/\mu m}\)]), RC 식의 &#x27;트랜지스터 꺼짐&#x27; 가정, 덱에 켠 물리 모델(conmob fldmob srh bgn)의 범위를 표시한다.</p><p>문법: AI가 Atlas나 HSPICE의 문법(.model의 다른 수준 지정, 다른 형식의 소자 호출 등)을 섞으면 그대로 쓰지 않고, 이 주차의 Victory Device 예제 덱(강의의 코드「mm_inverter.in의 둘째·셋째 단계: DC 전달…」, 강의의 그림「예제 B의 과도 응답(mm_inv_tran_tr.log)」)의 문법으로 확인한다.</p></div>
+<p>AI에는 개인 정보, 시험 문제, 과제의 정답이나 채점 자료를 입력하지 않는다. 덱과 오류 메시지는 리뷰를 위해 보낼 수 있지만, 해석과 보고에 쓰는 모든 데이터는 직접 실행한 시뮬레이션에서 나와야 한다. 개인의 AI 학습 노트는 형성적 기록으로, AI가 틀린 지점과 그것을 알아챈 근거를 남긴다.</p></div></main></div>
+<footer><div class="wrap">TCAD를 이용한 반도체 소자 시뮬레이션과 설계 · AX 교과목 (AI 활용 학습·AI 채점 피드백) · 생성 2026-12-03</div></footer>
+</body></html>

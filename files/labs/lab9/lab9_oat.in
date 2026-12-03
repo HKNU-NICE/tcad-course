@@ -1,0 +1,98 @@
+# ==========================================================================
+#  LAB 9 (Week 12) - sensitivity and target matching, part B: OAT perturbation
+#  One-at-a-time (OAT): each factor is moved to the minus side and the plus
+#  side of the baseline while the other three stay at the baseline.
+#  4 factors x 2 sides = 8 Victory Device runs, about 0.5-1 min each at -P 1.
+#  Outputs : lab9_<factor>_<lvl>.log   lvl = 90 (minus side) or 110 (plus side)
+#            tox, lg, nch : -10 % / +10 %      wf : -0.1 eV / +0.1 eV
+#            lab9_<factor>_<lvl>_doping.str, lab9_oat.dat (EXTRACT results)
+#  Post-processing : python lab9_post.py  (sensitivities, surrogate, target)
+# ==========================================================================
+
+# ===== STEP 3 : baseline values, perturbation sizes and the OAT loops =====
+SET tox0=3             # baseline Tox [nm]
+SET lg0=150            # baseline Lg [nm]
+SET nch0=1e18          # baseline channel doping [cm-3]
+SET wf0=4.2            # baseline gate workfunction [eV]
+SET dpct=10            # perturbation of tox, lg, nch [%]
+SET dwf=0.1            # perturbation of wf [eV]
+SET Vdd=1.2
+SET Lsd=0.2
+SET xj=0.06
+SET tsi=0.4
+
+SET iv=1                           # factor index : 1 tox, 2 lg, 3 nch, 4 wf
+LOOP steps=4
+SET sg=0                           # side : 0 = minus, 1 = plus
+LOOP steps=2
+SET toxnm=$tox0                    # start every run from the baseline
+SET lgnm=$lg0
+SET Nch=$nch0
+SET wf=$wf0
+SET lvl=100+(2*$sg-1)*$dpct        # 90 or 110 (used in the file name)
+if cond = (@iv = 1)
+SET toxnm=$tox0*(1+(2*$sg-1)*$dpct/100)
+SET vname=tox
+if.end
+if cond = (@iv = 2)
+SET lgnm=$lg0*(1+(2*$sg-1)*$dpct/100)
+SET vname=lg
+if.end
+if cond = (@iv = 3)
+SET Nch=$nch0*(1+(2*$sg-1)*$dpct/100)
+SET vname=nch
+if.end
+if cond = (@iv = 4)
+SET wf=$wf0+(2*$sg-1)*$dwf
+SET vname=wf
+if.end
+SET tox=$toxnm/1000
+SET Lg=$lgnm/1000
+SET xend=2*$Lsd+$Lg
+
+GO victorydevice simflags="-P 1"
+# ---- device section : identical to lab9_base.in (step 2) ----
+MESH space.mult=1.0
+x.mesh location=0.0          spacing=0.04
+x.mesh location=$Lsd         spacing=0.005
+x.mesh location=$Lsd+$Lg/2   spacing=0.01
+x.mesh location=$Lsd+$Lg     spacing=0.005
+x.mesh location=$xend        spacing=0.04
+y.mesh location=-$tox        spacing=0.001
+y.mesh location=0.0          spacing=0.002
+y.mesh location=0.03         spacing=0.006
+y.mesh location=$tsi         spacing=0.08
+REGION number=1 y.max=0 material=oxide
+REGION number=2 y.min=0 material=silicon
+ELECTRODE name=gate      x.min=$Lsd x.max=$Lsd+$Lg y.min=-$tox y.max=-$tox
+ELECTRODE name=source    x.max=$Lsd               y.min=0 y.max=0
+ELECTRODE name=drain     x.min=$Lsd+$Lg           y.min=0 y.max=0
+ELECTRODE name=substrate bottom
+DOPING uniform p.type conc=$Nch   x.min=0 x.max=$xend y.min=0 y.max=$tsi
+DOPING uniform n.type conc=1.0e20 x.min=0 x.max=$Lsd y.min=0 y.max=$xj
+DOPING uniform n.type conc=1.0e20 x.min=$Lsd+$Lg x.max=$xend y.min=0 y.max=$xj
+SAVE outfile=lab9_$"vname"_$"lvl"_doping.str
+CONTACT name=gate workfunction=$wf
+MODELS cvt srh fldmob temperature=300
+METHOD gummel newton trap
+SOLVE init
+SOLVE vdrain=0.05
+SOLVE vdrain=0.3
+SOLVE vdrain=0.6
+SOLVE vdrain=$Vdd
+
+# ===== STEP 4 : one log per perturbed run + extract =====
+LOG outfile=lab9_$"vname"_$"lvl".log
+SOLVE vgate=0.0
+SOLVE vstep=0.05 vfinal=$Vdd name=gate
+LOG off
+EXTRACT init infile="lab9_$'vname'_$'lvl'.log"
+EXTRACT name="vt"   x.val from curve(v."gate", i."drain") where y.val=1e-7  datafile="lab9_oat.dat"
+EXTRACT name="ion"  y.val from curve(v."gate", i."drain") where x.val=$Vdd datafile="lab9_oat.dat"
+EXTRACT name="ioff" y.val from curve(v."gate", i."drain") where x.val=0.0  datafile="lab9_oat.dat"
+
+SET sg=$sg+1                       # next side
+L.END
+SET iv=$iv+1                       # next factor
+L.END
+QUIT

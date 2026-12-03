@@ -1,0 +1,63 @@
+# ==========================================================================
+#  LAB 9 (Week 12) - sensitivity and target matching, part A: baseline deck
+#  Planar n-MOSFET, Victory Device only (no process).  -P 1 is required.
+#  Baseline = center point of lab 8 (Tox 3 nm, Lg 150 nm, Nch 1e18, wf 4.2 eV).
+#  Outputs : lab9_<run>_doping.str, lab9_<run>.log
+#  Target run (step 7): set run=target and the factor values predicted by the
+#  surrogate model of step 6, then run the deck again.
+#  The same device section is reused inside the OAT loops of lab9_oat.in.
+# ==========================================================================
+GO victorydevice simflags="-P 1"
+
+# ===== STEP 1 : the four design factors of the baseline (SET) =====
+SET run=base           # run tag used in the output file names
+SET toxnm=3            # factor 1 : gate oxide thickness [nm]
+SET lgnm=150           # factor 2 : gate length [nm]
+SET Nch=1e18           # factor 3 : channel (body) doping [cm-3]
+SET wf=4.2             # factor 4 : gate workfunction [eV]
+SET Vdd=1.2            # supply voltage [V]
+SET Lsd=0.2            # source / drain length [um]
+SET xj=0.06            # source / drain junction depth [um]
+SET tsi=0.4            # simulated silicon depth [um]
+SET tox=$toxnm/1000    # nm -> um
+SET Lg=$lgnm/1000      # nm -> um
+SET xend=2*$Lsd+$Lg    # total device width [um]
+
+# ===== STEP 2 : baseline structure and Id-Vg at Vd = Vdd =====
+MESH space.mult=1.0
+x.mesh location=0.0          spacing=0.04
+x.mesh location=$Lsd         spacing=0.005
+x.mesh location=$Lsd+$Lg/2   spacing=0.01
+x.mesh location=$Lsd+$Lg     spacing=0.005
+x.mesh location=$xend        spacing=0.04
+y.mesh location=-$tox        spacing=0.001
+y.mesh location=0.0          spacing=0.002
+y.mesh location=0.03         spacing=0.006
+y.mesh location=$tsi         spacing=0.08
+REGION number=1 y.max=0 material=oxide
+REGION number=2 y.min=0 material=silicon
+ELECTRODE name=gate      x.min=$Lsd x.max=$Lsd+$Lg y.min=-$tox y.max=-$tox
+ELECTRODE name=source    x.max=$Lsd               y.min=0 y.max=0
+ELECTRODE name=drain     x.min=$Lsd+$Lg           y.min=0 y.max=0
+ELECTRODE name=substrate bottom
+DOPING uniform p.type conc=$Nch   x.min=0 x.max=$xend y.min=0 y.max=$tsi
+DOPING uniform n.type conc=1.0e20 x.min=0 x.max=$Lsd y.min=0 y.max=$xj
+DOPING uniform n.type conc=1.0e20 x.min=$Lsd+$Lg x.max=$xend y.min=0 y.max=$xj
+SAVE outfile=lab9_$"run"_doping.str
+CONTACT name=gate workfunction=$wf
+MODELS cvt srh fldmob temperature=300 print
+METHOD gummel newton trap
+SOLVE init
+SOLVE vdrain=0.05
+SOLVE vdrain=0.3
+SOLVE vdrain=0.6
+SOLVE vdrain=$Vdd
+LOG outfile=lab9_$"run".log
+SOLVE vgate=0.0
+SOLVE vstep=0.05 vfinal=$Vdd name=gate
+LOG off
+EXTRACT init infile="lab9_$'run'.log"
+EXTRACT name="vt"   x.val from curve(v."gate", i."drain") where y.val=1e-7
+EXTRACT name="ion"  y.val from curve(v."gate", i."drain") where x.val=$Vdd
+EXTRACT name="ioff" y.val from curve(v."gate", i."drain") where x.val=0.0
+QUIT

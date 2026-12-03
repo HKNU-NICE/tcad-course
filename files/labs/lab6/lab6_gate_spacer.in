@@ -1,0 +1,67 @@
+# Lab 6 (Week 9) - Process: gate stack, spacer and implants (Victory Process, 2D x-z)
+# Run in DeckBuild step by step. Each step saves a structure (stepk.str).
+# ASCII only. Do NOT force DIF.SOLVER=PARDISO in Victory Process (use the default solver).
+GO victoryprocess simflags="-P 1"
+
+# ===== STEP 1 : p-type substrate and process mesh =====
+SET Lg=0.5            # gate length [um]
+SET Xmax=1.0          # lateral domain 0..Xmax [um]
+SET Tox=0.008         # gate oxide thickness [um]
+SET Tpoly=0.15        # poly gate thickness [um]
+SET Tspc=0.04         # nitride spacer film thickness [um]
+SET Eldd=10           # LDD arsenic energy [keV]
+SET Esd=40            # S/D arsenic energy [keV]
+SET Tilt=0            # implant tilt angle [deg]
+SET Gx1=($Xmax-$Lg)/2
+SET Gx2=($Xmax+$Lg)/2
+INIT material=silicon orientation=100 dopants=boron resistivity=0.2 \
+ from=0 to=$Xmax depth=0.6 gasheight=0.3 resolution=0.01 meshdepth=2 flow.dim=2D_xz
+LINE x location=0      spacing=0.05
+LINE x location=$Gx1   spacing=0.008
+LINE x location=$Gx2   spacing=0.008
+LINE x location=$Xmax  spacing=0.05
+LINE z location=0      spacing=0.003
+LINE z location=0.1    spacing=0.01
+LINE z location=0.6    spacing=0.1
+EXPORT name="step1.str"
+
+# ===== STEP 2 : gate oxide and n+ poly deposition =====
+DEPOSIT material=oxide thickness=$Tox conformal
+DEPOSIT material=polysilicon thickness=$Tpoly conformal \
+ dopants=phosphorus dopingvalues=1.0e20 doping.activate=full
+EXPORT name="step2.str"
+
+# ===== STEP 3 : gate patterning (anisotropic dry etch) =====
+ETCH dry material="polysilicon,oxide" thickness=$Tpoly+$Tox left.to.x=$Gx1
+ETCH dry material="polysilicon,oxide" thickness=$Tpoly+$Tox right.to.x=$Gx2
+EXPORT name="step3.str"
+
+# ===== STEP 4 : LDD implant (self-aligned to the gate) =====
+IMPLANT arsenic energy=$Eldd dose=5.0e13 tilt=$Tilt rotation=0 bca n.ion=5000 plus.n
+EXPORT name="step4.str"
+
+# ===== STEP 5 : conformal nitride spacer film =====
+DEPOSIT conformal material=nitride thickness=$Tspc
+EXPORT name="step5.str"
+
+# ===== STEP 6 : spacer etch-back (anisotropic, 40 % over-etch) =====
+ETCH dry material=nitride thickness=1.4*$Tspc
+EXPORT name="step6.str"
+
+# ===== STEP 7 : S/D implant (masked by gate + spacer) =====
+IMPLANT arsenic energy=$Esd dose=2.0e15 tilt=$Tilt rotation=0 bca n.ion=5000 plus.n
+EXPORT name="step7.str"
+
+# ===== STEP 8 : extract oxide/spacer size, junction depth and profiles =====
+# Substrate boron is ~1e17 /cm3, so As = 1e17 marks the as-implanted n+/p junction.
+GO victoryextract simflags="-P 1"
+LOAD in="step4.str"
+EXTRACT.depth name="xj_ldd" x.val=0.1 field="Arsenic" value=1.0e17 regions=silicon
+EXTRACT.profile name=ldd x.val=0.1 axis=z field="Arsenic" regions=silicon csvfile=lab6_ldd_as.csv
+LOAD in="step7.str"
+EXTRACT.thickness name="tox" regions=oxide nth=1 x.val=0.5
+EXTRACT.thickness name="spacer_w" regions=nitride nth=1 z.val=-0.005
+EXTRACT.depth name="xj_sd" x.val=0.1 field="Arsenic" value=1.0e17 regions=silicon
+EXTRACT.profile name=sd x.val=0.1 axis=z field="Arsenic" regions=silicon csvfile=lab6_sd_as.csv
+EXTRACT.profile name=lat line.pa=0,0.02 line.pb=0.5,0.02 field="Arsenic" regions=silicon csvfile=lab6_lat_as.csv
+QUIT

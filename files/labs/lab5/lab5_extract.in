@@ -1,0 +1,29 @@
+# LAB 5 - extract Vt, SS, Ion, Ioff, DIBL for ONE sweep level.
+# Edit the two file names (same level as in lab5_sweep.in) and run once per level.
+GO victoryextract simflags="-P 1"
+
+# ===== STEP 4 : extraction for one level =====
+SET flo="lab5_tox_8_lo.log"     # <-- EDIT
+SET fhi="lab5_tox_8_hi.log"     # <-- EDIT
+SET Vdd=1.5
+SET Vdlin=0.05
+SET Iref=2e-7
+
+LOAD in=$flo
+CURVE name=lin     x="abs(gate Voltage)" y="abs(drain Current)"
+CURVE name=lin_log x="abs(gate Voltage)" y="log10(abs(drain Current))"
+CURVE name=lin_slope expression="derivative(curve.lin_log)"
+EXTRACT.maxslope.xintercept name=vt_lin in=lin
+EXTRACT.curve name=vtcc_lin expression="intercept(y=$Iref, abs(curve.lin))"
+EXTRACT.curve name=vg_ss expression="intercept(y=1e-8, abs(curve.lin))"
+EXTRACT.curve name=slope_lin expression="intercept(x=$vg_ss, curve.lin_slope)"
+EXTRACT.vdoe name=ss expression="1000/$slope_lin"
+
+LOAD in=$fhi
+CURVE name=sat     x="abs(gate Voltage)" y="abs(drain Current)"
+EXTRACT.curve name=vtcc_sat expression="intercept(y=$Iref, abs(curve.sat))"
+EXTRACT.curve name=ion  expression="intercept(x=$Vdd, abs(curve.sat))"
+EXTRACT.curve name=ioff expression="intercept(x=0.0, abs(curve.sat))"
+EXTRACT.vdoe name=dibl expression="1000*($vtcc_lin - $vtcc_sat)/($Vdd - $Vdlin)"
+
+QUIT

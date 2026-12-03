@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>실습 2 Victory Device 단독 구조 정의와 첫 I-V · TCAD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/style.css"><script defer src="../assets/site.js"></script>
+</head><body>
+<header class="top"><div class="wrap"><a class="brand" href="../index.html">TCAD<span>소자 시뮬레이션과 설계</span></a>
+<button class="menu" type="button" aria-label="메뉴">☰</button><nav><a href="../index.html">홈</a><a href="../schedule.html">주차별 일정</a><a href="../labs.html" class="on">실습</a><a href="../projects.html">프로젝트</a><a href="../grading.html">평가</a><a href="../ai.html">AI 활용</a><a href="../start.html">시작하기</a></nav></div></header>
+<div class="wrap main withtoc"><aside class="toc"><div class="toct">차례</div><a class="l2" href="#실습-2-victory-device-단독-구조-정의와-첫-i-v">실습 2  Victory Device 단독 구조 정의와 첫 I-V</a><a class="l3" href="#단계-1-격자와-영역을-정의한다">단계 1  격자와 영역을 정의한다</a><a class="l3" href="#단계-2-전극을-붙인다">단계 2  전극을 붙인다</a><a class="l3" href="#단계-3-도핑을-넣는다">단계 3  도핑을 넣는다</a><a class="l3" href="#단계-4-모델을-고르고-평형-해를-구한다">단계 4  모델을 고르고 평형 해를 구한다</a><a class="l3" href="#단계-5-순방향-i-v를-구한다">단계 5  순방향 I-V를 구한다</a><a class="l3" href="#단계-6-역방향-i-v를-구한다">단계 6  역방향 I-V를 구한다</a><a class="l3" href="#ai-활용-doping-문장-해설을-받고-시뮬레이션으로-검증한다">AI 활용  DOPING 문장 해설을 받고 시뮬레이션으로 검증한다</a><a class="l3" href="#기준-결과">기준 결과</a><a class="l3" href="#실습-과제">실습 과제</a><a class="l3" href="#제출물">제출물</a></aside><main><div class="crumb"><a href="../labs.html">실습</a> › 실습 2</div><h1>실습 2  Victory Device 단독 구조 정의와 첫 I-V</h1><p class="sub">4주차</p><div class="cards two"><div class="card"><h3>준비 파일</h3><p><a href="../files/labs/lab2/lab2_pn_device.in"><code>lab2_pn_device.in</code></a></p></div><div class="card"><h3>제출 (GitHub Classroom)</h3><ul><li><code>lab2_fwd.log</code> — 순방향 I-V (Va 0 -&gt; 1.0 V)</li><li><code>lab2_rev.log</code> — 역방향 I-V (Va 0 -&gt; -5 V)</li><li><code>task1_nd_*.log</code> — 과제 1: Nd = 1e15, 1e16, 1e17 순방향 I-V (파일명 숫자 = log10 Nd)</li><li><code>task2_w_*.log</code> — 과제 2: Wdev = 1, 2, 4 um 순방향 I-V</li><li><code>report.md</code> — 결과 표(행 키 = metrics id), 과제 답, AI 사용 기록</li><li><code>report.md</code> — 결과 표·과제 답·AI 사용 기록</li></ul><span class="btn off" title="학기 시작 시 공지">과제 초대 링크: 학기 시작 시 공지</span></div></div><h2 id="실습-2-victory-device-단독-구조-정의와-첫-i-v">실습 2  Victory Device 단독 구조 정의와 첫 I-V</h2>
+<p>이 실습의 목표는 공정 시뮬레이션 없이 소자 시뮬레이터 안에서 PN 다이오드를 직접 정의하고, 그 다이오드의 첫 전류-전압 곡선을 얻는 것이다. 구조 정의는 격자(MESH), 영역(REGION), 전극(ELECTRODE), 도핑(DOPING)의 네 문장으로 이루어지고, 그 뒤에 물리 모델(MODELS)과 수치 해법(METHOD)을 고른 다음 바이어스를 걸어 푼다(SOLVE). 덱은 이 순서를 그대로 따라 여섯 단계로 나뉘어 있으며, 각 단계가 끝날 때마다 구조 파일을 저장하므로 한 단계를 실행할 때마다 무엇이 바뀌었는지 눈으로 확인할 수 있다.</p>
+<p>준비물은 덱 파일 lab2_pn_device.in 하나이다. DeckBuild에서 File 메뉴로 덱을 연 뒤 F9(Run/Continue)로 실행한다. 덱 전체를 실행하는 데는 1분 안팎이 걸린다. 덱 안의 &#x27;# ===== STEP k&#x27; 표지가 단계의 경계이므로, 표지까지 실행을 멈추어 가며 진행해도 되고, 덱을 한 번에 끝까지 실행한 뒤 step1.str부터 step6.str까지를 Victory Visual로 차례로 열어 보아도 된다. 곡선 파일 lab2_fwd.log와 lab2_rev.log는 TonyPlot으로 연다. 덱은 ASCII 문자만 쓰고, Victory Device는 simflags=&quot;-P 1&quot;로 실행한다.</p>
+<div class="code"><div class="cap"><b>코드 4.1</b> 덱의 머리: 시뮬레이터 호출과 실습 변수<button class="copy" type="button">복사</button></div><pre><code>GO victorydevice simflags=&quot;-P 1&quot;
+
+SET Wdev=1.0          # device width in x [um]
+SET Na=1.0e18         # p+ anode doping [cm-3]
+SET Nd=1.0e16         # n cathode doping [cm-3]</code></pre></div>
+<p>코드 4.1의 SET 세 줄은 실습 과제에서 바꿀 변수이다. 소자 폭 Wdev, 양극 쪽 p+ 농도 Na, 음극 쪽 n 농도 Nd를 한곳에 모아 두면 과제에서 값 하나만 고쳐 다시 실행할 수 있다. 덱의 나머지 줄은 이 변수를 $Wdev, $Na, $Nd로 부른다.</p>
+<h3 id="단계-1-격자와-영역을-정의한다">단계 1  격자와 영역을 정의한다</h3>
+<p>MESH 문장은 격자를 새로 만든다는 선언이고, 이어지는 x.mesh와 y.mesh 줄이 격자선의 위치와 간격을 정한다. x는 가로 방향, y는 깊이 방향이며 y가 클수록 실리콘 안쪽으로 들어간다. 각 줄의 location은 기준 위치, spacing은 그 위치에서의 격자 간격이고, 두 기준 위치 사이의 간격은 시뮬레이터가 등비적으로 이어 준다. 접합이 놓일 y = 0.5 µm에서는 간격을 4 nm로 좁히고, 전류가 거의 균일하게 흐르는 깊은 쪽은 0.2 µm까지 넓힌다. REGION 문장은 이 격자 전체를 실리콘 한 영역으로 지정한다.</p>
+<div class="code"><div class="cap"><b>코드 4.2</b> 단계 1: 격자와 영역<button class="copy" type="button">복사</button></div><pre><code>MESH space.mult=1.0
+x.mesh location=0.0     spacing=0.2
+x.mesh location=$Wdev   spacing=0.2
+y.mesh location=0.0     spacing=0.01
+y.mesh location=0.4     spacing=0.01
+y.mesh location=0.5     spacing=0.004
+y.mesh location=0.6     spacing=0.01
+y.mesh location=1.2     spacing=0.05
+y.mesh location=3.0     spacing=0.2
+REGION number=1 material=silicon
+SAVE outfile=step1.str</code></pre></div>
+<div class="tbl"><div class="cap"><b>표 4.1</b> 단계 1 명령의 의미</div><table><thead><tr><th>명령</th><th>의미 / 설명</th></tr></thead><tbody><tr><td><code>MESH space.mult=1.0</code></td><td>새 격자 시작. space.mult는 모든 spacing에 곱하는 배율(2로 하면 격자가 성기어져 빨라진다)</td></tr><tr><td><code>x.mesh location= spacing=</code></td><td>가로 격자선. 폭 1 µm를 0.2 µm 간격으로 나눈다</td></tr><tr><td><code>y.mesh location= spacing=</code></td><td>깊이 격자선. 접합(0.5 µm) 부근 4 nm, 바닥(3 µm) 부근 0.2 µm</td></tr><tr><td><code>REGION number=1 material=silicon</code></td><td>격자 전체를 1번 영역, 실리콘으로 지정</td></tr><tr><td><code>SAVE outfile=step1.str</code></td><td>현재 구조를 파일로 저장</td></tr></tbody></table></div>
+<p>그림 4.1이 저장된 step1.str이다. 기준 실행에서 이 격자는 절점 666개, 삼각형 요소 1100개로 이루어졌다. 확대 그림에서 접합 예정 위치 부근에 격자가 몰려 있는 것을 확인한다. 한 가지 주의할 점이 있다. MESH 줄 바로 다음에 SAVE를 넣으면 &#x27;No material defined for elements&#x27; 오류가 나며 실행이 멈춘다. 재질이 정해지지 않은 격자는 구조로 저장할 수 없기 때문이며, 그래서 이 덱은 REGION까지 정의한 뒤에 처음 저장한다.</p>
+<figure><img loading="lazy" src="../img/w04_step1_mesh.png" alt="그림 4.1"><figcaption><b>그림 4.1</b> 단계 1의 결과(step1.str). 왼쪽은 1 µm × 3 µm 전체 영역, 오른쪽은 접합 예정 위치 y = 0.5 µm 부근을 확대한 것이다. 접합 근처의 격자 간격은 4 nm이고 깊어질수록 넓어진다.</figcaption></figure>
+<div class="box tip"><div class="boxt">실무 팁</div><p>격자 간격은 물리량이 급하게 변하는 곳(접합, 표면)에서만 촘촘하게 한다. 전체를 촘촘하게 하면 계산 시간만 늘어난다.</p><p>space.mult=2로 바꾸어 실행하면 절점 수가 줄고 계산이 빨라진다. 결과가 거의 같으면 원래 격자가 충분히 촘촘하다는 뜻이다.</p></div>
+<h3 id="단계-2-전극을-붙인다">단계 2  전극을 붙인다</h3>
+<p>ELECTRODE 문장은 전압을 걸고 전류를 읽을 단자를 정한다. top은 구조의 윗면 전체, bottom은 아랫면 전체를 뜻한다. 윗면은 p+ 영역에 닿으므로 양극(anode), 아랫면은 n 영역에 닿으므로 음극(cathode)이 된다. 전극 이름은 뒤에서 SOLVE vanode=처럼 전압을 지정할 때와 로그 파일의 열 이름(anode current 등)에 그대로 쓰인다.</p>
+<div class="code"><div class="cap"><b>코드 4.3</b> 단계 2: 전극<button class="copy" type="button">복사</button></div><pre><code>ELECTRODE name=anode   top
+ELECTRODE name=cathode bottom
+SAVE outfile=step2.str</code></pre></div>
+<p>step2.str을 열어 전극이 윗면과 아랫면에 표시되는지 확인한다(그림 4.2). 전극은 면적이 없는 경계선으로 표시되며, 별도 재질 영역을 만들지 않는다. 특별한 지정이 없으면 전극은 저항 없는 옴 접촉으로 처리된다.</p>
+<figure><img loading="lazy" src="../img/w04_step2_electrode.png" alt="그림 4.2"><figcaption><b>그림 4.2</b> 단계 2의 결과(step2.str). 윗면(y = 0) 전체가 anode, 아랫면(y = 3 µm) 전체가 cathode이다.</figcaption></figure>
+<div class="box tip"><div class="boxt">실무 팁</div><p>전극 이름은 자유롭게 정할 수 있지만, SOLVE와 LOG 해석에서 같은 이름을 써야 한다. 오타가 나면 해당 전압 지정이 무시된다.</p></div>
+<h3 id="단계-3-도핑을-넣는다">단계 3  도핑을 넣는다</h3>
+<p>DOPING uniform 문장은 지정한 상자 안에 균일한 농도의 불순물을 넣는다. p.type은 억셉터, n.type은 도너이고, conc가 농도, x.min~x.max와 y.min~y.max가 상자의 범위이다. 첫 줄은 표면에서 0.5 µm까지 Na = 1e18 /cm³의 p+ 영역을, 둘째 줄은 0.5 µm에서 바닥까지 Nd = 1e16 /cm³의 n 영역을 만든다. 두 상자가 맞닿는 y = 0.5 µm가 야금학적 접합이다. 상자가 겹치면 농도는 더해지므로, 겹침 없이 경계를 정확히 맞추는 것이 계단 접합을 만드는 방법이다.</p>
+<div class="code"><div class="cap"><b>코드 4.4</b> 단계 3: 도핑<button class="copy" type="button">복사</button></div><pre><code>DOPING uniform p.type conc=$Na x.min=0 x.max=$Wdev y.min=0   y.max=0.5
+DOPING uniform n.type conc=$Nd x.min=0 x.max=$Wdev y.min=0.5 y.max=3.0
+SAVE outfile=step3.str</code></pre></div>
+<p>step3.str에서 Net Doping(도너 농도 - 억셉터 농도)을 표시하면 그림 4.3과 같다. 오른쪽 단면은 Victory Visual의 수직 절단선(cutline)으로 얻을 수 있다. p 쪽은 1e18, n 쪽은 1e16으로 두 자릿수 차이가 나는 한쪽 계단 접합(one-sided abrupt junction)이다. 이런 접합에서는 공핍층이 거의 전부 농도가 낮은 n 쪽으로 퍼진다.</p>
+<figure><img loading="lazy" src="../img/w04_step3_doping.png" alt="그림 4.3"><figcaption><b>그림 4.3</b> 단계 3의 결과(step3.str). 왼쪽은 Net Doping의 2차원 분포(양수 n형, 음수 p형), 오른쪽은 x = 0.4 µm 수직 단면의 농도 크기이다. 접합은 y = 0.5 µm에 있다.</figcaption></figure>
+<div class="box tip"><div class="boxt">실무 팁</div><p>Victory Visual에서 Net Doping을 고르면 부호가 있는 값이 표시된다. 크기를 로그로 보려면 Total Doping 또는 절댓값 표시를 쓴다.</p></div>
+<h3 id="단계-4-모델을-고르고-평형-해를-구한다">단계 4  모델을 고르고 평형 해를 구한다</h3>
+<p>구조가 완성되면 어떤 물리를 풀지 정한다. MODELS의 conmob은 도핑 농도에 따른 이동도 감소, fldmob은 고전계에서의 속도 포화, srh와 auger는 재결합, bgn은 고농도 영역의 밴드갭 축소를 켠다. temperature=300은 격자 온도 300 K, print는 사용한 모델 변수를 실행 기록에 출력하라는 뜻이다. METHOD의 gummel newton은 처음 몇 번은 분리 반복(Gummel)으로 안정하게 출발하고 이후 결합 반복(Newton)으로 빠르게 수렴하라는 지정이며, trap은 수렴하지 않을 때 바이어스 간격을 자동으로 줄이게 한다. SOLVE init은 모든 전극이 0 V인 열평형 상태를 푼다.</p>
+<div class="code"><div class="cap"><b>코드 4.5</b> 단계 4: 모델과 평형 해<button class="copy" type="button">복사</button></div><pre><code>MODELS conmob fldmob srh auger bgn temperature=300 print
+METHOD gummel newton trap
+SOLVE init
+SAVE outfile=step4.str</code></pre></div>
+<p>평형 해를 담은 step4.str에서 전자·정공 농도와 정전위를 깊이 방향으로 그리면 그림 4.4와 같다. 접합 양쪽에서 다수 캐리어가 사라진 공핍층이 보이고, 정전위는 p 쪽과 n 쪽 사이에서 기준 실행 기준 0.793 V만큼 차이가 난다. 이 전위차가 내부 전위(built-in potential) Vbi이며, 계단 접합의 식 \(V_{bi} = (kT/q)\ln(N_a N_d / n_i^2)\)으로 어림한 값과 비교해 볼 수 있다.</p>
+<figure><img loading="lazy" src="../img/w04_step4_equilibrium.png" alt="그림 4.4"><figcaption><b>그림 4.4</b> 단계 4의 결과(step4.str, 0 V 열평형). 왼쪽은 전자와 정공 농도, 오른쪽은 정전위이다. 두 영역의 전위차 0.793 V가 내부 전위이고, 공핍층은 대부분 n 쪽(y &gt; 0.5 µm)에 있다.</figcaption></figure>
+<div class="box tip"><div class="boxt">실무 팁</div><p>SOLVE init 뒤에 수렴 정보가 출력되는지 확인한다. 평형 해가 실패하면 그 뒤의 모든 바이어스 계산이 의미를 잃는다.</p></div>
+<h3 id="단계-5-순방향-i-v를-구한다">단계 5  순방향 I-V를 구한다</h3>
+<p>LOG 문장은 이후의 모든 바이어스 점에서 전극 전압과 전류를 파일에 기록하게 한다. SOLVE vanode=0.0으로 시작점을 잡은 뒤, vstep=0.05 vfinal=1.0 name=anode로 양극 전압을 0.05 V씩 1.0 V까지 올린다. 음극은 지정하지 않았으므로 0 V에 고정된다. LOG off는 기록을 닫는다.</p>
+<div class="code"><div class="cap"><b>코드 4.6</b> 단계 5: 순방향 스윕<button class="copy" type="button">복사</button></div><pre><code>LOG outfile=lab2_fwd.log
+SOLVE vanode=0.0
+SOLVE vstep=0.05 vfinal=1.0 name=anode
+LOG off
+SAVE outfile=step5.str</code></pre></div>
+<p>lab2_fwd.log를 TonyPlot으로 열어 x축을 anode voltage, y축을 anode current로 고르고 y축을 로그로 바꾼다(그림 4.5). 0.4~0.6 V 구간에서 전류는 거의 직선(지수 증가)으로 늘고, 이 구간의 기울기에서 구한 이상계수는 1.02이다. 0.1~0.3 V의 낮은 전압에서는 공핍층 재결합 전류 때문에 기울기가 완만하고, 0.8 V를 넘으면 고주입과 직렬 저항 때문에 다시 완만해진다. 기준 실행의 값은 0.7 V에서 8.10e-7 A/µm, 1.0 V에서 1.16e-4 A/µm이며, 전류가 1e-6 A/µm에 이르는 전압은 0.707 V이다. 전류 단위 A/µm는 2차원 계산이 지면에 수직한 방향으로 1 µm 두께를 가정한 값이라는 뜻이다.</p>
+<figure><img loading="lazy" src="../img/w04_step5_forward.png" alt="그림 4.5"><figcaption><b>그림 4.5</b> 단계 5의 결과(lab2_fwd.log). 왼쪽은 로그 축, 오른쪽은 선형 축의 순방향 전류이다. 로그 축에서 직선인 구간이 이상적 확산 전류 영역이다.</figcaption></figure>
+<div class="box tip"><div class="boxt">실무 팁</div><p>로그 축 그림에서 기울기가 60 mV/dec(이상계수 1)에 가까운 구간을 찾는다. 그보다 완만한 구간은 재결합, 고주입, 직렬 저항 중 하나가 원인이다.</p></div>
+<h3 id="단계-6-역방향-i-v를-구한다">단계 6  역방향 I-V를 구한다</h3>
+<p>순방향 스윕이 끝난 상태(1.0 V)에서 바로 음의 전압으로 가면 바이어스 변화가 커서 수렴이 어렵다. 그래서 먼저 SOLVE vanode=0.0으로 0 V로 돌아온 뒤 새 로그를 열고, 0.25 V씩 -5 V까지 내린다. trap이 바이어스 간격을 줄이면 실행 기록에 &#x27;Cut back&#x27; 문구가 남는다. 이 문구를 찾아 trap이 어느 바이어스에서 작동했는지 확인한다.</p>
+<div class="code"><div class="cap"><b>코드 4.7</b> 단계 6: 역방향 스윕<button class="copy" type="button">복사</button></div><pre><code>SOLVE vanode=0.0
+LOG outfile=lab2_rev.log
+SOLVE vanode=0.0
+SOLVE vstep=-0.25 vfinal=-5.0 name=anode
+LOG off
+SAVE outfile=step6.str
+QUIT</code></pre></div>
+<p>역방향 전류는 1e-15~1e-14 A/µm 수준으로 아주 작고, 전압이 커질수록 천천히 늘어난다(그림 4.6). 이 전류는 주로 공핍층 안의 SRH 생성 전류이며, 공핍층이 전압의 제곱근에 비례해 넓어지므로 전류도 따라 늘어난다. 기준 실행에서 -1 V의 전류는 2.59e-15 A/µm, -5 V의 전류는 7.55e-15 A/µm이고, +1 V와 -1 V 전류의 비(정류비)는 4.5e10이다.</p>
+<figure><img loading="lazy" src="../img/w04_step6_reverse.png" alt="그림 4.6"><figcaption><b>그림 4.6</b> 단계 6의 결과(lab2_rev.log). 왼쪽은 역방향 누설 전류, 오른쪽은 순방향과 함께 그린 정류 특성이다. 두 방향의 전류가 10자리 이상 차이 난다.</figcaption></figure>
+<div class="box tip"><div class="boxt">실무 팁</div><p>역방향 전류처럼 아주 작은 값은 수치 잡음의 영향을 받기 쉽다. 같은 덱이라도 격자를 바꾸면 수 % 달라질 수 있으므로 자릿수와 경향을 먼저 본다.</p></div>
+<h3 id="ai-활용-doping-문장-해설을-받고-시뮬레이션으로-검증한다">AI 활용  DOPING 문장 해설을 받고 시뮬레이션으로 검증한다</h3>
+<p>생성형 AI는 덱 문법을 빠르게 설명해 주지만, 존재하지 않는 매개변수를 지어내거나 다른 시뮬레이터의 문법을 섞는 일이 잦다. 이 단계에서는 AI의 답을 그대로 믿지 않고 매뉴얼과 실제 실행으로 확인하는 습관을 익힌다. 절차는 다음과 같다.</p>
+<ol><li>AI 도구에 코드 4.4의 두 줄을 보여 주고 &#x27;각 매개변수의 의미와, 접합을 y = 0.3 µm로 옮기려면 무엇을 고쳐야 하는지&#x27;를 묻는다.</li><li>AI가 제시한 수정안을 덱에 반영해 실행하고, step3.str의 Net Doping 단면에서 접합 위치가 실제로 0.3 µm로 옮겨졌는지 확인한다.</li><li>AI가 언급한 매개변수 가운데 매뉴얼(Victory Device User&#x27;s Manual의 DOPING 문장)에 없는 것이 있는지 찾는다.</li><li>y.mesh의 촘촘한 구간도 새 접합 위치로 옮겨야 하는지 AI가 언급했는지 확인하고, 옮기지 않았을 때와 옮겼을 때의 0.7 V 전류를 비교한다.</li><li>AI의 답에서 맞은 점, 틀린 점, 빠뜨린 점을 report.md의 &#x27;AI 사용 기록&#x27; 절에 적는다.</li></ol>
+<div class="box note"><div class="boxt">참고</div><p>두 DOPING 상자의 경계(y.max와 y.min)를 함께 옮기지 않으면 겹치는 구간의 농도가 더해지거나 도핑이 없는 틈이 생긴다. AI가 한쪽만 고치라고 답했다면 그것이 확인해야 할 오류이다.</p></div>
+<h3 id="기준-결과">기준 결과</h3>
+<p>표 4.2는 이 덱을 수정 없이 실행한 기준 결과이다. 학생은 자기 실행에서 같은 값을 추출해 비교한다. 같은 덱이므로 전압은 0.01 V, 전류는 10 % 안에서 일치해야 한다.</p>
+<div class="tbl"><div class="cap"><b>표 4.2</b> 실습 2의 기준 추출값</div><table><thead><tr><th>지표 (id)</th><th>정의</th><th>기준값</th></tr></thead><tbody><tr><td>i_f07</td><td>lab2_fwd.log에서 Va = 0.7 V의 |I|</td><td>8.10e-7 A/µm</td></tr><tr><td>von</td><td>lab2_fwd.log에서 |I| = 1e-6 A/µm가 되는 Va</td><td>0.707 V</td></tr><tr><td>i_f1</td><td>lab2_fwd.log에서 Va = 1.0 V의 |I|</td><td>1.16e-4 A/µm</td></tr><tr><td>i_r1</td><td>lab2_rev.log에서 Va = -1 V의 |I|</td><td>2.59e-15 A/µm</td></tr><tr><td>i_r5</td><td>lab2_rev.log에서 Va = -5 V의 |I|</td><td>7.55e-15 A/µm</td></tr><tr><td>rr</td><td>정류비 i_f1 / i_r1</td><td>4.5e10</td></tr></tbody></table></div>
+<h3 id="실습-과제">실습 과제</h3>
+<ol><li>(과제 1) Nd를 1e15, 1e16, 1e17 /cm³로 바꾸어 순방향 I-V를 구하고 파일 이름을 task1_nd_15.log, task1_nd_16.log, task1_nd_17.log로 저장하라. Va = 0.6 V의 전류가 Nd에 따라 어떻게 변하는지 그래프로 그리고, n 쪽으로 주입되는 소수 캐리어(정공) 전류가 \(n_i^2/N_d\)에 비례한다는 점으로 설명하라. Nd를 10배 늘렸는데 전류가 10배까지 줄지 않는 이유도 함께 논하라.</li><li>(과제 2) Wdev를 1, 2, 4 µm로 바꾸어 순방향 I-V를 구하고 task2_w_1.log, task2_w_2.log, task2_w_4.log로 저장하라. 0.7 V 전류가 Wdev에 비례하는지 확인하고, 2차원 계산에서 전류 단위 A/µm가 무엇을 뜻하는지 설명하라. x.mesh가 $Wdev를 쓰도록 되어 있는 이유도 적어라.</li><li>(과제 3, AI 활용) 과제 1을 실행하기 전에 AI 도구에게 &#x27;Nd를 1e16에서 1e17로 올리면 0.6 V 순방향 전류는 몇 배가 되는가&#x27;를 묻고 답과 근거를 기록하라. 과제 1의 시뮬레이션 결과와 비교해 AI 예측의 오차를 계산하고, 차이가 나는 물리적 이유(p 쪽 주입 성분, 밴드갭 축소 등)를 report.md의 &#x27;AI 사용 기록&#x27;에 적어라.</li></ol>
+<h3 id="제출물">제출물</h3>
+<ul><li>lab2_fwd.log, lab2_rev.log: 실습 본편의 순방향·역방향 I-V 곡선</li><li>task1_nd_15.log, task1_nd_16.log, task1_nd_17.log: 과제 1의 순방향 I-V</li><li>task2_w_1.log, task2_w_2.log, task2_w_4.log: 과제 2의 순방향 I-V</li><li>report.md: 결과 표(행 키 i_f07, von, i_f1, i_r1, i_r5, rr), 과제 답, AI 사용 기록</li></ul></main></div>
+<footer><div class="wrap">TCAD를 이용한 반도체 소자 시뮬레이션과 설계 · AX 교과목 (AI 활용 학습·AI 채점 피드백) · 생성 2026-12-03</div></footer>
+</body></html>

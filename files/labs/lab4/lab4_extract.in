@@ -1,0 +1,33 @@
+# LAB 4 - extraction of Vt, SS, Ion, Ioff, DIBL from the two IdVg logs.
+# Run after lab4_mosfet.in has written lab4_idvg_lo.log and lab4_idvg_hi.log.
+GO victoryextract simflags="-P 1"
+
+# ===== STEP 10 : extraction with Victory Extract =====
+SET Vdd=1.5
+SET Vdlin=0.05
+SET Iref=2e-7         # constant-current Vt criterion (W/L)*100 nA = 2e-7 A/um
+
+# linear-region curve (Vd = 0.05 V)
+LOAD in=lab4_idvg_lo.log
+CURVE name=lin     x="abs(gate Voltage)" y="abs(drain Current)"
+CURVE name=lin_log x="abs(gate Voltage)" y="log10(abs(drain Current))"
+CURVE name=lin_slope expression="derivative(curve.lin_log)"
+EXTRACT.maxslope.xintercept name=vt_lin in=lin
+EXTRACT.curve name=vtcc_lin expression="intercept(y=$Iref, abs(curve.lin))"
+# SS: inverse log-slope at the constant-current point Id = 1e-8 A/um (subthreshold)
+EXTRACT.curve name=vg_ss expression="intercept(y=1e-8, abs(curve.lin))"
+EXTRACT.curve name=slope_lin expression="intercept(x=$vg_ss, curve.lin_slope)"
+EXTRACT.vdoe name=ss expression="1000/$slope_lin"
+
+# saturation-region curve (Vd = Vdd)
+LOAD in=lab4_idvg_hi.log
+CURVE name=sat     x="abs(gate Voltage)" y="abs(drain Current)"
+EXTRACT.curve name=vtcc_sat expression="intercept(y=$Iref, abs(curve.sat))"
+EXTRACT.curve name=ion  expression="intercept(x=$Vdd, abs(curve.sat))"
+EXTRACT.curve name=ioff expression="intercept(x=0.0, abs(curve.sat))"
+
+# DIBL = constant-current Vt shift per volt of drain bias [mV/V]
+# (max-gm Vt is not used here: on the Vd=Vdd curve gm peaks near Vg=Vdd)
+EXTRACT.vdoe name=dibl expression="1000*($vtcc_lin - $vtcc_sat)/($Vdd - $Vdlin)"
+
+QUIT

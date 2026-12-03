@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3주차 Silvaco Victory 환경 · TCAD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/style.css"><script defer src="../assets/site.js"></script>
+</head><body>
+<header class="top"><div class="wrap"><a class="brand" href="../index.html">TCAD<span>소자 시뮬레이션과 설계</span></a>
+<button class="menu" type="button" aria-label="메뉴">☰</button><nav><a href="../index.html">홈</a><a href="../schedule.html" class="on">주차별 일정</a><a href="../labs.html">실습</a><a href="../projects.html">프로젝트</a><a href="../grading.html">평가</a><a href="../ai.html">AI 활용</a><a href="../start.html">시작하기</a></nav></div></header>
+<div class="wrap main"><main><div class="crumb"><a href="../schedule.html">주차별 일정</a> › 3주차</div><h1>3주차  Silvaco Victory 환경</h1><p class="sub">이론: DeckBuild·Victory Visual·TonyPlot, 덱 문법 · 실습/활동: 실습 1</p><div class="actions"><a class="btn" href="../lectures/w03.html">▶ 강의 슬라이드 (나레이션)</a><a class="btn" href="../labs/lab1.html">실습 1 따라하기</a></div><div class="box goals"><div class="boxt">학습 목표</div><ul><li>Silvaco Victory의 세 가지 사용자 도구(DeckBuild, Victory Visual, TonyPlot)의 역할을 구분할 수 있다.</li><li>DeckBuild에서 덱을 열고, 편집하고, 실행할 수 있다.</li><li>덱(deck) 언어의 기본 문법(go, set, if, loop, extract)을 읽고 쓸 수 있다.</li><li>GUI 실행과 헤드리스(배치) 실행의 차이를 설명하고 목적에 맞게 고를 수 있다.</li><li>구조 파일(.str)과 곡선 파일(.log)을 알맞은 시각화 도구로 확인할 수 있다.</li><li>PN 구조를 직접 덱으로 만들고 시각화하여 의도대로 생성되었는지 검증할 수 있다.</li></ul></div><h2>이 주의 내용</h2><ol class='outline'><li>3.1 Victory 작업환경의 구성</li><li>3.2 DeckBuild 사용법</li><li>3.3 덱 언어의 기초</li><li>3.4 실행 방식과 출력</li><li>3.5 결과 시각화: Victory Visual과 TonyPlot</li><li>3.6 실습 예제: PN 구조의 생성과 시각화</li><li>3.7 핵심 명령 정리</li><li>실습 1  구조를 한 단계씩 만들고 시각화하기</li></ol><div class="aibox"><h2 id="ai-활용-이론-학습-victory-작업-환경과-덱-문법">AI 활용 이론 학습: Victory 작업 환경과 덱 문법</h2>
+<p>덱 문법과 도구 사용법은 생성형 AI가 가장 자주 틀리는 분야 가운데 하나이다. Silvaco의 도구는 버전과 제품에 따라 명령이 다르고, AI는 오래된 Atlas 문법이나 다른 시뮬레이터의 명령을 섞어 그럴듯한 덱을 만들어 내기 쉽다. 원칙은 앞의 두 장과 같다. 해석·설계는 내가 하고, AI는 리뷰·검증 파트너다. 혼자 먼저 답을 쓴 뒤 AI에게 묻고, ① 이 주차의 설명과 표, ② 실제 실행 결과(로그, 구조 파일), ③ Victory 매뉴얼·덱 문법, ④ 원출처 문헌의 네 가지 근거로만 판정한다. &#x27;AI가 그렇다고 했다&#x27;는 근거가 아니다. 이 주차에서는 ②와 ③이 특히 중요하다.</p>
+<h3 id="혼자-먼저-개념-점검">혼자 먼저: 개념 점검</h3>
+<p>강의 자료를 덮고 다음 문항에 답한다. 모범 답은 싣지 않는다. 다 쓴 뒤 해당 절과 표를 다시 보고 맞음, 틀림, 불확실을 표시한다.</p>
+<ol><li>DeckBuild, Victory Visual, TonyPlot은 각각 무엇을 하는가? .str 파일과 .log 파일은 각각 어느 도구로 여는가?</li><li>덱에서 set Diff=1과 set diff=0을 차례로 썼다면 $Diff의 값은 무엇인가? 이 성질이 조건문에서 어떤 사고를 일으키는가?</li><li>go 문 뒤의 simflags=&quot;-P n&quot;은 무엇을 정하는가? 이 강의의 예제 덱이 victorydevice를 -P 1로 실행하는 이유는 무엇인가?</li><li>병렬화할 수 있는 비율이 p = 0.9인 계산에서 스레드를 아무리 늘려도 넘을 수 없는 속도 향상의 상한은 얼마인가? 식 \(S(N) = \frac{1}{(1-p) + p/N}\)로 답하라.</li><li>덱 본문에 한글 주석을 쓰면 어떤 일이 생기는가? 헤드리스 실행에서 덱 이름은 명령의 어디에 와야 하는가?</li></ol>
+<h3 id="ai에게-개념-질문하기">AI에게 개념 질문하기</h3>
+<p>틀림이나 불확실로 표시한 문항만 코드 3.1의 형식으로 묻는다. 이 주차의 질문은 도구와 문법에 관한 것이므로, AI의 지적이 일반적인 Silvaco 사용법을 말하는 것인지 이 강의의 예제 덱이 택한 설정에 관한 것인지를 구분해서 읽어야 한다. 예를 들어 예제 덱이 소자 해석을 단일 프로세스로 실행하는 것은 결과의 재현을 위한 이 강의의 선택이다(강의의 표「덱을 작성할 때의 규칙」, 강의의 표「simflags로 정하는 병렬 스레드 수」).</p>
+<div class="code"><div class="cap"><b>코드 3.1</b> 도구·문법 개념에 대한 리뷰 요청 양식. Victory와 Atlas를 구분하게 한다.<button class="copy" type="button">복사</button></div><pre><code>나는 Silvaco Victory(DeckBuild, Victory Visual, TonyPlot)를 배우는 학부생이다.
+아래는 내가 강의 자료를 덮고 혼자 쓴 답이다.
+[문항]
+[내 답]
+
+규칙:
+1. 고친 전체 답이나 완성된 덱은 주지 말고 지적만 해라.
+2. 지적은 많아야 5개, 각각 (어디가) (무엇이) (왜) (매뉴얼의 어느 명령 설명이나 어떤 실행으로 확인할 수 있는지)를 적어라.
+3. 확신이 없으면 &#x27;불확실&#x27;이라고 표시해라.
+4. Victory(victorydevice 등)와 Atlas(go atlas)의 문법을 구분하고, Atlas 문법은 쓰지 마라.
+5. 버전에 따라 달라질 수 있는 내용이면 그렇다고 밝혀라.</code></pre></div>
+<p>AI의 지적은 다음 근거로 판정한다. 시험 실행이 필요하면 실습 덱을 덮어쓰지 않도록 덱을 다른 폴더에 복사한 뒤 그 복사본에서 실행한다.</p>
+<ul><li>도구와 확장자의 대응은 강의의 표「Victory를 이루는 도구와 그 역할」, 강의의 표「파일 확장자와 작업 흐름 안에서의 위치」, 강의의 표「보고 싶은 대상에 따른 시각화 도구 선택」로 판정한다(①). AI가 다른 대응을 제시하면 그것이 이 실습 환경의 Victory에 해당하는 설명인지 매뉴얼로 확인한다(③).</li><li>변수 이름의 대소문자 문제는 3주차 강의로 판정하고(①), 복사한 덱에 두 줄을 넣고 실행하여 출력 로그에 찍히는 값으로 확인한다(②).</li><li>병렬 스레드 규칙은 강의의 표「simflags로 정하는 병렬 스레드 수」와 강의의 표「실습 환경에서 자주 만나는 문제와 해결책」로 판정한다(①). AI가 소자 해석에 여러 스레드를 권하면 복사본에서 스레드 수만 바꾼 실행이 같은 결과를 주는지 확인한다(②).</li><li>속도 향상의 상한은 식 \(S(N) = \frac{1}{(1-p) + p/N}\)에서 N을 한없이 키운 극한을 직접 계산하여 판정한다(①). 실제 실행 시간은 같은 덱을 스레드 수만 바꾸어 돌린 로그의 Total time으로 비교할 수 있다(②).</li><li>한글 주석과 헤드리스 명령의 형식은 강의의 표「덱을 작성할 때의 규칙」, 강의의 표「헤드리스 실행과 시각화 명령」와 그 아래 참고 상자로 판정한다(①). 명령 인자의 정확한 철자는 매뉴얼로 확인한다(③).</li></ul>
+<h3 id="ai-설명이-이-장과-다를-때">AI 설명이 이 주차와 다를 때</h3>
+<p>도구에 관한 AI의 설명은 이 주차와 자주 어긋난다. 어긋남은 세 갈래로 나누어 기록한다. 첫째, 실행해 보면 바로 가려지는 경우이다. 이때는 복사본에서 실행한 로그를 근거로 적는다. 둘째, 버전이나 제품이 달라서 생긴 차이이다. AI가 제시한 명령이 매뉴얼에 없으면 그 명령을 쓰지 않는다. 셋째, 근거만으로 가릴 수 없는 경우이다. 이것은 질문 목록에 올려 담당 교수나 조교에게 확인한다. 부문턱 기울기의 정의 \(SS = \left( \frac{d \log_{10} I_d}{d V_g} \right)^{-1} \quad [\mathrm{mV/dec}\)]처럼 역수 관계가 들어간 식은 AI가 거꾸로 쓰는 일이 있으므로 단위(mV/dec)로 한 번 더 확인한다.</p>
+<div class="box tip"><div class="boxt">실무 팁</div><p>단위: 덱의 좌표와 간격은 µm이고, 도핑 농도는 cm⁻³이다. SS는 mV/dec이다.</p><p>부호: 2차원 구조에서 y는 아래로 갈수록 커진다. 밴드는 식 \(E_C(y) = E_{C0} - q\,\psi(y)\)처럼 전위가 높은 곳에서 아래로 내려간다.</p><p>자릿수: 식 \(S(N) = \frac{1}{(1-p) + p/N}\)의 결과가 스레드 수 N보다 크게 나오면 계산이 틀린 것이다.</p><p>가정: 예제 덱의 단일 프로세스 실행은 재현성을 위한 이 강의의 선택이다. AI가 말하는 일반적인 권장값과 구분한다.</p><p>문법: go victorydevice simflags=&quot;-P 1&quot;, LOG outfile=, save outfile= 같은 Victory 문법과 go atlas, log outf= 같은 Atlas 문법이 섞이지 않았는지 본다.</p></div>
+<p>AI를 쓴 뒤에는 그 주의 &#x27;AI 사용 기록&#x27;에 물은 것, 받아들인 것, 틀린 것과 그것을 알아챈 근거(①~④)를 적는다. 이 기록은 형성 평가 자료이며 별도로 채점하지 않는다. AI에게는 개인정보, 시험 문제, 과제의 답을 보내지 않는다.</p></div></main></div>
+<footer><div class="wrap">TCAD를 이용한 반도체 소자 시뮬레이션과 설계 · AX 교과목 (AI 활용 학습·AI 채점 피드백) · 생성 2026-12-03</div></footer>
+</body></html>

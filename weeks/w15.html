@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15주차 기말 프로젝트 발표 · TCAD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/style.css"><script defer src="../assets/site.js"></script>
+</head><body>
+<header class="top"><div class="wrap"><a class="brand" href="../index.html">TCAD<span>소자 시뮬레이션과 설계</span></a>
+<button class="menu" type="button" aria-label="메뉴">☰</button><nav><a href="../index.html">홈</a><a href="../schedule.html" class="on">주차별 일정</a><a href="../labs.html">실습</a><a href="../projects.html">프로젝트</a><a href="../grading.html">평가</a><a href="../ai.html">AI 활용</a><a href="../start.html">시작하기</a></nav></div></header>
+<div class="wrap main"><main><div class="crumb"><a href="../schedule.html">주차별 일정</a> › 15주차</div><h1>15주차  기말 프로젝트 발표</h1><p class="sub">이론: 평가 기준·예시 워크스루·과정 종합 · 실습/활동: 팀 발표·동료 평가</p><div class="actions"><a class="btn" href="../lectures/w15.html">▶ 강의 슬라이드 (나레이션)</a><a class="btn" href="../projects.html#project_final">기말 프로젝트</a></div><div class="box goals"><div class="boxt">학습 목표</div><ul><li>설계 보고서와 발표를 사양–감도–DOE–강건성–판정–트레이드오프의 논리 순서로 구성할 수 있다.</li><li>재현성, 근거 그림, 같은 Vt에서의 비교, 정직한 트레이드오프라는 네 요건으로 설계 보고의 질을 판단할 수 있다.</li><li>평가 항목과 수준 구분을 이용해 자기 설계를 평가하고 부족한 항목을 찾을 수 있다.</li><li>공정 변동 인자별 Vt 변화를 RSS로 합성해 \(3\sigma(V_t)\)를 구하고 지배 인자를 해석할 수 있다.</li><li>동료 평가와 질의응답에서 설계·자료에 대한 건설적 피드백을 주고받을 수 있다.</li><li>기초–소자–공정–설계로 이어진 과정 전체를 하나의 설계 루프로 설명할 수 있다.</li></ul></div><h2>이 주의 내용</h2><ol class='outline'><li>15.1 설계 보고의 대상과 제출물</li><li>15.2 보고의 구성</li><li>15.3 좋은 설계 보고의 요건</li><li>15.4 평가 기준</li><li>15.5 예시 워크스루: 연습 소자</li><li>15.6 동료 평가와 질의응답</li><li>15.7 과정 종합</li><li>15.8 다음 단계</li></ol><div class="aibox"><h2 id="ai-활용-이론-학습-과정-전체-모델의-리뷰와-설계-보고-점검">AI 활용 이론 학습: 과정 전체 모델의 리뷰와 설계 보고 점검</h2>
+<p>마지막 설계 장에서도 원칙은 바뀌지 않는다. &#x27;해석·설계는 내가 하고, AI는 리뷰·검증 파트너다.&#x27; 이 주차의 AI 활동은 두 갈래이다. 하나는 과정 전체의 핵심 모델을 스스로 요약한 뒤 AI에게 검토받는 것이고, 다른 하나는 완성한 설계 보고서를 AI에게 비판하게 하고 질의응답을 연습하는 것이다. 두 경우 모두 먼저 혼자 쓰고, 그다음 AI의 지적을 맞음·틀림·불확실로 판정한다.</p>
+<p>판정의 근거는 네 가지뿐이다. 근거 ①은 강의 자료의 식·가정·물리(이 주차와 앞선 장의 절과 식 번호), 근거 ②는 직접 실행한 시뮬레이션 결과(로그, 구조, fin_extract.py 추출값), 근거 ③은 Victory 매뉴얼과 덱 문법, 근거 ④는 원출처 문헌과 측정 데이터이다. &#x27;AI가 그렇다고 했다&#x27;는 근거가 아니다. 특히 과정 전체를 요약해 달라고 하면 AI는 강의 자료에 없는 식이나 다른 정의를 섞기 쉬우므로, 모든 항목을 강의 자료의 해당 절에서 확인한다.</p>
+<h3 id="먼저-혼자-과정-전체의-핵심-모델-요약">먼저 혼자: 과정 전체의 핵심 모델 요약</h3>
+<p>강의의 표「제1~15장의 경로를 네 갈래로 묶은 지도」의 갈래마다 핵심 모델을 하나 이상 골라, 식과 가정과 쓰인 곳을 한 줄씩 적은 요약표를 직접 만든다. 이 주차에 나온 것만 해도 산화막 전계 제약 \(E_{ox} = \dfrac{V_{dd}}{T_{ox}} \le 5\ \mathrm{MV/cm}\), 장채널 문턱전압 \(V_t = V_{fb} + 2\phi_B + \dfrac{Q_{dep}}{C_{ox}}, \qquad \dfrac{Q_{dep}}{C_{ox}} = \dfrac{\sqrt{2\varepsilon_{s} q N_a (2\phi_B)}}{\varepsilon_{ox}}\,T_{ox}\), 서브문턱 기울기 \(SS \approx 2.3\,\dfrac{kT}{q}\left(1 + \dfrac{C_{dep}}{C_{ox}}\right)\), DIBL 정의 \(\mathrm{DIBL} = \dfrac{V_{t,\mathrm{lin}} - V_{t,\mathrm{sat}}}{V_{dd} - 0.05}\ [\mathrm{mV/V}\)], 기준전류 \(I_{ref} = \dfrac{W}{L_g}\times 100\ \mathrm{nA}\), 알파 멱법칙 \(I_{on} \propto \left(V_{dd} - V_t\right)^{\alpha}, \qquad 1 \lesssim \alpha \le 2\), RSS 합성 \(3\sigma(V_t) = \sqrt{\sum_{i} \Delta V_{t,i}^{2}}\)가 있다. 앞선 장의 드리프트-확산 방정식, 주입·확산 모델, 실험계획법도 각 장에서 찾아 넣는다. 강의 자료를 보며 써도 되지만 AI는 쓰지 않는다.</p>
+<h3 id="ai-리뷰-요약표의-사실-확인">AI 리뷰: 요약표의 사실 확인</h3>
+<div class="code"><div class="cap"><b>코드 15.1</b> 과정 전체 모델 요약표의 리뷰 질의문<button class="copy" type="button">복사</button></div><pre><code>다음은 내가 만든 TCAD 과정의 핵심 모델 요약표다(모델, 식, 가정, 쓰인 곳).
+[요약표 붙여넣기]
+고친 표 전체는 주지 말고 지적만 해라.
+1) 지적은 많아야 5개. 각각 (어느 행이)(무엇이)(왜 틀렸거나 빠졌는지)
+   (어떤 식, 강의 자료 절, 시뮬레이션으로 확인할 수 있는지)를 적어라.
+2) 이 모델들을 설계에 쓸 때 가정이 깨지기 쉬운 경우 3개를 제안해라.
+3) 확신이 없는 지적에는 &#x27;불확실&#x27;이라고 표시해라.</code></pre></div>
+<p>지적마다 다음처럼 판정한다.</p>
+<ul><li>식의 형태와 상수에 관한 지적은 근거 ①로 본다. 예를 들어 식 \(SS \approx 2.3\,\dfrac{kT}{q}\left(1 + \dfrac{C_{dep}}{C_{ox}}\right)\)의 \(2.3\,kT/q\)가 상온에서 약 60 mV/dec라는 점, 식 \(I_{on} \propto \left(V_{dd} - V_t\right)^{\alpha}, \qquad 1 \lesssim \alpha \le 2\)의 지수 α가 1에서 2 사이이고 속도 포화가 강할수록 1에 가깝다는 점(15주차 강의)을 강의 자료와 대조한다.</li><li>정의에 관한 지적은 근거 ①과 ③으로 본다. 문턱전압을 일정전류법으로 정의하고 기준전류가 Lg에 반비례한다는 점(15주차 강의), 추출이 fin_extract.py의 정의를 따른다는 점은 AI가 다른 추출법(최대 gm 외삽 등)을 권하더라도 바뀌지 않는다.</li><li>&#x27;어느 장에서 배웠다&#x27;는 지적은 근거 ①로 강의의 표「제1~15장의 경로를 네 갈래로 묶은 지도」와 각 장의 본문에 대조한다. AI가 강의 자료에 없는 모델을 과정의 일부로 적었다면 틀림으로 판정한다.</li><li>AI가 제안한 &#x27;가정이 깨지는 경우&#x27;는 근거 ①로 이유를 확인하고, 자기 설계에서 실제로 문제가 되는지는 근거 ②로 판정한다. 예컨대 장채널 Vt 식을 짧은 Lg 변형에 쓰는 문제는 15주차 강의가 짚은 바와 같다.</li></ul>
+<h3 id="유도-리뷰-산화막-두께에-대한-vt-감도">유도 리뷰: 산화막 두께에 대한 Vt 감도</h3>
+<p>15주차 강의는 연습 소자에서 산화막이 3σ를 지배한 이유를 식 \(V_t = V_{fb} + 2\phi_B + \dfrac{Q_{dep}}{C_{ox}}, \qquad \dfrac{Q_{dep}}{C_{ox}} = \dfrac{\sqrt{2\varepsilon_{s} q N_a (2\phi_B)}}{\varepsilon_{ox}}\,T_{ox}\)의 공핍 전하 항이 Tox에 비례한다는 데서 찾았다. 이 결론, 곧 \(\partial V_t/\partial T_{ox} = Q_{dep}/\varepsilon_{ox}\)를 먼저 혼자 유도하고, 같은 방식으로 식 \(SS \approx 2.3\,\dfrac{kT}{q}\left(1 + \dfrac{C_{dep}}{C_{ox}}\right)\)가 산화막 용량과 공핍 용량의 분압에서 나온다는 것도 유도한 뒤 코드 15.2로 검토받는다.</p>
+<div class="code"><div class="cap"><b>코드 15.2</b> 직접 쓴 감도·SS 유도를 검토받는 질의문<button class="copy" type="button">복사</button></div><pre><code>다음은 내가 직접 쓴 유도 두 개다.
+(1) 장채널 문턱전압 식에서 Tox에 대한 Vt의 감도를 구한 과정
+(2) 게이트 전압이 산화막 용량과 공핍 용량으로 나뉜다는 데서 SS 식을 얻은 과정
+[유도 붙여넣기]
+고친 유도 전체는 주지 말고, 틀리거나 빠진 단계만 지적해라(많아야 5개).
+각 지적에 그 단계의 가정을 적고, 확신이 없으면 &#x27;불확실&#x27;이라고 표시해라.</code></pre></div>
+<ol><li>(1)에서 Qdep, φB, Na를 Tox와 무관하다고 두었는지, 그 가정을 밝혔는지 근거 ①(식 \(V_t = V_{fb} + 2\phi_B + \dfrac{Q_{dep}}{C_{ox}}, \qquad \dfrac{Q_{dep}}{C_{ox}} = \dfrac{\sqrt{2\varepsilon_{s} q N_a (2\phi_B)}}{\varepsilon_{ox}}\,T_{ox}\))로 확인한다.</li><li>연습 소자의 산화막 막대 12.1 mV와 3σ 크기 0.1 nm(강의의 표「강건성 평가에 쓰는 다섯 공정 변동 인자와 3σ 크기」)로 Qdep를 역산하여, 그 크기가 물리적으로 타당한지 직접 계산해 판단한다(근거 ①, ②).</li><li>(2)에서 AI가 계면 트랩 용량 같은 항을 더하라고 지적했다면, 강의 자료의 식 \(SS \approx 2.3\,\dfrac{kT}{q}\left(1 + \dfrac{C_{dep}}{C_{ox}}\right)\)가 그 항을 두지 않았다는 점을 적고 지적의 판정은 불확실로 둔다. 그 항이 이 템플릿 덱의 물리 모델(cvt srh fldmob)에 들어 있는지는 근거 ③으로 확인한다.</li><li>Vt를 올리려 채널 도핑을 늘리면 Cdep가 커져 SS가 나빠진다는 결론이 강의의 표「연습 소자의 사양 판정표(Victory 실측)」의 SS 변화(76.9 → 82.9 mV/dec)와 같은 방향인지 근거 ②로 본다.</li></ol>
+<h3 id="수치-대조와-경계-사례">수치 대조와 경계 사례</h3>
+<p>AI에게 먼저 예측하게 하고, 이 주차의 숫자로 손계산해 대조한다. AI의 예측값은 판정 근거가 아니며 보고서에 쓰지 않는다.</p>
+<ul><li>RSS 합성: 연습 소자의 다섯 값(12.1, 9.6, 2.0, 1.0, 0.1 mV)으로 3σ(Vt)를 직접 계산해 본문의 15.6 mV와 비교한다(근거 ①, ②).</li><li>알파 멱법칙: 초기값(Vt 0.212 V)과 설계점(Vt 0.399 V), Vdd 1.5 V를 식 \(I_{on} \propto \left(V_{dd} - V_t\right)^{\alpha}, \qquad 1 \lesssim \alpha \le 2\)에 넣고 α = 1과 2에서의 Ion 비를 직접 계산한 뒤, 판정표의 실제 비(327/516)와 비교한다. 차이가 나면 Vt 외에 Ion을 줄인 요인을 AI에게 묻고, 그 설명을 근거 ①(채널 도핑과 이동도의 관계, 13주차 13주차 강의)로 판정한다.</li><li>코너 여유: 코너 Ioff 1.3e-11 A/µm가 사양 2e-11 A/µm의 몇 분의 몇인지 계산해 15주차 강의의 서술과 비교한다(근거 ①).</li><li>경계 사례: 15주차 강의의 질의문 2)에서 받은 경우 가운데 자기 팀 설계에서 시험할 가치가 있는 것을 근거 ①로 골라 실행하고(근거 ②), 결과를 판정표의 여유 열과 함께 해석한다.</li></ul>
+<h3 id="보고서-리뷰-질의응답-연습-ai-사례-두-건">보고서 리뷰, 질의응답 연습, AI 사례 두 건</h3>
+<p>완성한 보고서 초안도 같은 방식으로 리뷰받는다. 15주차 강의의 질의문에서 대상만 보고서로 바꾸고, 지적의 기준으로 강의의 표「설계 보고에서 흔한 실수와 개선 방법」와 강의의 표「공정 설계 근거·DOE·강건성의 수준 구분」를 함께 준다. Vt가 다른 설계끼리 Ion을 비교했다는 지적은 근거 ①(식 \(I_{on} \propto \left(V_{dd} - V_t\right)^{\alpha}, \qquad 1 \lesssim \alpha \le 2\), 15주차 강의)로, 판정표의 숫자가 덱과 다르다는 지적은 15주차 강의의 재현 절차를 직접 밟아 근거 ②로 판정한다. 재실행 중 오류가 나면 13주차 13주차 강의의 질의문으로 원인 후보와 확인 방법만 묻고, 판정은 근거 ③과 ②로 한다.</p>
+<p>질의응답 연습에서는 AI에게 15주차 강의의 질문 유형을 주고 평가자 질문을 만들게 한 뒤, 팀원이 실행 ID와 데이터(근거 ②)로 답한다. AI가 &#x27;더 좋게 보이도록&#x27; 수치나 그림을 다듬어 주겠다고 하면 받아들이지 않는다. 15주차 강의의 규칙대로 계산 결과는 반드시 팀이 직접 실행한 것이어야 한다.</p>
+<p>최종 보고서의 생성형 AI 사용 범위에는 설계 문서의 &#x27;AI 사용 기록&#x27;(13주차 13주차 강의 양식)을 요약하고, AI의 결과가 틀렸고 팀이 고친 사례 두 건을 싣는다. 사례마다 AI가 말한 것, 틀린 점, 그것을 알아챈 근거(①~④ 가운데 무엇)와 고친 결과를 적는다.</p>
+<div class="box tip"><div class="boxt">실무 팁</div><p>단위: Ion은 µA/µm, Ioff는 A/µm, ΔVt는 mV, SS는 mV/dec이다. AI 답에서 단위가 섞이지 않았는지 본다.</p><p>부호: ΔVt,Lg는 식 \(\Delta V_{t,L_g} = \dfrac{\left|V_t(L_g^{+10\%}) - V_t(L_g^{-10\%})\right|}{2}\)처럼 절댓값의 절반이고, Tox가 늘면 Vt가 오른다. 감도의 부호를 판정표의 방향과 대조한다.</p><p>크기: 3σ(Vt)는 수~수십 mV, 코너 Ioff는 10⁻¹¹ A/µm대이다. 자릿수가 다르면 계산이나 단위를 의심한다.</p><p>가정: 장채널 Vt 식, 1차 선형화(+3σ 한쪽 실행), 인자 독립, 알파 멱법칙의 경험적 성격을 표시한다.</p><p>문법: AI가 Atlas식 추출 명령이나 다른 도구의 덱 문법을 권하면 그대로 쓰지 않는다. 이 과제의 지표 정의는 fin_extract.py이고 덱은 Victory Process·Mesh·Device 문법이다.</p></div>
+<p>AI에는 개인 정보, 시험 문제, 과제의 정답이나 채점 자료, 다른 팀의 덱·데이터·보고서를 입력하지 않는다. 동료 평가 내용과 팀 내 기여 평가도 입력하지 않는다. 프로젝트의 모든 데이터는 팀이 직접 실행한 시뮬레이션에서 나와야 한다. 개인의 AI 학습 노트는 형성적 기록이며, 과정을 마치며 무엇을 AI에게 맡기지 않았고 무엇을 근거로 판단했는지를 돌아보는 자료로 쓴다.</p></div></main></div>
+<footer><div class="wrap">TCAD를 이용한 반도체 소자 시뮬레이션과 설계 · AX 교과목 (AI 활용 학습·AI 채점 피드백) · 생성 2026-12-03</div></footer>
+</body></html>

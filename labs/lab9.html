@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>실습 9 감도분석과 목표사양 맞추기 - OAT 섭동, 정규화 감도, ML 대리모델 역설계 · TCAD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/style.css"><script defer src="../assets/site.js"></script>
+</head><body>
+<header class="top"><div class="wrap"><a class="brand" href="../index.html">TCAD<span>소자 시뮬레이션과 설계</span></a>
+<button class="menu" type="button" aria-label="메뉴">☰</button><nav><a href="../index.html">홈</a><a href="../schedule.html">주차별 일정</a><a href="../labs.html" class="on">실습</a><a href="../projects.html">프로젝트</a><a href="../grading.html">평가</a><a href="../ai.html">AI 활용</a><a href="../start.html">시작하기</a></nav></div></header>
+<div class="wrap main withtoc"><aside class="toc"><div class="toct">차례</div><a class="l2" href="#실습-9-감도분석과-목표사양-맞추기-oat-섭동에서-역설계까지">실습 9  감도분석과 목표사양 맞추기: OAT 섭동에서 역설계까지</a><a class="l3" href="#단계-1-기준점과-네-설계-인자를-정한다">단계 1  기준점과 네 설계 인자를 정한다</a><a class="l3" href="#단계-2-기준점을-실행해-기준-출력-y0을-얻는다">단계 2  기준점을 실행해 기준 출력 y0을 얻는다</a><a class="l3" href="#단계-3-oat-루프로-한-인자씩-흔든다">단계 3  OAT 루프로 한 인자씩 흔든다</a><a class="l3" href="#단계-4-섭동-실행마다-로그를-남기고-추출한다">단계 4  섭동 실행마다 로그를 남기고 추출한다</a><a class="l3" href="#단계-5-정규화-감도를-계산하고-순위를-매긴다">단계 5  정규화 감도를 계산하고 순위를 매긴다</a><a class="l3" href="#단계-6-분리형-2차-ml-대리모델로-목표-설계를-역산한다">단계 6  분리형 2차 ML 대리모델로 목표 설계를 역산한다</a><a class="l3" href="#단계-7-목표-설계를-실제로-시뮬레이션해-예측-오차를-잰다">단계 7  목표 설계를 실제로 시뮬레이션해 예측 오차를 잰다</a><a class="l3" href="#단계-8-ion-ioff-평면에서-트레이드오프를-읽는다">단계 8  Ion-Ioff 평면에서 트레이드오프를 읽는다</a><a class="l3" href="#ai-활용-감도-해석과-oat-덱을-ai에게-묻고-시뮬레이션으로-검증한다">AI 활용  감도 해석과 OAT 덱을 AI에게 묻고 시뮬레이션으로 검증한다</a><a class="l3" href="#기준-결과">기준 결과</a><a class="l3" href="#실습-과제">실습 과제</a><a class="l3" href="#제출물">제출물</a></aside><main><div class="crumb"><a href="../labs.html">실습</a> › 실습 9</div><h1>실습 9  감도분석과 목표사양 맞추기 - OAT 섭동, 정규화 감도, ML 대리모델 역설계</h1><p class="sub">12주차</p><div class="cards two"><div class="card"><h3>준비 파일</h3><p><a href="../files/labs/lab9/lab9_base.in"><code>lab9_base.in</code></a> · <a href="../files/labs/lab9/lab9_oat.in"><code>lab9_oat.in</code></a> · <a href="../files/labs/lab9/lab9_post.py"><code>lab9_post.py</code></a></p></div><div class="card"><h3>제출 (GitHub Classroom)</h3><ul><li><code>lab9_base.log</code> — 기준점(Tox 3 nm, Lg 150 nm, Nch 1e18, wf 4.2 eV) Id-Vg, Vd = 1.2 V</li><li><code>lab9_tox_*.log</code> — Tox -10 % / +10 % 실행</li><li><code>lab9_lg_*.log</code> — Lg -10 % / +10 % 실행</li><li><code>lab9_nch_*.log</code> — Nch -10 % / +10 % 실행</li><li><code>lab9_wf_*.log</code> — wf -0.1 eV / +0.1 eV 실행</li><li><code>lab9_tox_90.log</code> — </li><li><code>lab9_tox_110.log</code> — </li><li><code>lab9_lg_90.log</code> — </li><li><code>lab9_lg_110.log</code> — </li><li><code>lab9_nch_90.log</code> — </li><li><code>lab9_nch_110.log</code> — </li><li><code>lab9_wf_90.log</code> — </li><li><code>lab9_wf_110.log</code> — </li><li><code>lab9_sens.csv</code> — lab9_post.py가 만든 정규화 감도 표</li><li><code>lab9_target.log</code> — 대리모델로 정한 목표 설계(Vt 0.35 V, Ion 357.5 uA/um)의 검증 실행</li><li><code>task1_target.log</code> — 과제 1: Vt 0.40 V, Ion 300 uA/um 목표를 Nch와 wf로 맞춘 검증 실행</li><li><code>task2_tox_*.log</code> — 과제 2: Tox 80, 95, 105, 120 % 실행</li><li><code>task2_tox_95.log</code> — </li><li><code>task2_tox_105.log</code> — </li><li><code>task2_tox_80.log</code> — </li><li><code>task2_tox_120.log</code> — </li><li><code>report.md</code> — 결과 표(학생 기재값), 과제 답, AI 사용 기록</li><li><code>report.md</code> — 결과 표·과제 답·AI 사용 기록</li></ul><span class="btn off" title="학기 시작 시 공지">과제 초대 링크: 학기 시작 시 공지</span></div></div><h2 id="실습-9-감도분석과-목표사양-맞추기-oat-섭동에서-역설계까지">실습 9  감도분석과 목표사양 맞추기: OAT 섭동에서 역설계까지</h2>
+<p>이 실습은 실습 8의 중심점 소자(Tox 3 nm, Lg 150 nm, Nch 1e18 cm^-3, 게이트 일함수 4.2 eV)를 기준점으로 삼아, 네 설계 인자가 문턱전압 Vt, 온전류 Ion, 오프전류 Ioff에 주는 영향을 정량화한다. 한 번에 한 인자만 기준점에서 조금 움직이는 OAT(one-at-a-time) 섭동으로 정규화 감도를 구하고, 같은 아홉 번의 실행에 분리형 2차 회귀 대리모델을 맞춘다. 그 모델을 거꾸로 풀어 &#x27;Vt = 0.35 V로 올리되 Ion은 기준값을 유지하라&#x27;는 목표를 만족하는 Tox와 일함수를 찾고, 그 설계를 실제로 시뮬레이션해 예측 오차를 확인한다. 마지막으로 모든 결과를 Ion-Ioff 평면에 올려 트레이드오프를 읽는다.</p>
+<p>준비물은 labs/w12/deck 폴더의 세 파일이다. lab9_base.in은 기준점 한 점(그리고 단계 7의 목표 설계)을 계산하는 덱, lab9_oat.in은 네 인자를 차례로 -쪽과 +쪽으로 움직이는 OAT 덱, lab9_post.py는 감도 계산과 대리모델, 목표 설계 역산을 하는 Python 스크립트이다(numpy, scipy, matplotlib, scikit-learn 필요). DeckBuild에서 덱을 열고 각 STEP 표지까지 실행한 뒤 .str은 Victory Visual이나 TonyPlot으로, .log는 TonyPlot으로 확인한다. Victory Device는 simflags=&quot;-P 1&quot;로 실행한다. 한 점의 계산 시간은 기기 사양과 부하에 따라 수십 초에서 2분 남짓이다.</p>
+<h3 id="단계-1-기준점과-네-설계-인자를-정한다">단계 1  기준점과 네 설계 인자를 정한다</h3>
+<p>감도분석의 출발점은 기준점 x0이다. 감도는 기준점 근처의 국소적인 기울기이므로 기준점이 바뀌면 감도도 바뀐다. 여기서는 실습 8에서 검증한 중심점을 그대로 쓰고, 공정에서 흔들릴 수 있는 네 인자(산화막 두께, 게이트 길이, 채널 도핑, 게이트 일함수)를 SET 변수로 둔다. 코드 12.1이 lab9_base.in의 첫 부분이다.</p>
+<div class="code"><div class="cap"><b>코드 12.1</b> lab9_base.in STEP 1: 기준점의 네 설계 인자<button class="copy" type="button">복사</button></div><pre><code>SET run=base           # run tag used in the output file names
+SET toxnm=3            # factor 1 : gate oxide thickness [nm]
+SET lgnm=150           # factor 2 : gate length [nm]
+SET Nch=1e18           # factor 3 : channel (body) doping [cm-3]
+SET wf=4.2             # factor 4 : gate workfunction [eV]
+SET Vdd=1.2            # supply voltage [V]
+SET tox=$toxnm/1000    # nm -&gt; um
+SET Lg=$lgnm/1000      # nm -&gt; um
+SET xend=2*$Lsd+$Lg    # total device width [um]</code></pre></div>
+<p>그림 12.1은 기준 소자의 도핑 분포에 네 인자가 작용하는 곳을 표시한 것이다. Tox와 일함수는 게이트 스택, Lg는 소스와 드레인 사이 거리, Nch는 몸체 전체의 도핑을 정한다. 세 기하·도핑 인자는 ±10 %, 일함수는 ±0.1 eV만큼 움직인다. 일함수만 절대량으로 움직이는 것은 ±10 %(±0.42 eV)가 Vt를 0 V 아래나 Vdd/2 위로 밀어 국소 기울기라는 감도의 뜻을 벗어나기 때문이다.</p>
+<figure><img loading="lazy" src="../img/w12_step1_w12_factors.png" alt="그림 12.1"><figcaption><b>그림 12.1</b> STEP 1 기준 소자(lab9_base_doping.str)의 순도핑 분포와 감도분석의 네 인자. 괄호 안은 OAT 섭동 크기이다.</figcaption></figure>
+<h3 id="단계-2-기준점을-실행해-기준-출력-y0을-얻는다">단계 2  기준점을 실행해 기준 출력 y0을 얻는다</h3>
+<p>기준점 실행은 실습 8의 lab8_base.in과 같은 소자 부분(메시, 영역, 전극, 도핑, 모델, Vd = 1.2 V에서의 Id-Vg)을 쓴다. 구조는 lab9_base_doping.str로 저장하고 곡선은 lab9_base.log로 남긴 뒤, 정전류 Vt(1e-7 A/µm), Ion(Vg = 1.2 V), Ioff(Vg = 0 V)를 추출한다. 이 세 값이 감도 계산의 분모가 되는 기준 출력 y0이다.</p>
+<div class="code"><div class="cap"><b>코드 12.2</b> lab9_base.in STEP 2: 기준점 구조 저장, Id-Vg, 추출<button class="copy" type="button">복사</button></div><pre><code>SAVE outfile=lab9_$&quot;run&quot;_doping.str
+CONTACT name=gate workfunction=$wf
+MODELS cvt srh fldmob temperature=300 print
+METHOD gummel newton trap
+SOLVE init
+SOLVE vdrain=0.05
+SOLVE vdrain=0.3
+SOLVE vdrain=0.6
+SOLVE vdrain=$Vdd
+LOG outfile=lab9_$&quot;run&quot;.log
+SOLVE vgate=0.0
+SOLVE vstep=0.05 vfinal=$Vdd name=gate
+LOG off
+EXTRACT init infile=&quot;lab9_$&#x27;run&#x27;.log&quot;
+EXTRACT name=&quot;vt&quot;   x.val from curve(v.&quot;gate&quot;, i.&quot;drain&quot;) where y.val=1e-7</code></pre></div>
+<p>기준 실행의 결과는 그림 12.2와 같이 Vt0 = 0.304 V, Ion0 = 357.5 µA/µm, Ioff0 = 1.10e-11 A/µm, SS = 76.4 mV/dec이다. 실습 8의 중심점과 같은 덱이므로 두 실습의 값이 같아야 한다.</p>
+<figure><img loading="lazy" src="../img/w12_step2_w12_base.png" alt="그림 12.2"><figcaption><b>그림 12.2</b> STEP 2 기준점의 Id-Vg(Vd = 1.2 V)와 기준 출력 y0(Vt0, Ion0, Ioff0).</figcaption></figure>
+<h3 id="단계-3-oat-루프로-한-인자씩-흔든다">단계 3  OAT 루프로 한 인자씩 흔든다</h3>
+<p>lab9_oat.in은 두 겹의 LOOP로 여덟 번의 섭동 실행을 만든다. 바깥 루프의 iv는 인자 번호(1 Tox, 2 Lg, 3 Nch, 4 wf), 안쪽 루프의 sg는 섭동 방향(0은 -쪽, 1은 +쪽)이다. 실행마다 네 인자를 먼저 기준값으로 되돌린 다음, if cond 블록이 iv에 해당하는 인자 하나만 바꾼다. 이 &#x27;기준값으로 되돌리기&#x27;가 OAT의 핵심이다. 빠뜨리면 앞 실행의 섭동이 다음 실행에 남아 두 인자가 동시에 바뀐다. 파일 이름의 lvl은 -쪽이 90, +쪽이 110이다.</p>
+<div class="code"><div class="cap"><b>코드 12.3</b> lab9_oat.in STEP 3: OAT 이중 루프와 인자 선택<button class="copy" type="button">복사</button></div><pre><code>SET iv=1                           # factor index : 1 tox, 2 lg, 3 nch, 4 wf
+LOOP steps=4
+SET sg=0                           # side : 0 = minus, 1 = plus
+LOOP steps=2
+SET toxnm=$tox0                    # start every run from the baseline
+SET lgnm=$lg0
+SET Nch=$nch0
+SET wf=$wf0
+SET lvl=100+(2*$sg-1)*$dpct        # 90 or 110 (used in the file name)
+if cond = (@iv = 1)
+SET toxnm=$tox0*(1+(2*$sg-1)*$dpct/100)
+SET vname=tox
+if.end
+   ... (iv = 2 : lgnm, iv = 3 : Nch, iv = 4 : wf=$wf0+(2*$sg-1)*$dwf)
+GO victorydevice simflags=&quot;-P 1&quot;
+   ... (device section of lab9_base.in)
+SAVE outfile=lab9_$&quot;vname&quot;_$&quot;lvl&quot;_doping.str</code></pre></div>
+<div class="tbl"><div class="cap"><b>표 12.1</b> STEP 3 명령의 의미</div><table><thead><tr><th>명령</th><th>의미 / 설명</th></tr></thead><tbody><tr><td><code>SET toxnm=$tox0 ...</code></td><td>실행마다 네 인자를 기준값으로 되돌린다.</td></tr><tr><td><code>SET lvl=100+(2*$sg-1)*$dpct</code></td><td>sg = 0이면 90, sg = 1이면 110. 파일 이름에 들어간다.</td></tr><tr><td><code>if cond = (@iv = 1) ... if.end</code></td><td>인자 번호가 1일 때만 사이의 SET을 실행한다.</td></tr><tr><td><code>SET wf=$wf0+(2*$sg-1)*$dwf</code></td><td>일함수는 ±dwf(0.1 eV)의 절대량으로 움직인다.</td></tr><tr><td><code>SAVE outfile=lab9_$&quot;vname&quot;_$&quot;lvl&quot;_doping.str</code></td><td>섭동된 구조를 실행마다 따로 저장해 확인한다.</td></tr></tbody></table></div>
+<p>실행 후 lab9_lg_90_doping.str, lab9_lg_110_doping.str, lab9_tox_90_doping.str 같은 파일을 열어 섭동이 의도대로 들어갔는지 확인한다. 그림 12.3 왼쪽은 순도핑이 0인 금속학적 접합 윤곽으로, 소스 쪽은 그대로이고 드레인 쪽 접합만 게이트 길이 135, 150, 165 nm에 맞추어 옮겨 갔다. 오른쪽은 구조 파일에서 읽은 산화막 두께로 2.70, 3.00, 3.30 nm가 정확히 들어갔다.</p>
+<figure><img loading="lazy" src="../img/w12_step3_w12_struct.png" alt="그림 12.3"><figcaption><b>그림 12.3</b> STEP 3 OAT 루프가 저장한 섭동 구조. 왼쪽은 Lg 섭동에 따른 접합 윤곽, 오른쪽은 Tox 섭동 구조의 산화막 두께이다.</figcaption></figure>
+<h3 id="단계-4-섭동-실행마다-로그를-남기고-추출한다">단계 4  섭동 실행마다 로그를 남기고 추출한다</h3>
+<p>각 섭동 실행은 인자 이름과 lvl을 넣은 로그(lab9_tox_90.log ~ lab9_wf_110.log)를 남기고, EXTRACT가 Vt, Ion, Ioff를 lab9_oat.dat에 이어서 기록한다. 이름 규칙이 일정하면 후처리 스크립트가 파일 이름만으로 인자와 방향을 알 수 있다. 감도는 lab9_post.py가 로그에서 다시 추출한 값으로 계산한다. EXTRACT의 Vt는 전류를 선형으로 보간해 log 보간인 lab9_post.py보다 2~9 mV 낮고(여덟 실행에서 확인) 그 차이가 실행마다 달라, 두 값을 섞어 차분을 내면 감도가 틀어진다.</p>
+<div class="code"><div class="cap"><b>코드 12.4</b> lab9_oat.in STEP 4: 섭동 실행별 로그와 추출<button class="copy" type="button">복사</button></div><pre><code>LOG outfile=lab9_$&quot;vname&quot;_$&quot;lvl&quot;.log
+SOLVE vgate=0.0
+SOLVE vstep=0.05 vfinal=$Vdd name=gate
+LOG off
+EXTRACT init infile=&quot;lab9_$&#x27;vname&#x27;_$&#x27;lvl&#x27;.log&quot;
+EXTRACT name=&quot;vt&quot;   x.val from curve(v.&quot;gate&quot;, i.&quot;drain&quot;) where y.val=1e-7  datafile=&quot;lab9_oat.dat&quot;
+EXTRACT name=&quot;ion&quot;  y.val from curve(v.&quot;gate&quot;, i.&quot;drain&quot;) where x.val=$Vdd datafile=&quot;lab9_oat.dat&quot;
+EXTRACT name=&quot;ioff&quot; y.val from curve(v.&quot;gate&quot;, i.&quot;drain&quot;) where x.val=0.0  datafile=&quot;lab9_oat.dat&quot;</code></pre></div>
+<p>그림 12.4는 여덟 섭동 곡선을 인자별로 기준 곡선과 겹친 것이고, 표 12.2는 추출값이다. 일함수 섭동은 곡선 전체를 게이트 전압 축으로 정확히 0.1 V씩 평행 이동시킨다(Vt 0.204 / 0.404 V, SS는 세 곡선 모두 76.4 mV/dec). 일함수는 평탄대 전압만 바꾸고 정전기 구조는 바꾸지 않기 때문이다. 반면 Tox와 Nch는 기울기(SS)도 함께 바꾼다.</p>
+<figure><img loading="lazy" src="../img/w12_step4_w12_oat_idvg.png" alt="그림 12.4"><figcaption><b>그림 12.4</b> STEP 4 OAT 여덟 실행의 Id-Vg(Vd = 1.2 V). 각 칸에서 한 인자만 -쪽(점선)과 +쪽(점)으로 움직였고 실선은 기준점이다.</figcaption></figure>
+<div class="tbl"><div class="cap"><b>표 12.2</b> 기준 실행의 OAT 결과(Vd = 1.2 V)</div><table><thead><tr><th>실행</th><th>섭동 값</th><th>Vt [V]</th><th>Ion [µA/µm]</th><th>Ioff [A/µm]</th></tr></thead><tbody><tr><td>base</td><td>기준점</td><td>0.304</td><td>357.5</td><td>1.10e-11</td></tr><tr><td>tox_90 / tox_110</td><td>2.7 / 3.3 nm</td><td>0.262 / 0.346</td><td>430.4 / 297.9</td><td>3.21e-11 / 3.97e-12</td></tr><tr><td>lg_90 / lg_110</td><td>135 / 165 nm</td><td>0.285 / 0.318</td><td>398.3 / 324.2</td><td>1.90e-11 / 7.46e-12</td></tr><tr><td>nch_90 / nch_110</td><td>9e17 / 1.1e18 cm^-3</td><td>0.274 / 0.333</td><td>391.7 / 326.6</td><td>2.46e-11 / 5.29e-12</td></tr><tr><td>wf_90 / wf_110</td><td>4.1 / 4.3 eV</td><td>0.204 / 0.404</td><td>429.7 / 288.7</td><td>2.16e-10 / 5.86e-13</td></tr></tbody></table></div>
+<h3 id="단계-5-정규화-감도를-계산하고-순위를-매긴다">단계 5  정규화 감도를 계산하고 순위를 매긴다</h3>
+<p>인자 x에 대한 출력 y의 정규화 감도는 상대 변화의 비, 곧 S = (Δy/y0)/(Δx/x0)이다. 단위가 서로 다른 인자(nm, cm^-3, eV)를 한 줄에 세워 비교할 수 있다는 것이 주차점이다. 기준점 양쪽의 두 실행을 쓰는 중심차분은 식 (12.1)와 같고, 한쪽 차분보다 오차가 Δx²에 비례하여 작다. 여러 자릿수에 걸쳐 변하는 Ioff는 ln Ioff의 변화로 감도를 정의한다.</p>
+<div class="eq">\[S_{y,x} \approx \frac{y(x_0+\Delta x) - y(x_0-\Delta x)}{2\,y_0}\cdot\frac{x_0}{\Delta x}\]<span class="eqn">(12.1)</span></div>
+<div class="code"><div class="cap"><b>코드 12.5</b> lab9_post.py STEP 5: 중심차분 정규화 감도<button class="copy" type="button">복사</button></div><pre><code>for f in FACT:                          # tox, lg, nch, wf
+    m, p = Y[f]                         # minus-side and plus-side runs
+    rel = DX[f] / X0[f]                 # relative step dx/x0
+    for k in (&quot;vt&quot;, &quot;ion&quot;):
+        S[f, k] = (p[k] - m[k]) / (2 * y0[k] * rel)
+        Sm[f, k] = (y0[k] - m[k]) / (y0[k] * rel)   # backward difference
+        Sp[f, k] = (p[k] - y0[k]) / (y0[k] * rel)   # forward difference
+    S[f, &quot;ioff&quot;] = ln10 * (p[&quot;logioff&quot;] - m[&quot;logioff&quot;]) / (2 * rel)</code></pre></div>
+<p>기준 실행의 감도는 그림 12.5와 같다. S(Vt)는 Tox +1.38, Lg +0.56, Nch +0.97, wf +13.8이고, S(Ion)은 각각 -1.85, -1.04, -0.91, -8.28, S(Ioff)는 -10.5, -4.7, -7.7, -124이다. 오차 막대는 앞쪽 차분과 뒤쪽 차분의 차이의 절반으로, 응답이 직선에서 얼마나 벗어나는지 보여 준다. Vt의 오차 막대는 모두 작아 ±10 % 범위에서 Vt가 거의 선형이고, Ioff의 막대가 상대적으로 큰 것은 Ioff가 지수적으로 변하기 때문이다.</p>
+<p>일함수의 감도가 다른 인자보다 열 배 크게 나온 것은 해석에 주의가 필요하다. 일함수는 Vt를 거의 1 V/eV로 옮기는데, 기준값 x0 = 4.2 eV가 커서 0.1 eV가 2.4 %의 작은 상대 변화로 계산되기 때문이다. 정규화 감도는 기준값의 크기에 따라 달라지므로, 실제 설계 우선순위는 각 인자의 공정 변동 폭(예: 일함수 ±0.05 eV, Tox ±0.1 nm)을 곱한 출력 변화로 다시 비교해야 한다.</p>
+<figure><img loading="lazy" src="../img/w12_step5_w12_sens.png" alt="그림 12.5"><figcaption><b>그림 12.5</b> STEP 5 중심차분 정규화 감도. 오차 막대는 앞·뒤 차분 차이의 절반(비선형성 지표)이다. Ioff 감도는 ln Ioff의 변화로 정의했다.</figcaption></figure>
+<div class="box tip"><div class="boxt">실무 팁</div><p>감도의 부호부터 확인한다. Tox, Lg, Nch, wf 모두 늘리면 Vt가 오르고 Ion과 Ioff가 줄어야 한다.</p><p>앞·뒤 차분이 크게 다르면 섭동이 너무 커서 비선형 영역에 들어간 것이다. 섭동을 줄여 다시 계산한다.</p></div>
+<h3 id="단계-6-분리형-2차-ml-대리모델로-목표-설계를-역산한다">단계 6  분리형 2차 ML 대리모델로 목표 설계를 역산한다</h3>
+<p>감도는 기준점에서의 기울기일 뿐이므로 목표가 기준점에서 멀면 예측이 어긋난다. 같은 아홉 실행으로 곡률까지 담는 대리모델을 만들 수 있다. 인자를 u = (x - x0)/Δx로 부호화하면 OAT 실행은 u = -1, 0, +1 세 점씩을 준다. 여기에 각 인자의 1차 항과 2차 항만 있는 분리형 2차 모델(교차항 없음, 계수 9개)을 scikit-learn의 LinearRegression으로 맞춘다. OAT 설계로는 교차항을 추정할 수 없다는 점이 이 모델의 한계이다.</p>
+<p>목표는 &#x27;Vt를 0.35 V로 올리면서 Ion은 기준값 357.5 µA/µm를 유지한다&#x27;이다. 일함수만 올리면 Vt는 오르지만 Ion이 떨어지므로, Ion을 올리는 다른 손잡이인 Tox(얇게)를 함께 움직여야 한다. 두 목표, 두 미지수의 연립방정식을 대리모델 위에서 scipy의 fsolve로 푼다. 코드 12.6이 그 부분이다.</p>
+<div class="code"><div class="cap"><b>코드 12.6</b> lab9_post.py STEP 6: 분리형 2차 대리모델과 목표 역산<button class="copy" type="button">복사</button></div><pre><code>feat = lambda u: np.hstack([u, u ** 2])                    # features u_i and u_i^2 (no interaction)
+model = {k: LinearRegression().fit(feat(U), np.array(T[k])) for k in T}
+lin = {k: LinearRegression().fit(U, np.array(T[k])) for k in T}   # first-order model
+
+def solve(m):
+    g = lambda uk: [pred(m, uk)[&quot;vt&quot;] - TARGET[&quot;vt&quot;],
+                    (pred(m, uk)[&quot;ion&quot;] - TARGET[&quot;ion&quot;]) / TARGET[&quot;ion&quot;]]
+    return fsolve(g, [0.0, 0.0])                            # KNOBS = tox, wf</code></pre></div>
+<p>기준 실행에서 2차 모델은 Tox = 2.775 nm, wf = 4.277 eV를, 1차(감도만 쓰는) 모델은 Tox = 2.756 nm, wf = 4.281 eV를 내놓았다. Tox를 0.01 nm, wf를 1 meV 단위로 반올림한 목표 설계는 Tox = 2.77 nm, wf = 4.277 eV이고, 이 점에서 2차 모델의 예측은 Vt = 0.349 V, Ion = 359.0 µA/µm, Ioff = 2.60e-12 A/µm이다. 그림 12.6 오른쪽에서 목표 설계는 Vt = 0.35 V 등고선(흰 굵은 선)과 Ion = 357.5 µA/µm 등고선(빨간 점선)의 교점에 놓인다.</p>
+<figure><img loading="lazy" src="../img/w12_step6_w12_surrogate.png" alt="그림 12.6"><figcaption><b>그림 12.6</b> STEP 6 분리형 2차 대리모델. 왼쪽은 인자별 Vt(u) 곡선과 OAT 실행점, 오른쪽은 Tox-wf 평면에서 두 목표 등고선의 교점으로 정한 목표 설계(별)이다.</figcaption></figure>
+<h3 id="단계-7-목표-설계를-실제로-시뮬레이션해-예측-오차를-잰다">단계 7  목표 설계를 실제로 시뮬레이션해 예측 오차를 잰다</h3>
+<p>lab9_base.in에서 run을 target으로, toxnm을 2.77로, wf를 4.277로 바꾸어 실행하고 python lab9_post.py lab9_target.log로 예측과 비교한다. 기준 실행의 검증 결과는 Vt = 0.349 V, Ion = 353.3 µA/µm, Ioff = 2.47e-12 A/µm이다. Vt는 목표 0.35 V에 1.2 mV 안으로 들어왔고 Ion은 목표보다 1.2 % 낮다. Ioff는 기준점보다 4.5배 줄어 사양 1e-11 A/µm를 넉넉히 만족한다.</p>
+<div class="code"><div class="cap"><b>코드 12.7</b> STEP 7 목표 설계의 검증 실행<button class="copy" type="button">복사</button></div><pre><code># lab9_base.in : SET run=target  SET toxnm=2.77  SET wf=4.277  -&gt; lab9_target.log
+python lab9_post.py lab9_target.log</code></pre></div>
+<p>그림 12.7 오른쪽은 두 대리모델의 예측 오차를 목표 허용폭과 비교한 것이다. 2차 모델의 오차는 Vt 0.13 mV, Ion 1.59 %, log10 Ioff 0.022 dec이고, 1차 모델은 0.65 mV, 1.06 %, 0.026 dec이다. Vt는 2차 모델이 더 정확하지만 Ion은 오히려 1차 모델이 가깝다. 두 모델 모두 Tox와 wf의 교호작용을 모르기 때문이며, Ion 오차가 허용폭(2 %)에 가깝다는 것은 교차항을 담으려면 실습 8처럼 두 인자를 함께 움직인 실행이 더 필요하다는 신호이다.</p>
+<figure><img loading="lazy" src="../img/w12_step7_w12_target.png" alt="그림 12.7"><figcaption><b>그림 12.7</b> STEP 7 목표 설계(Tox 2.77 nm, wf 4.277 eV)의 검증 실행. 왼쪽은 기준과 목표 설계의 Id-Vg, 오른쪽은 1차·2차 대리모델의 예측 오차와 목표 허용폭(Vt 10 mV, Ion 2 %, Ioff 0.1 dec)이다.</figcaption></figure>
+<h3 id="단계-8-ion-ioff-평면에서-트레이드오프를-읽는다">단계 8  Ion-Ioff 평면에서 트레이드오프를 읽는다</h3>
+<p>마지막으로 모든 실행을 Ion-Ioff 평면에 올린다. 그림 12.8 오른쪽에서 기준점에서 뻗은 여덟 화살표가 각 인자의 한쪽 섭동이다. 거의 모든 화살표가 오른쪽 위(Ion과 Ioff가 함께 증가)나 왼쪽 아래를 향한다. 한 인자만으로는 Ion을 얻으면서 Ioff를 줄일 수 없다는 뜻이다. 화살표의 기울기는 인자마다 다르다. 같은 Ioff 변화에 대해 Tox 화살표가 일함수 화살표보다 Ion을 더 크게 바꾸므로, Tox를 얇게 하고 일함수를 올리는 조합은 Ioff를 줄이면서 Ion을 지킨다. 단계 7의 목표 설계(별)가 기준점의 왼쪽(Ioff 감소), 같은 높이(Ion 유지)에 놓인 것이 그 결과이다.</p>
+<figure><img loading="lazy" src="../img/w12_step8_w12_tradeoff.png" alt="그림 12.8"><figcaption><b>그림 12.8</b> STEP 8 Ion-Ioff 트레이드오프. 왼쪽은 실습 8의 DOE 아홉 점과 함께 본 전체, 오른쪽은 기준점 부근 확대로 화살표가 각 인자의 한쪽 섭동이다.</figcaption></figure>
+<div class="box tip"><div class="boxt">실무 팁</div><p>화살표 기울기(ΔIon/Δln Ioff)가 서로 다른 두 인자를 고르면 Ioff와 Ion을 따로 조절할 수 있다.</p><p>공정 변동을 생각하면 Ioff에 가장 민감한 인자(여기서는 일함수)를 가장 엄격하게 관리해야 한다.</p></div>
+<h3 id="ai-활용-감도-해석과-oat-덱을-ai에게-묻고-시뮬레이션으로-검증한다">AI 활용  감도 해석과 OAT 덱을 AI에게 묻고 시뮬레이션으로 검증한다</h3>
+<p>감도분석은 숫자의 해석이 중요하므로 AI의 설명을 시뮬레이션 결과와 맞대어 보는 연습에 알맞다. 다음을 AI에게 요청하고, 아래 점검 항목으로 확인한 뒤 report.md의 &#x27;AI 사용 기록&#x27;에 도구, 프롬프트 요지, 검증 결과를 적는다.</p>
+<ol><li>표 12.2의 OAT 결과를 주고 &#x27;네 인자의 정규화 감도를 계산하고 순위를 매겨라&#x27;라고 요청한다.<ul><li>AI가 일함수 감도의 분모를 Δx/x0 = 0.1/4.2로 계산했는지, ±10 %로 잘못 두지 않았는지 본다.</li><li>AI의 S 값을 lab9_post.py 출력과 비교하고, Ioff 감도에 ln을 썼는지 log10을 썼는지 확인한다.</li></ul></li><li>&#x27;if cond를 써서 네 인자를 한 번에 하나씩 ±로 흔드는 DeckBuild 루프를 작성하라&#x27;고 요청한다.<ul><li>실행마다 네 인자를 기준값으로 되돌리는 줄이 있는지, if.end 짝이 맞는지, 로그 이름이 겹치지 않는지 본다.</li><li>루프를 steps=1로 줄여 실제로 실행해 lab9_tox_90.log와 lab9_tox_110.log가 생기고 값이 표 12.2와 같은지 확인한다.</li></ul></li></ol>
+<div class="box tip"><div class="boxt">실무 팁</div><p>AI가 &#x27;일함수가 가장 중요한 인자&#x27;라고 단정하면, 그 결론이 정규화 기준에서 온 것인지 공정 변동 폭까지 고려한 것인지 따져 묻는다.</p></div>
+<h3 id="기준-결과">기준 결과</h3>
+<p>표 12.3은 기준 실행(Victory Device 2.0.1, -P 1)의 값이다. 덱과 메시를 바꾸지 않았다면 Vt는 ±15 mV, Ion은 ±7 %, 감도는 ±5~10 % 안에서 같아야 한다. 여덟 OAT 실행의 값은 표 12.2에 있다.</p>
+<div class="tbl"><div class="cap"><b>표 12.3</b> 실습 9 기준 결과</div><table><thead><tr><th>항목</th><th>기준값</th><th>비고</th></tr></thead><tbody><tr><td>기준점 Vt0 / Ion0 / Ioff0</td><td>0.304 V / 357.5 µA/µm / 1.10e-11 A/µm</td><td>Tox 3 nm, Lg 150 nm, Nch 1e18, wf 4.2 eV</td></tr><tr><td>기준점 SS</td><td>76.4 mV/dec</td><td>1e-12~1e-8 A/µm 구간</td></tr><tr><td>S(Vt): Tox / Lg / Nch / wf</td><td>+1.38 / +0.56 / +0.97 / +13.8</td><td>중심차분, Δx/x0 = 0.1, 0.1, 0.1, 0.1/4.2</td></tr><tr><td>S(Ion): Tox / Lg / Nch / wf</td><td>-1.85 / -1.04 / -0.91 / -8.28</td><td>Vg = Vd = 1.2 V</td></tr><tr><td>S(Ioff): Tox / Lg / Nch / wf</td><td>-10.5 / -4.7 / -7.7 / -124</td><td>ln Ioff 기준</td></tr><tr><td>목표</td><td>Vt = 0.35 V, Ion = 357.5 µA/µm</td><td>손잡이: Tox, wf</td></tr><tr><td>목표 설계 (반올림)</td><td>Tox 2.77 nm, wf 4.277 eV</td><td>분리형 2차 대리모델 + fsolve</td></tr><tr><td>예측 (2차) Vt / Ion / Ioff</td><td>0.349 V / 359.0 µA/µm / 2.60e-12 A/µm</td><td>lab9_post.py</td></tr><tr><td>검증 Vt / Ion / Ioff</td><td>0.349 V / 353.3 µA/µm / 2.47e-12 A/µm</td><td>lab9_target.log</td></tr></tbody></table></div>
+<h3 id="실습-과제">실습 과제</h3>
+<ol><li>과제 1 (다른 목표, 다른 손잡이): 목표를 Vt = 0.40 V, Ion = 300 µA/µm로 바꾸고 손잡이를 Nch와 wf로 하여 python lab9_post.py --vt=0.40 --ion=300e-6 --knobs=nch,wf로 설계를 역산하라. 그 설계를 lab9_base.in(run=task1target)으로 검증하고 로그를 task1_target.log로 제출하라. 두 손잡이로 두 목표를 동시에 맞출 수 있는 조건을 감도 벡터로 설명하라.</li><li>과제 2 (섭동 크기의 영향): lab9_oat.in에서 Tox만 dpct = 5와 20으로 바꾸어 실행하고 로그 이름을 task2_tox_95, task2_tox_105, task2_tox_80, task2_tox_120.log로 바꾸어 제출하라. 세 섭동 크기(±5, ±10, ±20 %)의 S(Vt, Tox)를 비교하고, 섭동이 너무 작거나 클 때 생기는 문제(수치 잡음과 비선형 오차)를 설명하라.</li><li>과제 3 (AI 활용): 이 주차의 기준 소자 조건(Tox, Lg, Nch, wf, Vdd)만 AI에게 주고 네 인자의 Vt 정규화 감도의 순위와 크기를 추정하게 하라. 그 답을 단계 5의 감도와 인자별로 비교한 표를 만들고, 차이의 원인을 분석하여 report.md의 &#x27;AI 사용 기록&#x27;에 정리하라.</li></ol>
+<h3 id="제출물">제출물</h3>
+<ul><li>lab9_base.log : 기준점 Id-Vg (단계 2)</li><li>lab9_tox_90.log, lab9_tox_110.log, lab9_lg_90.log, lab9_lg_110.log, lab9_nch_90.log, lab9_nch_110.log, lab9_wf_90.log, lab9_wf_110.log : OAT 8개 로그 (단계 4)</li><li>lab9_sens.csv : lab9_post.py가 만든 감도 표 (단계 5)</li><li>lab9_target.log : 목표 설계의 검증 실행 (단계 7)</li><li>task1_target.log : 과제 1의 검증 실행</li><li>task2_tox_80.log, task2_tox_95.log, task2_tox_105.log, task2_tox_120.log : 과제 2</li><li>report.md : 결과 표(s_vt_tox, s_vt_lg, s_vt_nch, s_vt_wf, pred_vt, pred_ion, pred_ioff, t1_pred_vt, t1_pred_ion, s_vt_tox5, s_vt_tox20 행에 자기 값 기재, Ion은 µA/µm), 과제 답, AI 사용 기록</li></ul></main></div>
+<footer><div class="wrap">TCAD를 이용한 반도체 소자 시뮬레이션과 설계 · AX 교과목 (AI 활용 학습·AI 채점 피드백) · 생성 2026-12-03</div></footer>
+</body></html>

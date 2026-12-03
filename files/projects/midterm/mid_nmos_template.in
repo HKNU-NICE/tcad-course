@@ -1,0 +1,73 @@
+# ===== MIDTERM PROJECT - NMOS spec-driven design (Victory Device only) =====
+# Edit ONLY the "DESIGN VARIABLES" block. Lg and Vdd are fixed by your variant (A/B/C).
+# Structure/models are the same as Lab4 (lab3 deck): 2D (x lateral, y depth),
+# y<0 = gate oxide, y>0 = silicon.  Keep simflags="-P 1".
+GO victorydevice simflags="-P 1"
+
+#### VARIANT (fixed - see your variant table) ####
+SET Lg=0.25           # gate length [um]     A=0.25  B=0.18  C=0.35
+SET Vdd=1.5           # supply voltage [V]   A=1.5   B=1.2   C=1.8
+
+#### DESIGN VARIABLES (free, within the allowed range) ####
+SET tox=0.008         # gate oxide thickness [um]   allowed 0.003 .. 0.010 AND Vdd/tox <= 5 MV/cm
+SET Na=1.0e17         # channel (body) p-doping [cm^-3]  allowed 1e16 .. 1e18
+SET xj=0.12           # S/D junction depth [um]     allowed 0.04 .. 0.12
+SET wf=4.5            # gate workfunction [eV]      allowed 4.10 .. 5.20
+
+#### FIXED (do not change) ####
+SET Lsd=0.3           # S/D length [um]
+SET tsi=0.6           # silicon depth [um]
+SET xend=2*$Lsd+$Lg
+SET toxs=$tox/4       # mesh spacing inside the oxide
+
+#### MESH ####
+MESH space.mult=1.0
+x.mesh location=0.0          spacing=0.05
+x.mesh location=$Lsd         spacing=0.005
+x.mesh location=$Lsd+$Lg/2   spacing=0.01
+x.mesh location=$Lsd+$Lg     spacing=0.005
+x.mesh location=$xend        spacing=0.05
+y.mesh location=-$tox        spacing=$toxs
+y.mesh location=0.0          spacing=0.001
+y.mesh location=0.05         spacing=0.008
+y.mesh location=$tsi         spacing=0.1
+
+#### REGIONS ####
+REGION number=1 y.max=0 material=oxide
+REGION number=2 y.min=0 material=silicon
+
+#### ELECTRODES ####
+ELECTRODE name=gate      x.min=$Lsd x.max=$Lsd+$Lg y.min=-$tox y.max=-$tox
+ELECTRODE name=source    x.max=$Lsd               y.min=0 y.max=0
+ELECTRODE name=drain     x.min=$Lsd+$Lg           y.min=0 y.max=0
+ELECTRODE name=substrate bottom
+
+#### DOPING ####
+DOPING uniform p.type conc=$Na x.min=0 x.max=$xend y.min=0 y.max=$tsi
+DOPING uniform n.type conc=1.0e20 x.min=0 x.max=$Lsd y.min=0 y.max=$xj
+DOPING uniform n.type conc=1.0e20 x.min=$Lsd+$Lg x.max=$xend y.min=0 y.max=$xj
+
+#### CONTACTS & PHYSICS ####
+CONTACT name=gate workfunction=$wf
+MODELS cvt srh fldmob temperature=300 print
+METHOD gummel newton trap
+
+#### (1) Id-Vg at Vd=0.05 V  -> Vt(lin), SS ####
+SOLVE init
+SOLVE vdrain=0.05
+LOG outfile=mid_idvg_lo.log
+SOLVE vgate=0.0
+SOLVE vstep=0.025 vfinal=$Vdd name=gate
+LOG off
+
+#### (2) Id-Vg at Vd=Vdd  -> Vt(sat), DIBL, Ion, Ioff ####
+SOLVE init
+SOLVE vdrain=0.1
+SOLVE vstep=0.1 vfinal=$Vdd name=drain
+LOG outfile=mid_idvg_hi.log
+SOLVE vgate=0.0
+SOLVE vstep=0.025 vfinal=$Vdd name=gate
+LOG off
+
+SAVE outfile=mid_final.str
+QUIT

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13주차 기말 프로젝트 제시 · TCAD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/style.css"><script defer src="../assets/site.js"></script>
+</head><body>
+<header class="top"><div class="wrap"><a class="brand" href="../index.html">TCAD<span>소자 시뮬레이션과 설계</span></a>
+<button class="menu" type="button" aria-label="메뉴">☰</button><nav><a href="../index.html">홈</a><a href="../schedule.html" class="on">주차별 일정</a><a href="../labs.html">실습</a><a href="../projects.html">프로젝트</a><a href="../grading.html">평가</a><a href="../ai.html">AI 활용</a><a href="../start.html">시작하기</a></nav></div></header>
+<div class="wrap main"><main><div class="crumb"><a href="../schedule.html">주차별 일정</a> › 13주차</div><h1>13주차  기말 프로젝트 제시</h1><p class="sub">이론: 공정 풀플로우 NMOS·사양·공정 변동 강건성 · 실습/활동: 팀 구성·베이스라인</p><div class="actions"><a class="btn" href="../lectures/w13.html">▶ 강의 슬라이드 (나레이션)</a><a class="btn" href="../projects.html#project_final">기말 프로젝트</a></div><div class="box goals"><div class="boxt">학습 목표</div><ul><li>설계 과제의 사양, 변형, 제출물, 평가 기준을 정확히 설명할 수 있다.</li><li>템플릿 공정 덱의 아홉 손잡이가 도핑 분포와 전기 특성을 어느 방향으로 움직이는지 물리로 설명할 수 있다.</li><li>최악 코너 판정과 RSS 3σ 합성으로 공정 변동 강건성을 평가할 수 있다.</li><li>감도 분석 → 선별 → DOE → 강건성 평가 순서의 설계 계획과 계산 예산을 세울 수 있다.</li><li>템플릿 초기값을 실행하고 사양 대비 gap 표를 작성할 수 있다.</li></ul></div><h2>이 주의 내용</h2><ol class='outline'><li>13.1 과제 개요</li><li>13.2 사양과 변형</li><li>13.3 강건성 판정</li><li>13.4 공정 흐름과 아홉 손잡이</li><li>13.5 템플릿 덱 읽기</li><li>13.6 템플릿 초기값과 gap 분석</li><li>13.7 권장 설계 방법</li><li>13.8 평가의 관점</li><li>13.9 착수 실습: 팀 구성, 초기값 실행, gap 표 (실습 10)</li></ol><div class="aibox"><h2 id="ai-활용-이론-학습-프로젝트-리뷰-파트너">AI 활용 이론 학습: 프로젝트 리뷰 파트너</h2>
+<p>이 강의가 생성형 AI를 다루는 원칙은 한 문장이다. &#x27;해석·설계는 내가 하고, AI는 리뷰·검증 파트너다.&#x27; 익히려는 것은 AI가 내놓은 결과를 받아 쓰는 법이 아니라 그 결과를 판단하는 법이다. 그래서 모든 활동은 같은 순서를 따른다. 먼저 팀이 혼자 계획하고 계산하고, 그다음에야 AI에게 리뷰를 받으며, AI의 지적 하나하나를 맞음·틀림·불확실로 판정한다. 판정의 근거로 인정하는 것은 다음 네 가지뿐이다. &#x27;AI가 그렇다고 했다&#x27;는 근거가 아니다.</p>
+<ol><li>근거 ① 이 주차의 식·가정·물리: 절 번호나 식 번호를 들어 말한다(예: 13주차 강의, 식 \(3\sigma_{V_t} = \sqrt{\sum_i \left(\Delta V_{t,i}\right)^2}\)).</li><li>근거 ② 시뮬레이션 결과: 팀이 직접 실행한 로그, 구조 파일, fin_extract.py로 추출한 값.</li><li>근거 ③ Victory 매뉴얼과 덱 문법: 템플릿 덱(13주차 강의)과 Silvaco 사용자 가이드에 실제로 있는 명령과 파라미터.</li><li>근거 ④ 원출처 문헌과 측정 데이터: 과제 안내서와 같은 1차 자료, 또는 논문·데이터시트 원문.</li></ol>
+<p>설계 과제 기간에 AI를 쓰는 곳은 세 가지로 한정한다. (a) 팀이 세운 설계 계획과 강건성 분석의 리뷰, (b) 시뮬레이션해 볼 만한 경계·코너 사례의 아이디어, (c) Victory 오류 메시지의 해석이다. 레시피를 정하거나 숫자를 만들어 내는 일은 AI에게 맡기지 않는다. 13주차 강의의 성실성 규칙대로 보고서의 모든 숫자는 팀이 직접 실행한 덱에서 나와야 한다.</p>
+<h3 id="먼저-혼자-설계-계획과-손잡이-물리">먼저 혼자: 설계 계획과 손잡이 물리</h3>
+<p>AI를 열기 전에 팀은 다음 네 가지를 문서로 만든다. 첫째, 초기값 gap 표(강의의 표「초기값 gap 표 양식」)와 각 gap을 움직일 손잡이 후보, 둘째, 손잡이마다 Vt·SS·DIBL·Ion·Ioff가 움직일 방향을 식 \(V_t = V_{FB} + 2\phi_F + \frac{\sqrt{2\varepsilon_{si}\,q\,N_a\,(2\phi_F)}}{C_{ox}}\)과 13주차 강의의 물리로 예측한 표, 셋째, 감도 중심점과 DOE의 인자·수준·실행 수, 넷째, 후보 하나당 6회인 강건성 실행 계획과 전체 계산 예산이다. 이 문서가 리뷰의 대상이다. 문서 없이 AI에게 &#x27;설계 방법을 알려 달라&#x27;고 묻는 것은 이 과제에서 AI를 쓰는 방식이 아니다.</p>
+<h3 id="ai-리뷰-고친-답이-아니라-지적만-받는다">AI 리뷰: 고친 답이 아니라 지적만 받는다</h3>
+<p>리뷰 질의문은 코드 13.1처럼 쓴다. 핵심은 AI가 고친 계획 전체를 내놓지 못하게 하고, 지적의 개수와 형식을 제한하는 것이다. 그래야 판단의 주도권이 팀에 남는다. 질의문에는 과제의 고정 조건을 함께 적어 AI가 일함수 변경 같은 위반 처방을 내놓지 않게 한다.</p>
+<div class="code"><div class="cap"><b>코드 13.1</b> 설계 계획 리뷰 질의문(꺾쇠와 대괄호 안은 팀 자료로 채운다)<button class="copy" type="button">복사</button></div><pre><code>다음은 우리 팀의 NMOS 공정 설계 계획이다. 고친 전체 답은 주지 말고 지적만 해라.
+조건: n+ poly 게이트(일함수 4.17 eV 고정), 기판·LDD 에너지·S/D 주입·웰 드라이브 고정,
+      손잡이 9개(Tox, VtDose, VtE, HaloDose, HaloE, LddDose, Tspc, Tpk, Tsoak)만 변경,
+      Lg = &lt;팀 변형 Lg&gt; um, Vdd = &lt;팀 변형 Vdd&gt; V.
+[계획 문서 붙여넣기: gap 표, 손잡이 방향 예측표, 감도·DOE 계획, 강건성 계획]
+1) 지적은 많아야 5개. 각각 (어디가)(무엇이)(왜)(어떤 식이나 시뮬레이션으로
+   확인할 수 있는지)를 적어라.
+2) 공정 변동이나 경계 조건에서 이 계획이 틀리기 쉬운 경우 3개를 제안해라.
+3) 확신이 없는 지적에는 &#x27;불확실&#x27;이라고 표시해라.</code></pre></div>
+<p>돌아온 지적마다 맞음·틀림·불확실을 판정하고, 판정에 쓴 근거의 번호를 적는다. 지적의 종류에 따라 쓸 근거는 대체로 다음과 같다.</p>
+<ul><li>손잡이 방향에 관한 지적은 근거 ①로 판정한다. 강의의 표「Vt 조절 주입의 선량과 에너지가 특성에 미치는 영향」, 강의의 표「halo 주입의 원리, 효과, 대가」, 강의의 표「산화막 두께, LDD 선량, 스페이서 폭의 영향」, 강의의 표「활성화 어닐(열예산)의 이득과 대가」와 식 \(V_t = V_{FB} + 2\phi_F + \frac{\sqrt{2\varepsilon_{si}\,q\,N_a\,(2\phi_F)}}{C_{ox}}\)의 항을 대조한다. 예컨대 Tox를 줄이면 공핍 전하 항이 줄어 Vt가 내려간다는 방향을 AI가 뒤집었다면 틀림이다.</li><li>처방이 과제 조건을 벗어나는지는 근거 ③과 ①로 본다. 템플릿 덱의 FIXED 블록(13주차 강의), 강의의 코드「변형과 손잡이 블록(템플릿 초기값)」의 허용 범위, 식 \(E_{ox} = \frac{V_{dd}}{T_{ox}} \le 5\ \mathrm{MV/cm}\)의 산화막 전계 제약에 어긋나는 처방은 내용이 그럴듯해도 틀림으로 판정한다.</li><li>강건성 계산에 관한 지적은 근거 ①로 본다. 식 \(3\sigma_{V_t} = \sqrt{\sum_i \left(\Delta V_{t,i}\right)^2}\)의 독립 가정, 식 \(\Delta V_{t}(L_g) = \frac{V_t(1.1\,L_g) - V_t(0.9\,L_g)}{2}\)의 대칭 차분, 흔든 Lg로 식 \(I_{ref} = \frac{W}{L_g}\times 100\ \mathrm{nA}\)의 기준전류를 다시 계산해야 한다는 13주차 강의의 규칙과 맞는지 확인한다.</li><li>크기에 관한 지적(어느 손잡이가 Vt를 몇 mV 움직인다 등)은 근거 ②로만 판정한다. 팀의 OFAT 실행이 끝나기 전까지는 불확실로 두고, 어떤 실행으로 판정할지를 적어 둔다.</li><li>&#x27;불확실&#x27;로 표시된 지적은 버리지 않는다. 근거 ①로 가릴 수 있는지 먼저 보고, 안 되면 근거 ②를 얻기 위한 실행을 계획에 넣는다.</li></ul>
+<h3 id="유도-리뷰-rss-3-합성">유도 리뷰: RSS 3σ 합성</h3>
+<p>강건성 사양의 수학도 같은 방식으로 다룬다. 팀원 각자가 13주차 강의를 보지 않고 1차 테일러 전개에서 식 \(3\sigma_{V_t} = \sqrt{\sum_i \left(\Delta V_{t,i}\right)^2}\)까지를 종이에 유도한 뒤, 그 유도를 AI에게 검토받는다. 코드 13.2는 유도 리뷰용 질의문이다.</p>
+<div class="code"><div class="cap"><b>코드 13.2</b> 직접 쓴 유도를 검토받는 질의문<button class="copy" type="button">복사</button></div><pre><code>다음은 내가 직접 쓴 유도다. 공정 변수 5개의 3 sigma 변동으로부터
+문턱전압의 합성 3 sigma(Vt) = sqrt(sum dVt_i^2)를 얻는 과정이다.
+[유도 붙여넣기]
+고친 유도 전체는 주지 말고, 틀리거나 빠진 단계만 지적해라(많아야 5개).
+각 지적에 그 단계가 기대는 가정을 적고, 확신이 없으면 &#x27;불확실&#x27;이라고 표시해라.</code></pre></div>
+<ol><li>선형화 단계에서 2차 항을 버리는 조건이 &#x27;변동이 작다&#x27;로 적혀 있는지 근거 ①(13주차 강의)로 확인한다.</li><li>분산 단계에서 공분산 항을 쓴 뒤 &#x27;인자 독립&#x27; 가정으로 지웠는지 본다. AI가 공분산을 언급하지 않았다면 그 리뷰는 불완전한 것으로 기록한다.</li><li>AI가 다섯 변화량의 단순 합을 &#x27;더 안전한 3σ&#x27;라고 권했다면, 그것은 최악 합이라는 다른 판정 기준이며 이 과제의 사양 정의(식 \(3\sigma_{V_t} = \sqrt{\sum_i \left(\Delta V_{t,i}\right)^2}\))가 아님을 근거 ①로 적는다.</li><li>게이트 길이를 양쪽으로 흔드는 이유를 roll-off의 비선형성으로 설명했는지 식 \(\Delta V_{t}(L_g) = \frac{V_t(1.1\,L_g) - V_t(0.9\,L_g)}{2}\)와 대조한다.</li></ol>
+<h3 id="경계-코너-사례의-아이디어와-손계산-대조">경계·코너 사례의 아이디어와 손계산 대조</h3>
+<p>AI는 &#x27;어디서 깨질지&#x27;의 후보를 넓게 떠올리는 데 쓸모가 있다. 리뷰 질의문의 2)에서 받은 경계 사례를 놓고, 팀은 그것이 물리적으로 말이 되는지 근거 ①로 먼저 거르고, 남은 것만 실행해 근거 ②로 판정한다. 예를 들어 짧은 Lg 코너와 열예산 상한이 겹치는 경우, halo 에너지를 범위 위쪽까지 올린 경우는 13주차 강의의 물리로 보아 시험할 가치가 있다. AI가 제시한 수치를 판정에 그대로 쓰지 않으며, 수치는 다음처럼 이 주차의 식으로 손계산해 대조한다.</p>
+<ul><li>세 변형의 최소 Tox: 식 \(E_{ox} = \frac{V_{dd}}{T_{ox}} \le 5\ \mathrm{MV/cm}\)로 직접 계산하고 13주차 강의의 허용 하한 2.5 nm를 적용한다(근거 ①). AI 답이 2.4 nm에서 멈췄다면 하한을 놓친 것이다.</li><li>RSS 합성값: 강의의 그림「템플릿 초기값(변형 A)에서 다섯 공정 변동 인자를 각각…」의 다섯 값(7.3, 7.6, 7.2, 0.0, 0.1 mV)으로 직접 계산하고, 본문의 12.7 mV와 다르면 13주차 강의의 반올림 설명으로 가린다(근거 ①).</li><li>어닐 상승 시간: 식 \(t_{ramp} = \frac{T_{pk} - 700\,^{\circ}\mathrm{C}}{50\,^{\circ}\mathrm{C/s}}\)로 Tpk = 1000 °C에서 6초인지 확인하고, 팀이 검토하는 Tpk로 직접 계산하여 비교한다(근거 ①).</li><li>기준전류: 자기 변형의 Lg와 0.9배 Lg에 대해 식 \(I_{ref} = \frac{W}{L_g}\times 100\ \mathrm{nA}\)로 직접 계산하고, 강건성 실행의 fin_extract.py 인자와 일치하는지 본다(근거 ①, ③).</li></ul>
+<h3 id="victory-오류-메시지의-해석">Victory 오류 메시지의 해석</h3>
+<p>실행이 멈추면 오류 메시지 해석을 AI에게 도움받을 수 있다. 이때도 고친 덱을 받지 않는다. 코드 13.3처럼 원인 후보와 확인 방법만 묻고, 확인은 팀이 한다.</p>
+<div class="code"><div class="cap"><b>코드 13.3</b> 오류 메시지 해석 질의문<button class="copy" type="button">복사</button></div><pre><code>Victory Process/Mesh/Device 덱을 실행하다 다음 메시지와 함께 멈췄다.
+[오류 메시지와 그 앞 20줄 붙여넣기]
+[해당 덱 구간 붙여넣기]
+원인 후보를 가능성 높은 순으로 3개 적어라. 고친 덱은 주지 말고,
+각 후보를 확인하는 방법(어느 줄, 어느 출력, 어느 매뉴얼 항목)을 알려 줘라.</code></pre></div>
+<p>후보의 판정은 근거 ③과 ②로 한다. 매뉴얼이나 템플릿 덱에 그 명령과 파라미터가 실제로 있는지 확인하고, 후보가 가리키는 줄을 고쳐 다시 실행해 보아야 판정이 끝난다. 강의의 표「착수 실습에서 자주 막히는 곳과 대응」에 정리한 증상(주입량 0, 덱 중간의 QUIT, 같은 폴더 동시 실행)과 먼저 대조하면 많은 경우가 바로 가려진다. AI가 다른 도구의 명령으로 고치라고 하면 그 후보는 틀림으로 판정한다.</p>
+<h3 id="ai-사용-기록과-질의응답-연습">AI 사용 기록과 질의응답 연습</h3>
+<p>설계 문서에는 표 13.1의 &#x27;AI 사용 기록&#x27; 표를 두고, AI를 쓸 때마다 한 줄씩 적는다. 최종 보고서에는 AI의 결과가 틀렸고 팀이 그것을 고친 사례를 두 건 싣는다. 사례마다 AI가 무엇을 말했는지, 무엇이 틀렸는지, 근거 ①~④ 가운데 무엇으로 알아챘는지를 적는다. 틀린 사례를 찾아 적는 것 자체가 이 과제에서 AI를 제대로 썼다는 증거이다.</p>
+<div class="tbl"><div class="cap"><b>표 13.1</b> 설계 문서에 두는 AI 사용 기록 양식</div><table><thead><tr><th>물은 것</th><th>받아들인 것</th><th>틀린 것과 알아챈 근거</th></tr></thead><tbody><tr><td>(날짜, 질의문의 요지)</td><td>(판정이 맞음인 지적과 그 근거 번호)</td><td>(판정이 틀림인 지적, 근거 번호와 확인 내용)</td></tr><tr><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td></tr></tbody></table></div>
+<p>질의응답 연습에도 같은 원칙을 쓴다. AI에게 강의의 표「설계 과제의 평가 항목」의 평가 항목을 주고 평가자로서 던질 질문 다섯 개를 만들게 한 뒤, 팀원이 돌아가며 답한다. 답은 반드시 팀의 실행 ID와 데이터 표의 숫자(근거 ②)로 하며, AI가 만들어 준 답은 쓰지 않는다. 데이터로 답하지 못한 질문은 다음에 실행할 계산의 목록이 된다.</p>
+<div class="box tip"><div class="boxt">실무 팁</div><p>단위: 덱의 길이는 µm이다. Tox = 0.004는 4 nm이며, 산화막 전계 계산에서 nm, cm, MV/cm 환산을 다시 확인한다.</p><p>부호: n+ poly 게이트의 평탄대 전압은 음(−)이고, Tox를 줄이면 Vt가 내려간다. ΔVt의 부호를 AI가 뒤집지 않았는지 본다.</p><p>크기: 강건성 막대는 mV 단위이고 Vt 창은 ±50 mV이다. 수백 mV의 ΔVt가 제시되면 단위나 계산을 의심한다.</p><p>가정: 장채널 Vt 식, 1차 선형화, 인자 독립이 AI 답의 어느 단계에 쓰였는지 표시한다.</p><p>문법: AI가 Atlas나 Athena 문법(go atlas, go athena 등)을 섞으면 그대로 쓰지 않는다. 이 과제의 덱은 Victory Process·Mesh·Device 문법이고, 수정은 VARIANT와 PROCESS KNOBS 블록의 SET 값으로만 한다.</p></div>
+<p>AI에는 개인 정보, 시험 문제, 과제의 정답이나 채점 자료를 입력하지 않는다. 설계 계획과 오류 메시지는 리뷰를 위해 보낼 수 있지만, 프로젝트의 모든 데이터는 팀이 직접 실행한 시뮬레이션에서 나와야 한다. AI 사용 기록과 개인의 AI 학습 노트는 학습 과정을 돌아보기 위한 형성적 기록이며, 보고서 끝에 밝히는 생성형 AI 사용 범위(13주차 강의)는 이 기록을 바탕으로 정직하게 쓴다.</p></div></main></div>
+<footer><div class="wrap">TCAD를 이용한 반도체 소자 시뮬레이션과 설계 · AX 교과목 (AI 활용 학습·AI 채점 피드백) · 생성 2026-12-03</div></footer>
+</body></html>

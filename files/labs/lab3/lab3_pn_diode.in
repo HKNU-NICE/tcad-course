@@ -1,0 +1,62 @@
+# LAB 3 - PN diode characteristics and energy bands (Victory Device only)
+# p+ (0-0.5 um) / n (0.5-10 um) / n+ contact layer (10-11 um). x = lateral, y = depth.
+# Forward I-V (ideality), C-V (1/C^2), reverse I-V up to avalanche breakdown, band diagrams.
+GO victorydevice simflags="-P 1"
+
+SET Na=1.0e18         # p+ anode doping [cm-3]
+SET Nd=1.0e16         # n drift doping [cm-3]
+SET T=300             # lattice temperature [K]
+
+# ===== STEP 1 : structure (mesh, region, electrodes, doping) =====
+MESH space.mult=1.0
+x.mesh location=0.0   spacing=0.25
+x.mesh location=1.0   spacing=0.25
+y.mesh location=0.0   spacing=0.01
+y.mesh location=0.4   spacing=0.01
+y.mesh location=0.5   spacing=0.002
+y.mesh location=0.7   spacing=0.02
+y.mesh location=3.0   spacing=0.1
+y.mesh location=10.0  spacing=0.1
+y.mesh location=11.0  spacing=0.2
+REGION number=1 material=silicon
+ELECTRODE name=anode   top
+ELECTRODE name=cathode bottom
+DOPING uniform p.type conc=$Na  y.min=0    y.max=0.5
+DOPING uniform n.type conc=$Nd  y.min=0.5  y.max=11.0
+DOPING uniform n.type conc=1e19 y.min=10.0 y.max=11.0
+SAVE outfile=step1.str
+
+# ===== STEP 2 : physical models and the equilibrium band diagram =====
+MODELS conmob fldmob srh auger bgn temperature=$T print
+IMPACT selb
+OUTPUT con.band val.band
+METHOD gummel newton trap maxtraps=10
+SOLVE init
+SAVE outfile=step2.str
+
+# ===== STEP 3 : forward I-V (0 -> 1.0 V), band diagram saved at 0.6 V =====
+LOG outfile=lab3_fwd.log
+SOLVE vanode=0.0
+SOLVE vstep=0.025 vfinal=0.6 name=anode
+SAVE outfile=step3.str
+SOLVE vstep=0.025 vfinal=1.0 name=anode
+LOG off
+
+# ===== STEP 4 : C-V by small-signal AC analysis at 1 MHz (0 -> -5 V) =====
+SOLVE vanode=0.5
+SOLVE vanode=0.0
+LOG outfile=lab3_cv.log
+SOLVE vanode=0.0 ac freq=1e6
+SOLVE vstep=-0.25 vfinal=-5.0 name=anode ac freq=1e6
+LOG off
+
+# ===== STEP 5 : reverse I-V up to avalanche breakdown =====
+SOLVE vanode=0.0
+LOG outfile=lab3_rev.log
+SOLVE vanode=0.0
+SOLVE vstep=-0.5 vfinal=-10.0 name=anode
+SAVE outfile=step5.str
+SOLVE vstep=-1.0 vfinal=-40.0 name=anode compliance=-5e-12 cname=anode
+SOLVE vstep=-0.5 vfinal=-70.0 name=anode compliance=-5e-12 cname=anode
+LOG off
+QUIT

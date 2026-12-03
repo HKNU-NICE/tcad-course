@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 활용 · TCAD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="assets/style.css"><script defer src="assets/site.js"></script>
+</head><body>
+<header class="top"><div class="wrap"><a class="brand" href="index.html">TCAD<span>소자 시뮬레이션과 설계</span></a>
+<button class="menu" type="button" aria-label="메뉴">☰</button><nav><a href="index.html">홈</a><a href="schedule.html">주차별 일정</a><a href="labs.html">실습</a><a href="projects.html">프로젝트</a><a href="grading.html">평가</a><a href="ai.html" class="on">AI 활용</a><a href="start.html">시작하기</a></nav></div></header>
+<div class="wrap main"><main><h1>AI 활용 (AX 교과목)</h1>
+<p class="sub"><b>해석·설계는 내가 하고, AI는 리뷰·검증 파트너다.</b> 생성형 AI는 그럴듯한 설명과 덱을 빠르게 내놓지만,
+그것이 물리적으로 맞는지, Victory에서 실제로 도는지는 알려 주지 않는다. 그래서 이 과목은 AI의 답을 받아 쓰는 법이 아니라
+<b>AI가 내놓은 것을 판정하는 법</b>을 익힌다. 무엇을 하든 먼저 혼자 하고, 그다음에 AI에게 묻는다.</p>
+
+<h2>1. 한 학기 동안 AI를 쓰는 자리</h2>
+<p>AI를 쓰는 범위는 학기가 지나며 넓어진다. 판정할 눈은 직접 풀어 보고 직접 돌려 본 사람에게만 생기기 때문이다.</p>
+<div class="tbl"><table><thead><tr><th>주차</th><th>단계</th><th>하는 일</th></tr></thead><tbody>
+<tr><td class="c">1~3</td><td><b>개념 질문만</b></td><td>개념 확인을 먼저 혼자 풀고, 틀리거나 자신 없는 개념만 AI에게 묻는다. AI 설명이 강의 내용과 다르면 질문으로 적어 온다.</td></tr>
+<tr><td class="c">4~7</td><td><b>AI 답 감별</b></td><td>AI가 낼 법한 답(오류가 숨어 있는 예시)을 AI 없이 감별하고, 틀린 곳마다 근거를 댄다. 핵심 식의 유도를 AI에게 시켜 한 줄씩 대조한다.</td></tr>
+<tr><td class="c">8</td><td><b>AI 없음</b></td><td>중간 정리는 AI 없이 한다. 중간 프로젝트의 모든 수치는 본인 시뮬레이션에서 나와야 한다.</td></tr>
+<tr><td class="c">9~12</td><td><b>AI 리뷰 판정</b></td><td>AI 없이 쓴 해석·유도·손계산·설계 근거를 AI에게 리뷰받고, 지적 세 개가 맞는지 근거를 들어 판정한다. 고친 답은 받지 않는다.</td></tr>
+<tr><td class="c">13~15</td><td><b>프로젝트 리뷰 파트너</b></td><td>팀이 먼저 설계하고, AI는 설계 검토 · 공정 변동·경계 조건 아이디어 · 오류 메시지 풀이에 쓴다. 최종 보고서에 AI 결과의 오류를 고친 사례 2건을 적는다.</td></tr>
+<tr><td class="c">부록</td><td>리뷰 파트너</td><td>16주차 심화 내용도 같은 방식(내가 먼저, AI는 리뷰)으로 공부한다.</td></tr>
+</tbody></table></div>
+
+<h2>2. 판정의 근거는 네 가지뿐</h2>
+<p>"AI가 그렇다고 했다"는 근거가 아니다. 아래 넷 중 하나로 확인한 것만 근거로 적는다.</p>
+<div class="tbl"><table><thead><tr><th>근거</th><th>무엇을 보나</th><th>예</th></tr></thead><tbody>
+<tr><td><b>① 식·가정·물리</b></td><td>강의에서 다룬 식, 그 식의 가정과 적용 범위, 단위와 부호</td><td>AI가 장채널 Vt 식으로 Lg = 100 nm 소자의 Vt를 계산했다 — 단채널 효과가 빠졌다</td></tr>
+<tr><td><b>② 시뮬레이션 결과</b></td><td>본인이 돌린 로그, 구조, EXTRACT 값, 스윕 경향</td><td>"Tox를 줄이면 Ioff가 준다"는 설명이 DOE 표의 경향과 반대다</td></tr>
+<tr><td><b>③ Victory 매뉴얼·덱 문법</b></td><td>명령과 파라미터가 실제로 있는지, 실행 로그의 오류</td><td><code>go atlas</code>, <code>log outf=</code>는 Atlas 문법이다 — 이 과목의 Victory 덱 문법과 다르다</td></tr>
+<tr><td><b>④ 원출처 문헌·데이터</b></td><td>논문·데이터시트·로드맵의 원문, 측정값</td><td>AI가 말한 공정 노드의 게이트 길이에 출처가 없다 — 원문에서 확인되지 않으면 쓰지 않는다</td></tr>
+</tbody></table></div>
+<p>시뮬레이션이 오류 없이 돌았다고 끝이 아니다. 메시가 거칠거나 모델이 빠져도 덱은 돈다. 수렴했다는 사실은 물리가 맞다는 뜻이 아니므로 ①과 함께 본다.</p>
+
+<h2>3. TCAD에서 AI 답을 볼 때 확인할 것</h2>
+<p>4~7주 「AI 답 감별」의 예시에 숨긴 오류도, 9~12주 리뷰를 판정할 때 대조할 기준도 이 표에서 나온다.</p>
+<div class="tbl"><table><thead><tr><th>AI 답에 나올 수 있는 것</th><th>왜 문제인가</th><th>어떻게 알아채나</th></tr></thead><tbody>
+<tr><td>Atlas 문법(<code>go atlas</code>, <code>log outf=</code>, <code>mesh</code> 머리줄)을 Victory 덱에 섞음</td><td>Victory Device·Process에서 그대로 돌지 않거나 다르게 해석된다</td><td>③ 실행 로그의 Command Error · 강의 덱과 대조</td></tr>
+<tr><td>존재하지 않는 파라미터·모델 이름</td><td>오류로 멈추거나, 무시되고 기본값으로 돈다</td><td>③ 매뉴얼에서 이름 검색 · 로그의 경고</td></tr>
+<tr><td>단위 혼동(µm와 cm, cm⁻³, A와 A/µm)</td><td>값이 몇 자릿수씩 틀린다. 2D 결과는 단위 폭당 전류다</td><td>① 차원 분석 · 자릿수 어림</td></tr>
+<tr><td>장채널 식·1차원 식을 적용 범위 밖에 씀</td><td>단채널 효과, DIBL, 2D 전계가 빠진다</td><td>① 식의 가정 · ② Lg 스윕 결과</td></tr>
+<tr><td>부호·극성(nMOS/pMOS, 순방향/역방향, 전류 방향)</td><td>경향이 반대로 나온다</td><td>① 밴드 그림 · ② 로그의 부호</td></tr>
+<tr><td>추출 정의를 바꿔 씀(정전류 Vt 기준, 최대 gm 외삽, 보간법)</td><td>같은 곡선에서 수~수십 mV가 갈린다</td><td>① 강의의 정의 · ② 같은 로그로 다시 추출</td></tr>
+<tr><td>출처 없는 수치(이동도, 노드 치수, 데이터시트 값)</td><td>검증할 수 없다</td><td>④ 원문 확인 — 없으면 쓰지 않는다</td></tr>
+<tr><td>수렴·메시 문제를 물리 현상으로 설명</td><td>수치 잡음을 결론으로 삼게 된다</td><td>② 메시를 바꿔 결과가 유지되는지 확인</td></tr>
+</tbody></table></div>
+
+<h2>4. 리뷰 요청 프롬프트</h2>
+<p>각 주차 페이지의 'AI 활용 이론 학습'에 그 주 내용이 들어간 프롬프트가 있다. 뼈대는 아래와 같다.</p>
+<pre><code>[리뷰만 받기]
+너는 반도체 소자·TCAD 리뷰어다. 아래는 내가 AI 없이 직접 쓴 (해석 / 유도 / 손계산 / 설계 근거)이다.
+[조건] (소자 구조, 도핑, 치수, 바이어스를 내 말로)
+[과목 규약] Silvaco Victory Process/Device 덱 문법, 단위는 µm·cm⁻³, 2D 결과는 단위 폭당 값.
+[요청]
+1. 고친 전체 답은 주지 마라. 지적만 해라.
+2. 지적은 많아야 5개. 각각 (어디가) (무엇이 문제인지) (왜 문제인지) (어떤 식이나 시뮬레이션으로 확인할 수 있는지)를 적어라.
+3. 경계·극한 조건에서 틀리기 쉬운 경우 3개를 제안해라.
+4. 확신이 없는 지적에는 '불확실'이라고 표시해라.</code></pre>
+<pre><code>[오류 메시지 풀이]
+아래는 Victory(DeckBuild) 실행 로그의 오류 메시지와 그 줄 앞뒤 10줄이다.
+오류가 무슨 뜻인지, 원인 후보를 가능성 높은 순으로 3개 설명해라.
+고친 덱은 주지 말고, 내가 확인할 방법을 알려 줘라.</code></pre>
+
+<h2>5. AI 사용 기록</h2>
+<div class="tbl"><table><thead><tr><th>어디에</th><th>무엇을 적나</th></tr></thead><tbody>
+<tr><td>매주 이론 학습 (AI 학습 노트)</td><td>혼자 쓴 답 · AI에게 물은 것 · 받아들인 것 · 틀린 것과 알아챈 근거(①~④)</td></tr>
+<tr><td>실습 보고서 <code>report.md</code></td><td>'AI 사용 기록' 칸: 도구, 목적, 프롬프트 요지, 검증 방법·결과. 쓰지 않았으면 '사용하지 않음'</td></tr>
+<tr><td>9~12주 리뷰 판정</td><td>AI 리뷰 원문 · 지적 3개의 판정(맞음/틀림/불확실)과 근거 · 답을 고쳤는지</td></tr>
+<tr><td>기말 프로젝트 설계서·최종 보고서</td><td>AI 사용 기록 표 · AI 결과의 오류를 찾아 고친 사례 2건</td></tr>
+</tbody></table></div>
+
+<h2>6. 원칙과 책임</h2><ol class="flow">
+<li><b>책임</b> — 제출물의 모든 수치는 본인이 직접 돌린 시뮬레이션에서 나와야 한다. AI가 만든 데이터나 그림을 결과처럼 제출하면 부정행위이다.</li>
+<li><b>서술은 본인 이해로</b> — 해석·설계 근거는 AI 답을 옮기지 말고 본인 말로 쓴다. 질의응답·발표에서 설명하지 못하면 감점된다.</li>
+<li><b>틀린 점을 찾으면 기록한다</b> — AI 답의 오류를 근거와 함께 찾아 기록한 것은 좋은 평가 근거가 된다.</li></ol>
+
+<h2>7. AI에게 보내지 않는 것</h2><ul>
+<li>학번 · 이름 · 연락처 같은 개인정보, 다른 학생의 데이터</li>
+<li>학교 라이선스 파일, 서버 주소, 계정 정보</li>
+<li>시험 문제, 과제 문제 그대로 — 과제는 먼저 혼자 풀고, 다 쓴 뒤에만 리뷰를 받는다</li>
+<li>4~7주 「AI 답 감별」 문제 — 감별은 AI 없이 한다</li></ul>
+
+<h2>주차별 이론 학습의 AI 활용</h2><ul><li><a href='weeks/w01.html#ai-활용-이론-학습-tcad의-개념과-설계-흐름'>1주차</a> — AI 활용 이론 학습: TCAD의 개념과 설계 흐름</li><li><a href='weeks/w02.html#ai-활용-이론-학습-지배-방정식과-수치해법'>2주차</a> — AI 활용 이론 학습: 지배 방정식과 수치해법</li><li><a href='weeks/w03.html#ai-활용-이론-학습-victory-작업-환경과-덱-문법'>3주차</a> — AI 활용 이론 학습: Victory 작업 환경과 덱 문법</li><li><a href='weeks/w04.html#ai-활용-이론-학습-구조-정의와-메시-설계의-물리'>4주차</a> — AI 활용 이론 학습: 구조 정의와 메시 설계의 물리</li><li><a href='weeks/w05.html#ai-활용-이론-학습-물리-모델과-다이오드-특성'>5주차</a> — AI 활용 이론 학습: 물리 모델과 다이오드 특성</li><li><a href='weeks/w06.html#ai-활용-이론-학습-mosfet-특성과-추출-파라미터'>6주차</a> — AI 활용 이론 학습: MOSFET 특성과 추출 파라미터</li><li><a href='weeks/w07.html#ai-활용-이론-학습-ai-답-감별'>7주차</a> — AI 활용 이론 학습: AI 답 감별</li><li><a href='weeks/w08.html#ai-활용-이론-학습-ai-없이-하는-중간-정리'>8주차</a> — AI 활용 이론 학습: AI 없이 하는 중간 정리</li><li><a href='weeks/w09.html#ai-활용-이론-학습-ai-리뷰-판정-주입-분포와-스페이서'>9주차</a> — AI 활용 이론 학습: AI 리뷰 판정 — 주입 분포와 스페이서</li><li><a href='weeks/w10.html#ai-활용-이론-학습-ai-리뷰-판정-열예산과-deal-grove-극한'>10주차</a> — AI 활용 이론 학습: AI 리뷰 판정 — 열예산과 Deal-Grove 극한</li><li><a href='weeks/w11.html#ai-활용-이론-학습-ai-리뷰-판정-doe-선택과-반응표면의-가정'>11주차</a> — AI 활용 이론 학습: AI 리뷰 판정 — DOE 선택과 반응표면의 가정</li><li><a href='weeks/w12.html#ai-활용-이론-학습-ai-리뷰-판정-감도의-정의와-캘리브레이션-논리'>12주차</a> — AI 활용 이론 학습: AI 리뷰 판정 — 감도의 정의와 캘리브레이션 논리</li><li><a href='weeks/w13.html#ai-활용-이론-학습-프로젝트-리뷰-파트너'>13주차</a> — AI 활용 이론 학습: 프로젝트 리뷰 파트너</li><li><a href='weeks/w14.html#ai-활용-이론-학습-스케일링-물리와-로드맵-주장의-검증'>14주차</a> — AI 활용 이론 학습: 스케일링 물리와 로드맵 주장의 검증</li><li><a href='weeks/w15.html#ai-활용-이론-학습-과정-전체-모델의-리뷰와-설계-보고-점검'>15주차</a> — AI 활용 이론 학습: 과정 전체 모델의 리뷰와 설계 보고 점검</li><li><a href='weeks/w16.html#ai-활용-이론-학습-결합-원리와-회로-해석-결과의-리뷰'>16주차</a> — AI 활용 이론 학습: 결합 원리와 회로 해석 결과의 리뷰</li></ul>
+<h2>실습별 AI 활용 단계</h2><ul><li><a href='labs/lab1.html#ai-활용-공정-명령-해설을-받고-실행으로-확인한다'>실습 1</a> — AI 활용  공정 명령 해설을 받고 실행으로 확인한다</li><li><a href='labs/lab2.html#ai-활용-doping-문장-해설을-받고-시뮬레이션으로-검증한다'>실습 2</a> — AI 활용  DOPING 문장 해설을 받고 시뮬레이션으로 검증한다</li><li><a href='labs/lab3.html#ai-활용-항복전압-어림식을-받고-시뮬레이션과-비교한다'>실습 3</a> — AI 활용  항복전압 어림식을 받고 시뮬레이션과 비교한다</li><li><a href='labs/lab4.html#ai-활용-덱-해설과-vt-예측을-시뮬레이션으로-검증'>실습 4</a> — AI 활용  덱 해설과 Vt 예측을 시뮬레이션으로 검증</li><li><a href='labs/lab5.html#ai-활용-감도-예측과-스윕-덱-변형을-검증'>실습 5</a> — AI 활용  감도 예측과 스윕 덱 변형을 검증</li><li><a href='labs/lab6.html#ai-활용-에치백-명령의-해설과-검증'>실습 6</a> — AI 활용  에치백 명령의 해설과 검증</li><li><a href='labs/lab7.html#ai-활용-소자-덱의-해설과-vt-예측-검증'>실습 7</a> — AI 활용  소자 덱의 해설과 Vt 예측 검증</li><li><a href='labs/lab8.html#ai-활용-루프-덱과-대리모델-코드를-ai에게-맡기고-검증한다'>실습 8</a> — AI 활용  루프 덱과 대리모델 코드를 AI에게 맡기고 검증한다</li><li><a href='labs/lab9.html#ai-활용-감도-해석과-oat-덱을-ai에게-묻고-시뮬레이션으로-검증한다'>실습 9</a> — AI 활용  감도 해석과 OAT 덱을 AI에게 묻고 시뮬레이션으로 검증한다</li></ul>
+<h2>AI 채점의 투명성</h2><p>제출하면 자동 채점 보고서가 바로 생기고, 마감 후에는 서술형 답을 루브릭으로 AI가 잠정 채점한다. AI 채점은 문항별 루브릭(배점 포함)을 그대로 따르고 근거를 항목별로 남긴다. 답안 안에 채점 지시를 넣는 시도는 자동으로 표시되어 0점 처리된다. 모든 AI 점수는 교수가 확정하기 전까지 잠정이다.</p></main></div>
+<footer><div class="wrap">TCAD를 이용한 반도체 소자 시뮬레이션과 설계 · AX 교과목 (AI 활용 학습·AI 채점 피드백) · 생성 2026-12-03</div></footer>
+</body></html>

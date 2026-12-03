@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>실습 5 변수 스윕과 특성 추출 (설계 입문) · TCAD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/style.css"><script defer src="../assets/site.js"></script>
+</head><body>
+<header class="top"><div class="wrap"><a class="brand" href="../index.html">TCAD<span>소자 시뮬레이션과 설계</span></a>
+<button class="menu" type="button" aria-label="메뉴">☰</button><nav><a href="../index.html">홈</a><a href="../schedule.html">주차별 일정</a><a href="../labs.html" class="on">실습</a><a href="../projects.html">프로젝트</a><a href="../grading.html">평가</a><a href="../ai.html">AI 활용</a><a href="../start.html">시작하기</a></nav></div></header>
+<div class="wrap main withtoc"><aside class="toc"><div class="toct">차례</div><a class="l2" href="#실습-5-변수-스윕과-특성-추출-설계-입문">실습 5  변수 스윕과 특성 추출 (설계 입문)</a><a class="l3" href="#단계-1-설계-변수와-출력-파일-이름">단계 1  설계 변수와 출력 파일 이름</a><a class="l3" href="#단계-2-구조-정의와-산화막-확인">단계 2  구조 정의와 산화막 확인</a><a class="l3" href="#단계-3-두-드레인-전압의-전달-특성">단계 3  두 드레인 전압의 전달 특성</a><a class="l3" href="#단계-4-다섯-수준-반복-실행">단계 4  다섯 수준 반복 실행</a><a class="l3" href="#단계-5-수준별-특성-추출">단계 5  수준별 특성 추출</a><a class="l3" href="#단계-6-변수-대-특성-그래프">단계 6  변수 대 특성 그래프</a><a class="l3" href="#단계-7-감도와-물리-해석">단계 7  감도와 물리 해석</a><a class="l3" href="#ai-활용-감도-예측과-스윕-덱-변형을-검증">AI 활용  감도 예측과 스윕 덱 변형을 검증</a><a class="l3" href="#기준-결과">기준 결과</a><a class="l3" href="#실습-과제">실습 과제</a><a class="l3" href="#제출물">제출물</a></aside><main><div class="crumb"><a href="../labs.html">실습</a> › 실습 5</div><h1>실습 5  변수 스윕과 특성 추출 (설계 입문)</h1><p class="sub">7주차</p><div class="cards two"><div class="card"><h3>준비 파일</h3><p><a href="../files/labs/lab5/lab5_extract.in"><code>lab5_extract.in</code></a> · <a href="../files/labs/lab5/lab5_plot.py"><code>lab5_plot.py</code></a> · <a href="../files/labs/lab5/lab5_results.csv"><code>lab5_results.csv</code></a> · <a href="../files/labs/lab5/lab5_sweep.in"><code>lab5_sweep.in</code></a></p></div><div class="card"><h3>제출 (GitHub Classroom)</h3><ul><li><code>lab5_tox_*_lo.log</code> — Tox 다섯 수준의 Vd = 0.05 V 전달 특성</li><li><code>lab5_tox_*_hi.log</code> — Tox 다섯 수준의 Vd = 1.5 V 전달 특성</li><li><code>lab5_tox_4_lo.log</code> — Tox = 4 nm, Vd = 0.05 V (lo/hi 묶음의 한 파일)</li><li><code>lab5_tox_4_hi.log</code> — Tox = 4 nm, Vd = 1.5 V (lo/hi 묶음의 한 파일)</li><li><code>lab5_tox_6_lo.log</code> — Tox = 6 nm, Vd = 0.05 V (lo/hi 묶음의 한 파일)</li><li><code>lab5_tox_6_hi.log</code> — Tox = 6 nm, Vd = 1.5 V (lo/hi 묶음의 한 파일)</li><li><code>lab5_tox_8_lo.log</code> — Tox = 8 nm, Vd = 0.05 V (lo/hi 묶음의 한 파일)</li><li><code>lab5_tox_8_hi.log</code> — Tox = 8 nm, Vd = 1.5 V (lo/hi 묶음의 한 파일)</li><li><code>lab5_tox_10_lo.log</code> — Tox = 10 nm, Vd = 0.05 V (lo/hi 묶음의 한 파일)</li><li><code>lab5_tox_10_hi.log</code> — Tox = 10 nm, Vd = 1.5 V (lo/hi 묶음의 한 파일)</li><li><code>lab5_tox_12_lo.log</code> — Tox = 12 nm, Vd = 0.05 V (lo/hi 묶음의 한 파일)</li><li><code>lab5_tox_12_hi.log</code> — Tox = 12 nm, Vd = 1.5 V (lo/hi 묶음의 한 파일)</li><li><code>lab5_results.csv</code> — 수준별 Victory Extract 값</li><li><code>lab5_trends.png</code> — 변수 대 특성 그래프</li><li><code>report.md</code> — 결과 표(metrics id = 행 키), 과제 답, AI 사용 기록</li><li><code>task1_nch_*_lo.log</code> — </li><li><code>task1_nch_*_hi.log</code> — </li><li><code>task2_lg_*_lo.log</code> — </li><li><code>task2_lg_*_hi.log</code> — </li><li><code>task2_lg_200_lo.log</code> — </li><li><code>task2_lg_200_hi.log</code> — </li><li><code>task2_lg_1000_lo.log</code> — </li><li><code>task2_lg_1000_hi.log</code> — </li><li><code>task3_lo.log</code> — 과제 3: AI 제안 일함수, Vd = 0.05 V</li><li><code>task3_hi.log</code> — 과제 3: AI 제안 일함수, Vd = 1.5 V</li><li><code>report.md</code> — 결과 표·과제 답·AI 사용 기록</li></ul><span class="btn off" title="학기 시작 시 공지">과제 초대 링크: 학기 시작 시 공지</span></div></div><h2 id="실습-5-변수-스윕과-특성-추출-설계-입문">실습 5  변수 스윕과 특성 추출 (설계 입문)</h2>
+<p>설계는 원하는 특성을 얻도록 변수를 고르는 일이고, 그 첫걸음은 변수 하나를 바꿨을 때 특성이 얼마나, 어느 방향으로 움직이는지 아는 것이다. 이 실습은 6주차 실습 4의 n채널 MOSFET에서 게이트 산화막 두께 Tox 하나만 4, 6, 8, 10, 12 nm의 다섯 수준으로 바꾸고, 수준마다 두 드레인 전압의 전달 특성을 계산해 Vt, SS, Ion, Ioff, DIBL을 추출한다. 그다음 변수 대 특성 그래프를 그리고, 직선 맞춤으로 감도(sensitivity) dVt/dTox와 dSS/dTox를 구해 물리식과 비교한다. 다른 변수는 모두 실습 4와 같으므로 Tox = 8 nm 수준의 결과는 실습 4의 기준 결과와 같아야 한다.</p>
+<p>준비물은 labs/w07/deck 폴더의 lab5_sweep.in(소자와 전달 특성), lab5_extract.in(한 수준의 특성 추출), lab5_results.csv와 lab5_plot.py(변수 대 특성 그래프)이다. DeckBuild에서 lab5_sweep.in을 열고, 덱 위쪽의 EDIT 표시가 붙은 세 줄을 고친 뒤 실행하는 일을 다섯 번 반복한다. 기준 결과와 같은 값을 얻도록 GO 줄의 simflags=&quot;-P 1&quot;은 그대로 둔다(7주차 강의).</p>
+<h3 id="단계-1-설계-변수와-출력-파일-이름">단계 1  설계 변수와 출력 파일 이름</h3>
+<p>덱의 첫 블록은 스윕할 변수와 그 수준에 맞는 출력 파일 이름을 정한다. 산화막 두께를 nm 단위의 정수 toxnm으로 두고, 덱 안에서는 µm 단위의 tox로 바꿔 쓴다. 파일 이름에 같은 숫자를 넣어 두면 다섯 번의 실행 결과가 서로 덮어쓰지 않고, 파일 이름만 보고도 어느 수준의 결과인지 알 수 있다. 채널 도핑 Nch, 게이트 일함수 wf, 게이트 길이 Lg도 변수로 올려 두었으므로 실습 과제에서는 이 줄들만 바꾸면 된다(코드 7.1).</p>
+<div class="code"><div class="cap"><b>코드 7.1</b> 단계 1: 설계 변수 블록<button class="copy" type="button">복사</button></div><pre><code>SET toxnm=8                     # &lt;-- EDIT: gate oxide thickness [nm]
+SET flo=&quot;lab5_tox_8_lo.log&quot;     # &lt;-- EDIT: same number as toxnm
+SET fhi=&quot;lab5_tox_8_hi.log&quot;     # &lt;-- EDIT: same number as toxnm
+SET tox=$toxnm/1000             # [um]
+SET Lsd=0.3
+SET Lg=0.5
+SET Nch=1.0e17                  # channel (body) doping [cm^-3]
+SET wf=4.5                      # gate workfunction [eV]
+SET tsi=0.6
+SET Vdd=1.5
+SET xend=2*$Lsd+$Lg</code></pre></div>
+<div class="tbl"><div class="cap"><b>표 7.1</b> 단계 1 명령의 의미</div><table><thead><tr><th>명령</th><th>의미 / 설명</th></tr></thead><tbody><tr><td><code>SET toxnm=8</code></td><td>스윕 변수. 4, 6, 8, 10, 12로 바꿔 가며 실행한다</td></tr><tr><td><code>SET flo=&quot;lab5_tox_8_lo.log&quot;</code></td><td>Vd = 0.05 V 로그 이름. 따옴표 안의 숫자를 toxnm과 같게 고친다</td></tr><tr><td><code>SET tox=$toxnm/1000</code></td><td>nm를 µm로 바꾼다. DeckBuild가 나눗셈을 미리 계산한다</td></tr><tr><td><code>SET Nch=1.0e17</code></td><td>몸체 도핑. 과제 1에서 바꾼다</td></tr><tr><td><code>SET wf=4.5</code></td><td>게이트 일함수. 과제 3에서 바꾼다</td></tr><tr><td><code>SET Lg=0.5</code></td><td>게이트 길이. 과제 2에서 바꾼다</td></tr></tbody></table></div>
+<div class="box tip"><div class="boxt">실무 팁</div><p>세 줄 중 하나만 고치면 다른 수준의 결과가 같은 이름으로 저장되어 앞 결과를 덮어쓴다. 실행 전에 세 줄의 숫자가 같은지 확인한다.</p><p>변수 하나만 바꾸는 것이 스윕의 원칙이다. 두 변수를 동시에 바꾸면 특성 변화가 어느 변수 때문인지 가를 수 없다.</p></div>
+<h3 id="단계-2-구조-정의와-산화막-확인">단계 2  구조 정의와 산화막 확인</h3>
+<p>구조 정의는 실습 4의 단계 1~5와 같고, 달라진 것은 산화막 두께와 도핑, 일함수가 변수로 바뀐 점뿐이다. 메시의 y 방향 첫 줄이 -$tox에 있으므로 산화막 두께가 바뀌면 메시도 함께 따라간다. 도핑을 넣은 직후의 SAVE가 lab5_struct.str을 쓰므로, 수준마다 이 파일을 열어 산화막이 의도한 두께인지 확인한다.</p>
+<div class="code"><div class="cap"><b>코드 7.2</b> 단계 2: 변수가 들어간 구조 명령 (발췌)<button class="copy" type="button">복사</button></div><pre><code>y.mesh location=-$tox        spacing=0.002
+REGION number=1 y.max=0 material=oxide
+ELECTRODE name=gate      x.min=$Lsd x.max=$Lsd+$Lg y.min=-$tox y.max=-$tox
+DOPING uniform p.type conc=$Nch  x.min=0 x.max=$xend y.min=0 y.max=$tsi
+SAVE outfile=lab5_struct.str
+CONTACT name=gate workfunction=$wf</code></pre></div>
+<p>그림 7.1는 toxnm = 4와 12의 lab5_struct.str을 같은 배율로 확대한 것이다. 게이트 전극(빨간 선)이 산화막 윗면을 따라 올라가고, 산화막 안의 격자 간격 2 nm는 그대로이므로 두꺼운 산화막일수록 격자 줄이 많다.</p>
+<figure><img loading="lazy" src="../img/w07_step2_oxide.png" alt="그림 7.1"><figcaption><b>그림 7.1</b> toxnm = 4와 12의 구조. 산화막(노랑)의 두께만 다르고 실리콘 쪽 메시와 도핑은 같다.</figcaption></figure>
+<h3 id="단계-3-두-드레인-전압의-전달-특성">단계 3  두 드레인 전압의 전달 특성</h3>
+<p>전기 특성 부분은 실습 4의 단계 6, 7과 같다. Vd = 0.05 V에서 게이트를 0~1.5 V로 스윕해 $flo에, 평형으로 돌아가 드레인을 1.5 V까지 올린 뒤 같은 스윕을 해 $fhi에 기록한다. LOG outfile에 변수를 쓰므로 단계 1에서 고친 이름이 그대로 쓰인다.</p>
+<div class="code"><div class="cap"><b>코드 7.3</b> 단계 3: 수준마다 두 로그를 쓰는 전기 특성 부분<button class="copy" type="button">복사</button></div><pre><code>SOLVE init
+SOLVE vdrain=0.05
+LOG outfile=$flo
+SOLVE vgate=0.0
+SOLVE vstep=0.025 vfinal=$Vdd name=gate
+LOG off
+SOLVE init
+SOLVE vdrain=0.05
+SOLVE vstep=0.25 vfinal=$Vdd name=drain
+LOG outfile=$fhi
+SOLVE vgate=0.0
+SOLVE vstep=0.025 vfinal=$Vdd name=gate
+LOG off</code></pre></div>
+<p>다섯 수준을 모두 실행한 뒤 TonyPlot에서 다섯 로그를 겹쳐 그리면 그림 7.2이 된다. 산화막이 얇을수록 곡선이 왼쪽으로 이동하고(Vt 감소) 서브문턱 영역의 기울기가 가팔라지며(SS 감소), 포화 전류는 커진다. 같은 게이트 전압에서 얇은 산화막이 채널에 더 많은 전하를 유도하기 때문이다.</p>
+<figure><img loading="lazy" src="../img/w07_step3_idvg_family.png" alt="그림 7.2"><figcaption><b>그림 7.2</b> Tox 다섯 수준의 전달 특성. (a) Vd = 0.05 V 로그 눈금(회색 점선은 일정전류 기준 2e-7 A/µm), (b) Vd = 1.5 V 선형 눈금.</figcaption></figure>
+<h3 id="단계-4-다섯-수준-반복-실행">단계 4  다섯 수준 반복 실행</h3>
+<p>스윕은 같은 덱을 수준 수만큼 실행하는 일이다. DeckBuild의 loop 명령으로 자동화할 수도 있지만, 이 실습에서는 각 실행이 무엇을 만드는지 확인하기 위해 손으로 다섯 번 실행한다. 표 7.2의 순서대로 세 줄을 고치고 실행한 다음, 출력 창의 마지막에 오류가 없는지와 두 로그가 생겼는지 확인한다.</p>
+<div class="tbl"><div class="cap"><b>표 7.2</b> 다섯 번의 실행에서 고칠 값</div><table><thead><tr><th>수준</th><th>toxnm</th><th>flo</th><th>fhi</th></tr></thead><tbody><tr><td>1</td><td>4</td><td>lab5_tox_4_lo.log</td><td>lab5_tox_4_hi.log</td></tr><tr><td>2</td><td>6</td><td>lab5_tox_6_lo.log</td><td>lab5_tox_6_hi.log</td></tr><tr><td>3</td><td>8</td><td>lab5_tox_8_lo.log</td><td>lab5_tox_8_hi.log</td></tr><tr><td>4</td><td>10</td><td>lab5_tox_10_lo.log</td><td>lab5_tox_10_hi.log</td></tr><tr><td>5</td><td>12</td><td>lab5_tox_12_lo.log</td><td>lab5_tox_12_hi.log</td></tr></tbody></table></div>
+<div class="box note"><div class="boxt">참고</div><p>toxnm = 8의 결과는 실습 4와 같은 소자이므로 Vt,lin 0.623 V, SS 76.6 mV/dec, Ion 128.6 µA/µm가 나와야 한다. 다르면 덱의 다른 줄이 바뀌었는지 먼저 확인한다.</p></div>
+<h3 id="단계-5-수준별-특성-추출">단계 5  수준별 특성 추출</h3>
+<p>lab5_extract.in은 실습 4의 추출 덱과 같은 정의를 쓰되, 읽을 로그 이름을 변수 두 개로 받는다. 수준마다 이 두 줄을 고쳐 실행하고, Output 창에 나온 값을 lab5_results.csv의 해당 행에 옮겨 적는다.</p>
+<div class="code"><div class="cap"><b>코드 7.4</b> 단계 5: lab5_extract.in의 핵심 줄 (CURVE 정의는 실습 4와 같다)<button class="copy" type="button">복사</button></div><pre><code>SET flo=&quot;lab5_tox_8_lo.log&quot;     # &lt;-- EDIT
+SET fhi=&quot;lab5_tox_8_hi.log&quot;     # &lt;-- EDIT
+LOAD in=$flo
+EXTRACT.maxslope.xintercept name=vt_lin in=lin
+EXTRACT.curve name=vtcc_lin expression=&quot;intercept(y=$Iref, abs(curve.lin))&quot;
+EXTRACT.vdoe name=ss expression=&quot;1000/$slope_lin&quot;
+LOAD in=$fhi
+EXTRACT.curve name=vtcc_sat expression=&quot;intercept(y=$Iref, abs(curve.sat))&quot;
+EXTRACT.curve name=ion  expression=&quot;intercept(x=$Vdd, abs(curve.sat))&quot;
+EXTRACT.curve name=ioff expression=&quot;intercept(x=0.0, abs(curve.sat))&quot;
+EXTRACT.vdoe name=dibl expression=&quot;1000*($vtcc_lin - $vtcc_sat)/($Vdd - $Vdlin)&quot;</code></pre></div>
+<p>표 7.3는 기준 실행에서 Victory Extract가 출력한 값이다. 같은 로그에서 SS를 1e-12~1e-8 A/µm 구간의 최솟값으로, 일정전류 Vt를 로그 전류 보간으로 구하면 SS와 DIBL이 이 표와 조금 다르게 나온다(표 7.4). 추출 정의가 다르면 같은 로그에서도 값이 달라지므로, 수준 사이를 비교할 때는 한 가지 정의로 통일한다.</p>
+<div class="tbl"><div class="cap"><b>표 7.3</b> 기준 실행의 Victory Extract 출력 (수준별)</div><table><thead><tr><th>toxnm</th><th>vt_lin [V]</th><th>vtcc_lin [V]</th><th>ss [mV/dec]</th><th>vtcc_sat [V]</th><th>ion [µA/µm]</th><th>ioff [A/µm]</th><th>dibl [mV/V]</th></tr></thead><tbody><tr><td>4</td><td>0.454</td><td>0.387</td><td>68.8</td><td>0.374</td><td>324.6</td><td>7.99e-13</td><td>9.2</td></tr><tr><td>6</td><td>0.536</td><td>0.481</td><td>72.8</td><td>0.461</td><td>195.3</td><td>1.03e-13</td><td>13.2</td></tr><tr><td>8</td><td>0.623</td><td>0.575</td><td>76.9</td><td>0.552</td><td>128.6</td><td>1.79e-14</td><td>15.7</td></tr><tr><td>10</td><td>0.711</td><td>0.667</td><td>81.1</td><td>0.641</td><td>87.9</td><td>4.23e-15</td><td>18.3</td></tr><tr><td>12</td><td>0.800</td><td>0.761</td><td>85.3</td><td>0.730</td><td>60.9</td><td>1.48e-15</td><td>20.9</td></tr></tbody></table></div>
+<h3 id="단계-6-변수-대-특성-그래프">단계 6  변수 대 특성 그래프</h3>
+<p>lab5_results.csv를 채운 뒤 python lab5_plot.py를 실행하면 lab5_trends.png가 만들어진다. 스프레드시트로 그려도 된다. 그림 7.3이 기준 실행의 그래프이다. Vt와 SS는 Tox에 거의 정비례해 커지고, DIBL도 커진다. Ion은 줄고, Ioff는 로그 눈금에서 직선에 가깝게, 즉 지수적으로 줄어든다. 산화막이 두꺼워져 Vt가 오르면 Vg = 0에서 서브문턱 전류가 Vt/SS 자릿수만큼 줄어들기 때문이다.</p>
+<div class="code"><div class="cap"><b>코드 7.5</b> 단계 6: 변수 대 특성 그래프 그리기<button class="copy" type="button">복사</button></div><pre><code>python lab5_plot.py</code></pre></div>
+<figure><img loading="lazy" src="../img/w07_step6_trends.png" alt="그림 7.3"><figcaption><b>그림 7.3</b> Tox 대 특성. (a) Vt,lin, (b) 두 드레인 전압의 일정전류 Vt, (c) SS(점선은 60 mV/dec), (d) DIBL, (e) Ion, (f) Ioff(로그 눈금).</figcaption></figure>
+<h3 id="단계-7-감도와-물리-해석">단계 7  감도와 물리 해석</h3>
+<p>장채널 MOSFET의 문턱전압과 서브문턱 기울기는 식 (7.1)와 (7.2)로 근사된다. 여기서 Cox = εox/tox는 단위 면적당 산화막 정전용량, Qdep는 최대 공핍 전하, Cdep = εsi/Wdm은 공핍층 정전용량이다.</p>
+<div class="eq">\[V_t = V_{FB} + 2\phi_F + \frac{Q_{dep}}{C_{ox}} = V_{FB} + 2\phi_F + \frac{Q_{dep}\,t_{ox}}{\varepsilon_{ox}}\]<span class="eqn">(7.1)</span></div>
+<div class="eq">\[SS = \ln 10\,\frac{kT}{q}\left(1 + \frac{C_{dep}}{C_{ox}}\right) = \ln 10\,\frac{kT}{q}\left(1 + \frac{\varepsilon_{si}\,t_{ox}}{\varepsilon_{ox}\,W_{dm}}\right)\]<span class="eqn">(7.2)</span></div>
+<p>두 식 모두 tox에 대해 1차식이다. VFB, φF, Qdep, Wdm은 도핑과 일함수로 정해지고 tox와 무관하기 때문이다. 그래서 Vt와 SS를 Tox에 대해 직선으로 맞추면 기울기가 곧 감도가 된다. 그림 7.4에서 기준 실행의 감도는 dVt/dTox = 43.3 mV/nm, dSS/dTox = 2.00 mV/dec/nm이다. (c)는 직선 맞춤의 잔차 크기로, Vt는 2.4 mV 이하, SS는 0.05 mV/dec 이하이다. Tox가 4 nm에서 12 nm로 바뀔 때 Vt가 0.454 V에서 0.800 V까지 약 0.35 V 움직이는 데 비해 잔차가 매우 작으므로, 이 범위에서는 직선 근사로 충분하다. 직선의 절편을 tox = 0으로 외삽한 SS는 약 60.6 mV/dec로, 상온의 ln10·kT/q = 59.6 mV/dec에 가깝다. 식 (7.2)에서 Cdep/Cox 항이 사라지는 극한이다.</p>
+<figure><img loading="lazy" src="../img/w07_step7_sensitivity.png" alt="그림 7.4"><figcaption><b>그림 7.4</b> Tox 감도. (a) Vt,lin과 직선 맞춤, (b) SS와 직선 맞춤, (c) 직선 맞춤 잔차의 크기(Vt 변화폭에 견준 최대 잔차).</figcaption></figure>
+<p>Ion은 단순히 Cox에 비례하지 않는다. Tox를 4 nm에서 12 nm로 세 배 늘리면 Ion은 324.6 µA/µm에서 60.9 µA/µm로 5.3배 줄어 1/3보다 더 많이 줄어든다. Cox가 줄어드는 동시에 Vt가 올라 같은 Vdd에서 게이트 과구동 전압 Vdd - Vt도 작아지기 때문이다. 하나의 변수가 여러 경로로 특성을 움직이는 이런 결합이 설계를 어렵게 만든다.</p>
+<h3 id="ai-활용-감도-예측과-스윕-덱-변형을-검증">AI 활용  감도 예측과 스윕 덱 변형을 검증</h3>
+<p>이 단계에서는 AI에게 감도를 예측하게 하고 덱을 고치게 한 뒤, 두 가지를 모두 시뮬레이션으로 검증한다.</p>
+<ol><li>AI에게 이 소자(몸체 1e17 cm^-3, 일함수 4.5 eV, Lg = 0.5 µm)의 dVt/dTox와 dSS/dTox를 식 (7.1), (7.2)로 계산하게 하고, 쓴 물리 상수와 중간값(Qdep, Wdm)을 함께 받는다.</li><li>AI 예측을 단계 7의 직선 맞춤 기울기와 비교하고, 차이를 퍼센트로 적는다. 차이가 생긴 원인(Vt 정의, 단채널 효과, 반전층 두께에 따른 유효 산화막 두께 증가 등)을 검토한다.</li><li>AI에게 lab5_sweep.in을 DeckBuild loop 명령으로 다섯 수준을 한 번에 돌리도록 고치게 한다. 고친 덱을 실행해 다섯 로그가 모두 생기고 단계 5의 값이 같은지 확인한다. 실행되지 않으면 오류 메시지와 AI가 틀린 명령을 기록한다.</li></ol>
+<p>결과는 report.md의 &#x27;AI 사용 기록&#x27; 절에 도구 이름, 질문 요지, AI 답의 핵심, 검증 결과, 틀린 점의 순서로 적는다.</p>
+<h3 id="기준-결과">기준 결과</h3>
+<p>표 7.4는 기준 실행 로그에서 SS를 1e-12~1e-8 A/µm 구간의 최솟값으로, 일정전류 Vt를 로그 전류 보간으로 직접 계산한 값이다. 마지막 행은 각 지표가 Tox에 따라 움직이는 방향이다. 양 끝 수준(4 nm, 12 nm)의 차로 계산한 감도는 43.2 mV/nm, 2.00 mV/dec/nm로, 단계 7의 직선 맞춤 기울기와 거의 같다.</p>
+<div class="tbl"><div class="cap"><b>표 7.4</b> 실습 5 기준 결과 (Lg = 0.5 µm, 몸체 1e17 cm^-3, 일함수 4.5 eV)</div><table><thead><tr><th>Tox [nm]</th><th>Vt,lin [V]</th><th>Vt,cc lin [V]</th><th>SS [mV/dec]</th><th>Vt,cc sat [V]</th><th>Ion [µA/µm]</th><th>Ioff [A/µm]</th><th>DIBL [mV/V]</th></tr></thead><tbody><tr><td>4</td><td>0.454</td><td>0.389</td><td>68.7</td><td>0.374</td><td>324.6</td><td>7.99e-13</td><td>10.5</td></tr><tr><td>6</td><td>0.536</td><td>0.482</td><td>72.6</td><td>0.464</td><td>195.3</td><td>1.03e-13</td><td>12.8</td></tr><tr><td>8</td><td>0.623</td><td>0.575</td><td>76.6</td><td>0.553</td><td>128.6</td><td>1.79e-14</td><td>15.2</td></tr><tr><td>10</td><td>0.711</td><td>0.669</td><td>80.6</td><td>0.642</td><td>87.9</td><td>4.23e-15</td><td>18.1</td></tr><tr><td>12</td><td>0.800</td><td>0.762</td><td>84.7</td><td>0.732</td><td>60.9</td><td>1.48e-15</td><td>21.0</td></tr><tr><td>경향</td><td>증가</td><td>증가</td><td>증가</td><td>증가</td><td>감소</td><td>감소</td><td>증가</td></tr></tbody></table></div>
+<h3 id="실습-과제">실습 과제</h3>
+<p>과제는 lab5_sweep.in에서 Tox를 8 nm로 고정하고 다른 변수 하나를 스윕한다. 파일 이름의 숫자는 과제마다 정한 단위의 변수 값이다. 각 과제에서 경향을 먼저 예측하고, 변수 대 특성 그래프로 확인하고, 물리로 설명한다.</p>
+<ol><li>몸체 도핑 스윕: SET Nch를 5.0e16, 1.0e17, 2.0e17, 4.0e17로 바꿔 실행하고 로그를 task1_nch_N_lo.log, task1_nch_N_hi.log로 저장한다. N은 1e16 cm^-3 단위의 값(5, 10, 20, 40)이다. Vt,lin, SS, Ion의 경향을 Qdep와 Cdep로 설명하고, Vt가 도핑에 대해 직선이 아니라 제곱근에 가깝게 늘어나는 이유를 쓴다.</li><li>게이트 길이 스윕: Nch를 1.0e17로 되돌리고 SET Lg를 0.2, 0.3, 0.5, 1.0으로 바꿔 실행한 뒤 로그를 task2_lg_N_lo.log, task2_lg_N_hi.log로 저장한다. N은 nm 단위의 값(200, 300, 500, 1000)이다. Vt,cc(sat)와 DIBL의 경향에서 단채널 효과가 뚜렷해지는 게이트 길이를 찾고, Tox 스윕과 비교해 Lg가 Vt를 움직이는 기구가 어떻게 다른지 설명한다. 이 과제는 수준 사이의 비교를 단순하게 하려고 lab5_extract.in이 Lg와 무관하게 고정 기준전류 Iref = 2e-7 A(Lg = 0.5 µm의 W/L·100 nA)를 쓴다. 7주차 강의의 W/L 비례 Iref와는 정의가 다르므로, Lg ≠ 0.5 µm의 Vt,cc는 W/L 비례 Iref로 얻는 값과 다르다는 점을 보고서에 밝힌다.</li><li>AI 활용 설계 과제: Tox = 8 nm, Nch = 1e17 cm^-3, Lg = 0.5 µm에서 Vt,lin = 0.45 V를 얻는 게이트 일함수를 AI에게 제안하게 한다. 제안 값으로 SET wf를 바꿔 실행하고 로그를 task3_lo.log, task3_hi.log로 저장한다. 목표와 시뮬레이션 값의 차이를 report.md의 &#x27;AI 사용 기록&#x27;에 쓰고, 차이가 남으면 한 번 보정한 값과 그 근거를 함께 적는다.</li></ol>
+<h3 id="제출물">제출물</h3>
+<p>다섯 수준과 과제의 전달 특성 로그, 수준별 추출값과 변수 대 특성 그래프, 결과 표, 과제 답, AI 사용 기록(과제 3에서 쓴 일함수 값 포함)을 제출한다. 구체적인 제출 파일 목록과 형식은 과제 안내서를 따른다.</p></main></div>
+<footer><div class="wrap">TCAD를 이용한 반도체 소자 시뮬레이션과 설계 · AX 교과목 (AI 활용 학습·AI 채점 피드백) · 생성 2026-12-03</div></footer>
+</body></html>

@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>실습 8 DOE와 설계공간 - 2변수 완전요인 실험과 ML 대리모델 · TCAD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/style.css"><script defer src="../assets/site.js"></script>
+</head><body>
+<header class="top"><div class="wrap"><a class="brand" href="../index.html">TCAD<span>소자 시뮬레이션과 설계</span></a>
+<button class="menu" type="button" aria-label="메뉴">☰</button><nav><a href="../index.html">홈</a><a href="../schedule.html">주차별 일정</a><a href="../labs.html" class="on">실습</a><a href="../projects.html">프로젝트</a><a href="../grading.html">평가</a><a href="../ai.html">AI 활용</a><a href="../start.html">시작하기</a></nav></div></header>
+<div class="wrap main withtoc"><aside class="toc"><div class="toct">차례</div><a class="l2" href="#실습-8-doe와-설계공간-tox-lg-완전요인-실험과-ml-대리모델">실습 8  DOE와 설계공간: Tox × Lg 완전요인 실험과 ML 대리모델</a><a class="l3" href="#단계-1-설계-변수를-set으로-분리한다">단계 1  설계 변수를 SET으로 분리한다</a><a class="l3" href="#단계-2-변수로-메시와-영역을-정의한다">단계 2  변수로 메시와 영역을 정의한다</a><a class="l3" href="#단계-3-전극과-도핑을-변수로-놓는다">단계 3  전극과 도핑을 변수로 놓는다</a><a class="l3" href="#단계-4-물리-모델을-정하고-vd-vdd에서-id-vg를-계산한다">단계 4  물리 모델을 정하고 Vd = Vdd에서 Id-Vg를 계산한다</a><a class="l3" href="#단계-5-vt-ion-ioff를-추출한다">단계 5  Vt, Ion, Ioff를 추출한다</a><a class="l3" href="#단계-6-이중-loop로-3-3-완전요인-doe를-돌린다">단계 6  이중 LOOP로 3×3 완전요인 DOE를 돌린다</a><a class="l3" href="#단계-7-실행마다-인자-값이-들어간-로그를-남기고-추출한다">단계 7  실행마다 인자 값이 들어간 로그를 남기고 추출한다</a><a class="l3" href="#단계-8-2차-다항-ml-대리모델로-반응표면을-만든다">단계 8  2차 다항 ML 대리모델로 반응표면을 만든다</a><a class="l3" href="#단계-9-사양-안에서-최적점을-예측하고-실제-시뮬레이션으로-검증한다">단계 9  사양 안에서 최적점을 예측하고 실제 시뮬레이션으로 검증한다</a><a class="l3" href="#ai-활용-루프-덱과-대리모델-코드를-ai에게-맡기고-검증한다">AI 활용  루프 덱과 대리모델 코드를 AI에게 맡기고 검증한다</a><a class="l3" href="#기준-결과">기준 결과</a><a class="l3" href="#실습-과제">실습 과제</a><a class="l3" href="#제출물">제출물</a></aside><main><div class="crumb"><a href="../labs.html">실습</a> › 실습 8</div><h1>실습 8  DOE와 설계공간 - 2변수 완전요인 실험과 ML 대리모델</h1><p class="sub">11주차</p><div class="cards two"><div class="card"><h3>준비 파일</h3><p><a href="../files/labs/lab8/lab8_base.in"><code>lab8_base.in</code></a> · <a href="../files/labs/lab8/lab8_doe.in"><code>lab8_doe.in</code></a> · <a href="../files/labs/lab8/lab8_post.py"><code>lab8_post.py</code></a></p></div><div class="card"><h3>제출 (GitHub Classroom)</h3><ul><li><code>lab8_base.log</code> — 중심점(Tox 3 nm, Lg 150 nm) Id-Vg, Vd = 1.2 V</li><li><code>lab8_t*_L150.log</code> — DOE 중 Lg = 150 nm인 3개 실행 (Tox = 2, 3, 4 nm)</li><li><code>lab8_t3_L*.log</code> — DOE 중 Tox = 3 nm인 3개 실행 (Lg = 100, 150, 200 nm)</li><li><code>lab8_doe.csv</code> — lab8_post.py가 만든 9행 DOE 표</li><li><code>lab8_verify.log</code> — 대리모델 예측 최적점의 검증 실행</li><li><code>task1_N*_L150.log</code> — 과제 1: Lg = 150 nm에서 Nch 3수준</li><li><code>task1_N100_L*.log</code> — 과제 1: Nch = 1e18에서 Lg 3수준</li><li><code>task1_doe.csv</code> — 과제 1의 9행 DOE 표 (lab8_post.py --prefix=task1_N)</li><li><code>task2_verify.log</code> — 과제 2: Ioff 사양 3e-12 A/um에서 예측한 최적점의 검증 실행</li><li><code>report.md</code> — 결과 표(학생 기재값), 과제 답, AI 사용 기록</li><li><code>report.md</code> — 결과 표·과제 답·AI 사용 기록</li></ul><span class="btn off" title="학기 시작 시 공지">과제 초대 링크: 학기 시작 시 공지</span></div></div><h2 id="실습-8-doe와-설계공간-tox-lg-완전요인-실험과-ml-대리모델">실습 8  DOE와 설계공간: Tox × Lg 완전요인 실험과 ML 대리모델</h2>
+<p>이 실습은 평면 n-MOSFET의 게이트 산화막 두께 Tox와 게이트 길이 Lg를 두 인자로 삼아 3수준 완전요인 실험(full factorial DOE)을 수행한다. 아홉 번의 Victory Device 실행에서 각각 문턱전압 Vt, 온전류 Ion, 오프전류 Ioff를 추출하고, 그 결과에 2차 다항 회귀 대리모델(surrogate model)을 맞춘다. 대리모델 위에서 목표 사양을 만족하면서 Ion이 가장 큰 설계점을 찾은 뒤, 그 점을 실제로 다시 시뮬레이션해 예측 오차를 잰다. 덱을 한 줄씩 쌓아 올리며 단계마다 구조와 특성을 확인하므로, 실습이 끝나면 매개변수화된 덱, DOE 표, 반응표면, 검증된 최적점이 손에 남는다.</p>
+<p>준비물은 labs/w11/deck 폴더의 네 파일이다. lab8_base.in은 DOE 중심점(Tox 3 nm, Lg 150 nm) 한 점을 계산하는 매개변수화 덱이고, lab8_doe.in은 같은 소자 부분을 이중 루프로 감싼 DOE 덱이다. lab8_post.py는 아홉 개의 로그에서 DOE 표를 만들고 대리모델을 맞추는 Python 스크립트이다(numpy, matplotlib, scikit-learn 필요). DeckBuild에서 덱을 열고 각 STEP 표지(# ===== STEP k)의 마지막 줄까지 실행한 다음, 그 단계에서 저장한 .str 파일은 Victory Visual이나 TonyPlot으로, .log 파일은 TonyPlot으로 열어 확인한다. Victory Device는 덱에 지정된 대로 simflags=&quot;-P 1&quot;로 실행한다(11주차 강의). 한 점의 계산은 보통 1분 안쪽이며, 기기 사양과 부하에 따라 달라진다.</p>
+<h3 id="단계-1-설계-변수를-set으로-분리한다">단계 1  설계 변수를 SET으로 분리한다</h3>
+<p>DOE의 첫걸음은 바꿀 값을 덱 본문에서 떼어 내어 맨 위의 SET 변수로 모으는 일이다. 인자 A인 Tox와 인자 B인 Lg는 나노미터 단위의 정수 변수 toxnm, lgnm으로 두고, 덱 안에서 쓰는 마이크로미터 값 tox, Lg는 산술식으로 환산한다. 정수 변수를 따로 두는 이유는 단계 7에서 출력 파일 이름에 인자 값을 그대로 넣기 위해서이다. 채널 도핑 Nch와 게이트 일함수 wf는 이 실습에서 고정하지만 과제 1에서 인자로 쓰므로 함께 변수로 둔다. 코드 11.1이 이 부분이다.</p>
+<div class="code"><div class="cap"><b>코드 11.1</b> lab8_base.in STEP 1: 설계 변수와 파생 변수<button class="copy" type="button">복사</button></div><pre><code>SET run=base           # run tag used in the output file names
+SET toxnm=3            # DOE factor A : gate oxide thickness [nm]
+SET lgnm=150           # DOE factor B : gate length [nm]
+SET Nch=1e18           # channel (body) doping [cm-3]
+SET wf=4.2             # gate workfunction [eV]
+SET Vdd=1.2            # supply voltage [V]
+SET Lsd=0.2            # source / drain length [um]
+SET xj=0.06            # source / drain junction depth [um]
+SET tsi=0.4            # simulated silicon depth [um]
+SET tox=$toxnm/1000    # nm -&gt; um
+SET Lg=$lgnm/1000      # nm -&gt; um
+SET xend=2*$Lsd+$Lg    # total device width [um]</code></pre></div>
+<div class="tbl"><div class="cap"><b>표 11.1</b> STEP 1 변수의 의미</div><table><thead><tr><th>명령</th><th>의미 / 설명</th></tr></thead><tbody><tr><td><code>SET toxnm=3</code></td><td>인자 A. 산화막 두께를 nm 정수로 둔다. DOE에서 2, 3, 4로 바뀐다.</td></tr><tr><td><code>SET lgnm=150</code></td><td>인자 B. 게이트 길이를 nm 정수로 둔다. DOE에서 100, 150, 200으로 바뀐다.</td></tr><tr><td><code>SET tox=$toxnm/1000</code></td><td>DeckBuild가 산술식을 계산해 µm 값으로 바꾼다. 메시와 전극 좌표는 이 값을 쓴다.</td></tr><tr><td><code>SET xend=2*$Lsd+$Lg</code></td><td>소자 전체 폭. Lg가 바뀌면 드레인 위치와 전체 폭이 자동으로 따라간다.</td></tr><tr><td><code>SET run=base</code></td><td>출력 파일 이름의 꼬리표. 단계 9의 검증 실행에서는 verify로 바꾼다.</td></tr></tbody></table></div>
+<p>이 단계에는 계산이 없으므로 확인할 것은 변수 사이의 관계이다. 그림 11.1은 중심점 값으로 만든 단면에 각 변수가 어디를 정하는지 표시한 것이다. Lg 하나를 바꾸면 게이트 전극 끝, 드레인 n+ 영역 시작점, 전체 폭이 함께 움직여야 하고, toxnm을 바꾸면 산화막 메시의 위쪽 경계와 게이트 전극의 y 좌표가 함께 움직여야 한다.</p>
+<figure><img loading="lazy" src="../img/w11_step1_w11_geometry.png" alt="그림 11.1"><figcaption><b>그림 11.1</b> STEP 1 변수로 정한 중심점 NMOS 단면. 게이트 길이 Lg, 산화막 두께 tox, 소스·드레인 길이 Lsd, 접합 깊이 xj가 모두 SET 변수에서 계산된다(step3_doping.str의 영역 경계로 작도).</figcaption></figure>
+<div class="box tip"><div class="boxt">실무 팁</div><p>좌표를 숫자로 직접 적어 둔 줄이 하나라도 남아 있으면 그 변수만 DOE에서 따라오지 않는다. 덱 본문에 0.35 같은 숫자가 남아 있지 않은지 확인한다.</p><p>변수 이름은 대소문자를 구분하지 않는다. Nch와 nch는 같은 변수이다.</p></div>
+<h3 id="단계-2-변수로-메시와-영역을-정의한다">단계 2  변수로 메시와 영역을 정의한다</h3>
+<p>메시는 모든 좌표를 변수로 적는다. x 방향은 소스 접합($Lsd), 채널 중앙($Lsd+$Lg/2), 드레인 접합($Lsd+$Lg)에 촘촘한 간격(5~10 nm)을 두고 양 끝은 40 nm로 성기게 둔다. y 방향은 산화막 위 경계(-$tox)와 실리콘 표면에 1~2 nm 간격을 두어 반전층을 해상한다. 아홉 번을 연달아 돌려야 하므로 표면 근처만 촘촘히 하고 나머지는 성기게 하여 절점 수를 1,035개로 줄였다. 코드 11.2가 이 단계의 명령이다.</p>
+<div class="code"><div class="cap"><b>코드 11.2</b> lab8_base.in STEP 2: 매개변수화 메시와 영역<button class="copy" type="button">복사</button></div><pre><code>MESH space.mult=1.0
+x.mesh location=0.0          spacing=0.04
+x.mesh location=$Lsd         spacing=0.005     # source junction
+x.mesh location=$Lsd+$Lg/2   spacing=0.01      # channel center
+x.mesh location=$Lsd+$Lg     spacing=0.005     # drain junction
+x.mesh location=$xend        spacing=0.04
+y.mesh location=-$tox        spacing=0.001     # gate-oxide top
+y.mesh location=0.0          spacing=0.002     # Si surface (inversion layer)
+y.mesh location=0.03         spacing=0.006
+y.mesh location=$tsi         spacing=0.08
+REGION number=1 y.max=0 material=oxide
+REGION number=2 y.min=0 material=silicon
+SAVE outfile=step2_mesh.str</code></pre></div>
+<p>실행 후 step2_mesh.str을 열어 그림 11.2처럼 산화막(영역 1)과 실리콘(영역 2)이 y = 0에서 나뉘는지, 접합 위치에서 격자가 촘촘해지는지 확인한다. 오른쪽 확대 그림에서 산화막 3 nm 안에 격자선이 세 줄 들어가고 실리콘 표면 아래 첫 간격이 약 2 nm인 것을 볼 수 있다.</p>
+<figure><img loading="lazy" src="../img/w11_step2_w11_mesh.png" alt="그림 11.2"><figcaption><b>그림 11.2</b> STEP 2에서 저장한 메시(1,035 절점, 1,936 삼각형). 왼쪽은 전체, 오른쪽은 소스 접합 부근 확대로, 노란 띠가 3 nm 게이트 산화막이다.</figcaption></figure>
+<div class="box tip"><div class="boxt">실무 팁</div><p>DOE에서는 메시 간격을 인자와 함께 바꾸지 않는다. 간격까지 바꾸면 인자 효과와 메시 효과가 섞인다.</p><p>Tox가 2 nm로 줄어도 산화막 안에 격자선이 두 줄 이상 남도록 산화막 간격(1 nm)을 정했다.</p></div>
+<h3 id="단계-3-전극과-도핑을-변수로-놓는다">단계 3  전극과 도핑을 변수로 놓는다</h3>
+<p>전극과 도핑 상자도 같은 변수로 적는다. 게이트 전극은 산화막 윗면(y = -$tox)의 x = $Lsd ~ $Lsd+$Lg 구간이고, 소스와 드레인 전극은 각각 n+ 영역의 윗면이다. 몸체는 p형 Nch로 균일하게 채우고, 소스와 드레인은 깊이 xj의 1e20 cm^-3 n+ 상자로 덮는다. 계단형 접합은 실제 공정보다 단순하지만, 인자 효과를 비교하는 DOE에서는 모든 실행에 같은 가정이 들어가므로 상대 비교에 문제가 없다.</p>
+<div class="code"><div class="cap"><b>코드 11.3</b> lab8_base.in STEP 3: 전극과 도핑<button class="copy" type="button">복사</button></div><pre><code>ELECTRODE name=gate      x.min=$Lsd x.max=$Lsd+$Lg y.min=-$tox y.max=-$tox
+ELECTRODE name=source    x.max=$Lsd               y.min=0 y.max=0
+ELECTRODE name=drain     x.min=$Lsd+$Lg           y.min=0 y.max=0
+ELECTRODE name=substrate bottom
+DOPING uniform p.type conc=$Nch   x.min=0 x.max=$xend y.min=0 y.max=$tsi
+DOPING uniform n.type conc=1.0e20 x.min=0 x.max=$Lsd y.min=0 y.max=$xj
+DOPING uniform n.type conc=1.0e20 x.min=$Lsd+$Lg x.max=$xend y.min=0 y.max=$xj
+SAVE outfile=step3_doping.str</code></pre></div>
+<p>step3_doping.str의 Net Doping을 열면 그림 11.3과 같이 n+ 소스·드레인(빨강)과 p형 몸체(파랑)가 보인다. 게이트 전극의 양 끝이 n+ 영역의 안쪽 경계와 정확히 맞는지 확인한다. 둘이 어긋나면 겹침(overlap)이나 간격(underlap)이 생겨 Lg를 바꿀 때 유효 채널 길이가 엉뚱하게 변한다.</p>
+<figure><img loading="lazy" src="../img/w11_step3_w11_doping.png" alt="그림 11.3"><figcaption><b>그림 11.3</b> STEP 3 순도핑 분포와 전극 위치. 색은 부호 붙은 log10|순도핑|이며 양수가 n형(1e20), 음수가 p형(1e18)이다. 검은 막대가 게이트 전극이다.</figcaption></figure>
+<h3 id="단계-4-물리-모델을-정하고-vd-vdd에서-id-vg를-계산한다">단계 4  물리 모델을 정하고 Vd = Vdd에서 Id-Vg를 계산한다</h3>
+<p>모델은 6주차의 MOSFET 덱과 같다. cvt는 표면 산란을 포함한 반전층 이동도, fldmob은 고전계 속도 포화, srh는 재결합이다. DOE에서 Ion과 Ioff를 한 곡선에서 모두 얻기 위해 드레인을 먼저 Vdd = 1.2 V까지 올리고, 그 상태에서 게이트를 0에서 1.2 V까지 0.05 V 간격으로 쓸어 준다. 드레인 전압을 0.05, 0.3, 0.6, 1.2 V로 나누어 올리는 것은 초기 추정값이 수렴하도록 돕기 위해서이다.</p>
+<div class="code"><div class="cap"><b>코드 11.4</b> lab8_base.in STEP 4: 모델과 바이어스 스윕<button class="copy" type="button">복사</button></div><pre><code>CONTACT name=gate workfunction=$wf
+MODELS cvt srh fldmob temperature=300 print
+METHOD gummel newton trap
+SOLVE init
+SOLVE vdrain=0.05
+SOLVE vdrain=0.3
+SOLVE vdrain=0.6
+SOLVE vdrain=$Vdd
+LOG outfile=lab8_$&quot;run&quot;.log
+SOLVE vgate=0.0
+SOLVE vstep=0.05 vfinal=$Vdd name=gate
+LOG off
+SAVE outfile=step4_solved.str</code></pre></div>
+<p>실행이 끝나면 lab8_base.log와 step4_solved.str이 생긴다. step4_solved.str은 마지막 바이어스(Vg = Vd = 1.2 V)의 해이므로 Electron Conc를 열어 그림 11.4처럼 표면 반전층이 소스와 드레인을 잇는지 확인한다. 채널 중앙 아래 깊은 곳이 어두운 것은 1e18 cm^-3 몸체가 공핍되어 전자가 거의 없기 때문이다.</p>
+<figure><img loading="lazy" src="../img/w11_step4_w11_electron.png" alt="그림 11.4"><figcaption><b>그림 11.4</b> STEP 4 마지막 동작점(Vg = Vd = 1.2 V)의 전자농도(log10). 표면 수 nm 두께의 반전층이 n+ 소스와 드레인을 연결한다.</figcaption></figure>
+<h3 id="단계-5-vt-ion-ioff를-추출한다">단계 5  Vt, Ion, Ioff를 추출한다</h3>
+<p>추출 기준은 DOE 전체에서 같아야 한다. 이 실습은 정전류 문턱전압(constant-current Vt)을 쓴다. 드레인 전류가 Iref = 1e-7 A/µm에 이르는 게이트 전압이 Vt이고, Ion은 Vg = 1.2 V, Ioff는 Vg = 0 V의 전류이다. 세 값 모두 Vd = 1.2 V 곡선에서 읽는다. 코드 11.5는 DeckBuild의 EXTRACT 문으로, 실행하면 결과가 출력 창에 나온다.</p>
+<div class="code"><div class="cap"><b>코드 11.5</b> lab8_base.in STEP 5: 정전류 Vt, Ion, Ioff 추출<button class="copy" type="button">복사</button></div><pre><code>EXTRACT init infile=&quot;lab8_$&#x27;run&#x27;.log&quot;
+EXTRACT name=&quot;vt&quot;   x.val from curve(v.&quot;gate&quot;, i.&quot;drain&quot;) where y.val=1e-7
+EXTRACT name=&quot;ion&quot;  y.val from curve(v.&quot;gate&quot;, i.&quot;drain&quot;) where x.val=$Vdd
+EXTRACT name=&quot;ioff&quot; y.val from curve(v.&quot;gate&quot;, i.&quot;drain&quot;) where x.val=0.0</code></pre></div>
+<p>그림 11.5는 중심점 곡선과 세 추출값이다. 기준 실행에서 Vt = 0.304 V, Ion = 357 µA/µm, Ioff = 1.10e-11 A/µm, 부문턱 기울기 SS = 76.4 mV/dec를 얻었다. 자기 결과가 이 값과 다르면 단계 1~4의 변수 값부터 다시 확인한다.</p>
+<figure><img loading="lazy" src="../img/w11_step5_w11_idvg.png" alt="그림 11.5"><figcaption><b>그림 11.5</b> STEP 5 중심점(Tox 3 nm, Lg 150 nm)의 Id-Vg(Vd = 1.2 V). 왼쪽 log 축에서 Vt와 Ioff를, 오른쪽 선형 축에서 Ion을 읽는다.</figcaption></figure>
+<div class="box tip"><div class="boxt">실무 팁</div><p>정전류 Vt는 Iref 선택에 따라 값이 달라지지만, 같은 Iref를 쓰는 한 인자 사이의 비교는 공정하다.</p><p>Ioff가 1e-12 A/µm보다 작아지면 수치 잡음의 영향이 커지므로 log 축에서 곡선이 매끄러운지 함께 본다.</p></div>
+<h3 id="단계-6-이중-loop로-3-3-완전요인-doe를-돌린다">단계 6  이중 LOOP로 3×3 완전요인 DOE를 돌린다</h3>
+<p>이제 단계 2~5의 소자 부분을 lab8_doe.in에서 두 겹의 LOOP로 감싼다. 바깥 루프는 Lg를 100, 150, 200 nm로, 안쪽 루프는 Tox를 2, 3, 4 nm로 바꾸어 모두 아홉 조합을 만든다. 핵심은 세 가지이다. 첫째, 안쪽 루프의 시작값(SET toxnm=2)은 바깥 루프 안에 두어 Lg가 바뀔 때마다 Tox가 처음부터 다시 시작되게 한다. 둘째, 파생 변수(tox, Lg, xend)는 루프 안에서 매번 다시 계산한다. 셋째, GO victorydevice를 루프 안에 두어 실행마다 새 구조를 만든다.</p>
+<div class="code"><div class="cap"><b>코드 11.6</b> lab8_doe.in STEP 6: 두 인자의 이중 루프<button class="copy" type="button">복사</button></div><pre><code>SET lgnm=100                       # factor B, first level [nm]
+LOOP steps=3                       # outer loop : Lg = 100, 150, 200 nm
+SET toxnm=2                        # factor A, first level [nm]
+LOOP steps=3                       # inner loop : Tox = 2, 3, 4 nm
+SET tox=$toxnm/1000
+SET Lg=$lgnm/1000
+SET xend=2*$Lsd+$Lg
+GO victorydevice simflags=&quot;-P 1&quot;
+# ---- device section : identical to lab8_base.in (steps 2-4) ----
+   ...
+SET toxnm=$toxnm+1                 # next Tox level
+L.END
+SET lgnm=$lgnm+50                  # next Lg level
+L.END</code></pre></div>
+<div class="tbl"><div class="cap"><b>표 11.2</b> STEP 6 루프 명령</div><table><thead><tr><th>명령</th><th>의미 / 설명</th></tr></thead><tbody><tr><td><code>LOOP steps=3 ... L.END</code></td><td>사이의 줄을 3번 반복한다. 두 쌍을 겹치면 3×3 = 9회가 된다.</td></tr><tr><td><code>SET toxnm=$toxnm+1</code></td><td>안쪽 루프 끝에서 Tox를 다음 수준으로 올린다. L.END 바로 앞에 둔다.</td></tr><tr><td><code>SET lgnm=$lgnm+50</code></td><td>바깥 루프 끝에서 Lg를 다음 수준으로 올린다.</td></tr><tr><td><code>GO victorydevice</code></td><td>루프 안에 두어 반복마다 시뮬레이터를 새로 시작한다.</td></tr></tbody></table></div>
+<p>처음에는 두 LOOP의 steps를 2로 줄여 네 조합만 돌려 보고 파일 이름과 값이 맞는지 확인한 뒤 3으로 되돌리는 것이 안전하다. 기준 실행의 아홉 곡선은 그림 11.6과 같다. 색이 같은(Tox가 같은) 곡선끼리는 Lg가 짧을수록 왼쪽 위로 옮겨 가고, 선 모양이 같은(Lg가 같은) 곡선끼리는 Tox가 얇을수록 왼쪽 위로 옮겨 간다. 두 인자 모두 Ion과 Ioff를 같은 방향으로 움직이므로 둘 사이에서 절충점을 찾아야 한다.</p>
+<figure><img loading="lazy" src="../img/w11_step6_w11_doe_idvg.png" alt="그림 11.6"><figcaption><b>그림 11.6</b> STEP 6 3×3 DOE 아홉 실행의 Id-Vg(Vd = 1.2 V). 색은 Tox, 선 모양은 Lg를 나타내고 가로 점선은 Vt 기준 전류 1e-7 A/µm이다.</figcaption></figure>
+<h3 id="단계-7-실행마다-인자-값이-들어간-로그를-남기고-추출한다">단계 7  실행마다 인자 값이 들어간 로그를 남기고 추출한다</h3>
+<p>루프로 돌릴 때 가장 흔한 실수는 모든 실행이 같은 이름의 로그를 덮어쓰는 것이다. 코드 11.7처럼 파일 이름에 $&quot;toxnm&quot;과 $&quot;lgnm&quot;을 넣으면 lab8_t2_L100.log부터 lab8_t4_L200.log까지 아홉 개가 따로 남는다. EXTRACT 문에 datafile을 붙이면 실행마다 Vt, Ion, Ioff가 lab8_doe.dat에 이어서 기록된다. 단, EXTRACT의 Vt는 lab8_post.py의 Vt보다 2~9 mV 낮게 나온다. EXTRACT는 0.05 V 간격의 측정점 사이를 전류에 대해 선형으로 잇고, lab8_post.py는 log10(전류)에 대해 잇기 때문이다(아홉 실행에서 확인, Ion·Ioff는 상대 1e-5 이내로 같다). 보고서와 채점은 lab8_post.py의 값을 쓴다.</p>
+<div class="code"><div class="cap"><b>코드 11.7</b> lab8_doe.in STEP 7: 인자 값을 넣은 로그 이름과 실행별 추출<button class="copy" type="button">복사</button></div><pre><code>LOG outfile=lab8_t$&quot;toxnm&quot;_L$&quot;lgnm&quot;.log
+SOLVE vgate=0.0
+SOLVE vstep=0.05 vfinal=$Vdd name=gate
+LOG off
+EXTRACT init infile=&quot;lab8_t$&#x27;toxnm&#x27;_L$&#x27;lgnm&#x27;.log&quot;
+EXTRACT name=&quot;vt&quot;   x.val from curve(v.&quot;gate&quot;, i.&quot;drain&quot;) where y.val=1e-7  datafile=&quot;lab8_doe.dat&quot;
+EXTRACT name=&quot;ion&quot;  y.val from curve(v.&quot;gate&quot;, i.&quot;drain&quot;) where x.val=$Vdd datafile=&quot;lab8_doe.dat&quot;
+EXTRACT name=&quot;ioff&quot; y.val from curve(v.&quot;gate&quot;, i.&quot;drain&quot;) where x.val=0.0  datafile=&quot;lab8_doe.dat&quot;</code></pre></div>
+<p>아홉 로그가 모이면 python lab8_post.py가 같은 기준으로 다시 추출해 lab8_doe.csv를 만든다. 표 11.3은 기준 실행의 DOE 표이고, 그림 11.7은 이 표를 Lg 축에 Tox별로 그린 것이다. Vt 그래프에서 Tox 4 nm 선의 기울기(100→150 nm에서 +0.147 V)가 Tox 2 nm 선(+0.078 V)보다 크다. 선이 평행하지 않다는 것은 두 인자 사이에 교호작용(interaction)이 있다는 뜻이고, 한 번에 한 인자만 바꾸는 방식으로는 이 정보를 얻을 수 없다.</p>
+<div class="tbl"><div class="cap"><b>표 11.3</b> 기준 실행의 3×3 DOE 표(Vd = 1.2 V, 정전류 Vt 기준 1e-7 A/µm)</div><table><thead><tr><th>실행</th><th>Tox [nm]</th><th>Lg [nm]</th><th>Vt [V]</th><th>Ion [µA/µm]</th><th>Ioff [A/µm]</th></tr></thead><tbody><tr><td>1</td><td>2</td><td>100</td><td>0.086</td><td>948.5</td><td>6.03e-9</td></tr><tr><td>2</td><td>3</td><td>100</td><td>0.193</td><td>544.5</td><td>2.96e-10</td></tr><tr><td>3</td><td>4</td><td>100</td><td>0.297</td><td>338.0</td><td>2.35e-11</td></tr><tr><td>4</td><td>2</td><td>150</td><td>0.164</td><td>683.8</td><td>4.94e-10</td></tr><tr><td>5</td><td>3</td><td>150</td><td>0.304</td><td>357.5</td><td>1.10e-11</td></tr><tr><td>6</td><td>4</td><td>150</td><td>0.444</td><td>195.0</td><td>4.50e-13</td></tr><tr><td>7</td><td>2</td><td>200</td><td>0.190</td><td>534.9</td><td>2.14e-10</td></tr><tr><td>8</td><td>3</td><td>200</td><td>0.340</td><td>265.7</td><td>4.16e-12</td></tr><tr><td>9</td><td>4</td><td>200</td><td>0.489</td><td>135.6</td><td>1.55e-13</td></tr></tbody></table></div>
+<figure><img loading="lazy" src="../img/w11_step7_w11_effects.png" alt="그림 11.7"><figcaption><b>그림 11.7</b> STEP 7 DOE 표를 인자별로 본 효과. 초록 띠는 Vt 사양(0.25~0.45 V), 점선은 Ioff 사양(3e-11 A/µm)이다. Tox별 선이 평행하지 않은 것이 교호작용이다.</figcaption></figure>
+<div class="box tip"><div class="boxt">실무 팁</div><p>DOE 표의 행 수가 9인지, 같은 (Tox, Lg) 조합이 두 번 나오지 않는지 먼저 확인한다.</p><p>Tox 2 nm 행은 Vt가 0.2 V 아래이고 Ioff가 1e-10 A/µm 위이다. 일함수 4.2 eV에서 얇은 산화막은 공핍 전하가 만드는 Vt 몫(Qdep/Cox)이 작기 때문이다.</p></div>
+<h3 id="단계-8-2차-다항-ml-대리모델로-반응표면을-만든다">단계 8  2차 다항 ML 대리모델로 반응표면을 만든다</h3>
+<p>아홉 점 사이의 값을 알려면 시뮬레이션을 더 돌리는 대신 데이터에 대리모델을 맞춘다. 이 실습은 scikit-learn의 PolynomialFeatures(degree=2)와 LinearRegression을 이어 붙인 2차 다항 회귀를 쓴다. 특성은 1, Tox, Lg, Tox², Tox·Lg, Lg²의 여섯 항이고, 마지막 교차항이 단계 7에서 본 교호작용을 담는다. Ioff는 여러 자릿수에 걸쳐 변하므로 log10 Ioff에 모델을 맞춘다. 대리모델의 일반화 오차는 한 점씩 빼고 맞춘 뒤 뺀 점을 예측하는 단일 제외 교차검증(leave-one-out, LOO)으로 잰다.</p>
+<div class="code"><div class="cap"><b>코드 11.8</b> lab8_post.py STEP 8: 2차 다항 대리모델과 LOO 오차<button class="copy" type="button">복사</button></div><pre><code>def surrogate():
+    return make_pipeline(PolynomialFeatures(degree=2), LinearRegression())
+
+for key, y in Y.items():                  # vt, ion_uA, logioff
+    models[key] = surrogate().fit(X, y)    # X = [[Tox, Lg], ...] 9 rows
+    err = []
+    for i in range(len(y)):                # leave-one-out prediction error
+        keep = np.arange(len(y)) != i
+        err.append(surrogate().fit(X[keep], y[keep]).predict(X[i:i + 1])[0] - y[i])
+    loo[key] = np.sqrt(np.mean(np.square(err)))</code></pre></div>
+<p>기준 실행에서 결정계수 R²는 Vt 0.9984, Ion 0.9993, log10 Ioff 0.9987이었고, LOO RMSE는 각각 17.4 mV, 22.4 µA/µm, 0.18 dec였다. R²가 1에 가까워도 LOO 오차가 이만큼 남는 것은 아홉 점에 여섯 계수를 맞추어 자유도가 셋뿐이기 때문이다. 따라서 이 대리모델로 예측한 값은 대략 이 정도 오차를 안고 있다고 보아야 한다. 그림 11.8은 대리모델로 그린 세 반응표면이다.</p>
+<figure><img loading="lazy" src="../img/w11_step8_w11_surrogate.png" alt="그림 11.8"><figcaption><b>그림 11.8</b> STEP 8 2차 다항 대리모델의 반응표면. 흰 점은 DOE 실행점, 빗금과 흰 경계는 사양(0.25 V ≤ Vt ≤ 0.45 V, Ioff ≤ 3e-11 A/µm)을 만족하는 영역, 빨간 별은 예측 최적점이다.</figcaption></figure>
+<h3 id="단계-9-사양-안에서-최적점을-예측하고-실제-시뮬레이션으로-검증한다">단계 9  사양 안에서 최적점을 예측하고 실제 시뮬레이션으로 검증한다</h3>
+<p>설계 사양은 0.25 V ≤ Vt ≤ 0.45 V, Ioff ≤ 3e-11 A/µm이고 목적은 Ion 최대화이다. lab8_post.py는 DOE 상자 안을 201×201 격자로 나누어 대리모델로 세 지표를 계산하고, 사양을 만족하는 점 가운데 Ion이 가장 큰 점을 고른 뒤 Tox는 0.1 nm, Lg는 1 nm 단위로 반올림한다. 기준 실행에서 예측 최적점은 Tox = 2.7 nm, Lg = 152 nm였고 예측값은 Vt = 0.267 V, Ion = 432.4 µA/µm, Ioff = 2.84e-11 A/µm였다. 최적점이 Ioff 사양 경계 위에 놓인 것은 Ion을 키우는 방향(얇은 Tox, 짧은 Lg)이 곧 Ioff를 키우는 방향이기 때문이다.</p>
+<div class="code"><div class="cap"><b>코드 11.9</b> lab8_post.py STEP 9: 사양 제약 최적화와 검증 실행<button class="copy" type="button">복사</button></div><pre><code>ok = (P[&quot;vt&quot;] &gt;= SPEC[&quot;vt_min&quot;]) &amp; (P[&quot;vt&quot;] &lt;= SPEC[&quot;vt_max&quot;]) &amp; \
+     (P[&quot;logioff&quot;] &lt;= np.log10(SPEC[&quot;ioff_max&quot;]))
+J = np.where(ok, P[&quot;ion_uA&quot;], -np.inf)          # objective: max Ion inside the spec
+k = np.unravel_index(np.argmax(J), J.shape)
+xb = np.array([[round(T[k], 1), round(L[k])]])    # rounded design: 0.1 nm, 1 nm
+
+# lab8_base.in : SET run=verify  SET toxnm=2.7  SET lgnm=152  -&gt; lab8_verify.log
+python lab8_post.py lab8_verify.log</code></pre></div>
+<p>예측은 검증해야 설계값이 된다. lab8_base.in에서 run을 verify로, toxnm과 lgnm을 예측 최적점으로 바꾸어 한 번 더 실행하고 python lab8_post.py lab8_verify.log로 예측과 비교한다. 기준 실행의 검증 결과는 Vt = 0.264 V, Ion = 425.1 µA/µm, Ioff = 3.04e-11 A/µm로, 예측 오차는 Vt 3.3 mV, Ion 1.7 %(7.3 µA/µm), log10 Ioff 0.03 dec였다. 그림 11.9 오른쪽처럼 세 오차 모두 LOO RMSE보다 작다. 다만 검증한 Ioff는 사양 3e-11 A/µm를 1 % 남짓 넘었다. 최적점이 제약 경계 위에 있으면 작은 예측 오차로도 사양을 벗어날 수 있으므로, 실제 설계에서는 LOO 오차만큼 사양 안쪽으로 여유를 두고 최적화한다.</p>
+<figure><img loading="lazy" src="../img/w11_step9_w11_verify.png" alt="그림 11.9"><figcaption><b>그림 11.9</b> STEP 9 대리모델 예측 최적점(Tox 2.7 nm, Lg 152 nm)의 검증 실행. 왼쪽은 검증 Id-Vg와 예측한 Vt, Ioff 위치, 오른쪽은 예측 오차의 크기를 LOO RMSE(모델 잡음 바닥)와 비교한 막대이다.</figcaption></figure>
+<div class="box tip"><div class="boxt">실무 팁</div><p>예측 오차가 LOO RMSE보다 훨씬 크면 대리모델이 그 영역을 잘못 그리고 있는 것이다. 검증점을 DOE에 더해 다시 맞춘다.</p><p>가우시안 과정(GaussianProcessRegressor)으로 바꾸면 예측값과 함께 표준편차도 얻을 수 있어, 불확실성이 큰 곳에 다음 실행점을 둘 수 있다.</p></div>
+<h3 id="ai-활용-루프-덱과-대리모델-코드를-ai에게-맡기고-검증한다">AI 활용  루프 덱과 대리모델 코드를 AI에게 맡기고 검증한다</h3>
+<p>생성형 AI는 덱과 후처리 코드의 초안을 빠르게 만들어 주지만, Silvaco 문법이나 수치를 그럴듯하게 틀리는 경우가 많다. 이 단계에서는 AI의 답을 그대로 쓰지 않고 시뮬레이션과 매뉴얼로 확인하는 습관을 익힌다. 다음 두 가지를 AI에게 요청하고, 아래 점검표로 검증한 뒤 틀린 점을 report.md의 &#x27;AI 사용 기록&#x27;에 적는다.</p>
+<ol><li>단계 2~5의 소자 부분을 주고 &#x27;Tox 2, 3, 4 nm와 Lg 100, 150, 200 nm의 3×3 DOE를 DeckBuild LOOP로 작성하라&#x27;고 요청한다.<ul><li>루프 끝 표지가 L.END인지, 증가 SET 문이 L.END 바로 앞에 있는지, 안쪽 루프 시작값이 바깥 루프 안에 있는지 본다.</li><li>GO victorydevice가 루프 안에 있는지, simflags=&quot;-P 1&quot;이 붙었는지, 로그 이름에 두 인자가 모두 들어가는지 본다.</li><li>steps=2로 줄여 실제로 실행해 네 개의 로그 이름과 값을 표 11.3의 해당 행과 대조한다.</li></ul></li><li>lab8_doe.csv를 주고 &#x27;scikit-learn으로 2차 다항 대리모델을 맞추고 LOO 오차를 구하라&#x27;고 요청한다.<ul><li>AI 코드의 R²와 LOO RMSE를 lab8_post.py 출력과 비교한다. Ioff를 log로 바꾸지 않았다면 그 차이를 기록한다.</li></ul></li></ol>
+<div class="box tip"><div class="boxt">실무 팁</div><p>AI가 Atlas 문법(go atlas, log outf=)이나 다른 버전의 명령을 섞어 쓰면 그대로 두지 말고 이 주차의 덱 문법으로 고친다.</p><p>AI가 제시한 수치(예: &#x27;Tox를 1 nm 줄이면 Vt가 몇 mV 내려간다&#x27;)는 반드시 DOE 표의 값과 비교한다.</p></div>
+<h3 id="기준-결과">기준 결과</h3>
+<p>표 11.4는 기준 실행(Victory Device 2.0.1, -P 1)에서 얻은 값이다. 메시와 덱을 바꾸지 않았다면 Vt는 ±15 mV, Ion은 ±7 %, Ioff는 ±30 % 안에서 같아야 한다. 아홉 DOE 실행의 값은 표 11.3에 있다.</p>
+<div class="tbl"><div class="cap"><b>표 11.4</b> 실습 8 기준 결과</div><table><thead><tr><th>항목</th><th>기준값</th><th>비고</th></tr></thead><tbody><tr><td>중심점 Vt</td><td>0.304 V</td><td>Tox 3 nm, Lg 150 nm, Iref = 1e-7 A/µm</td></tr><tr><td>중심점 Ion</td><td>357.5 µA/µm</td><td>Vg = Vd = 1.2 V</td></tr><tr><td>중심점 Ioff</td><td>1.10e-11 A/µm</td><td>Vg = 0, Vd = 1.2 V</td></tr><tr><td>중심점 SS</td><td>76.4 mV/dec</td><td>1e-12~1e-8 A/µm 구간 최솟값</td></tr><tr><td>대리모델 R² (Vt / Ion / log Ioff)</td><td>0.9984 / 0.9993 / 0.9987</td><td>2차 다항, 9점</td></tr><tr><td>LOO RMSE (Vt / Ion / log Ioff)</td><td>17.4 mV / 22.4 µA/µm / 0.18 dec</td><td>단일 제외 교차검증</td></tr><tr><td>예측 최적점</td><td>Tox 2.7 nm, Lg 152 nm</td><td>사양: 0.25~0.45 V, Ioff ≤ 3e-11 A/µm</td></tr><tr><td>예측 (Vt / Ion / Ioff)</td><td>0.267 V / 432.4 µA/µm / 2.84e-11 A/µm</td><td>대리모델</td></tr><tr><td>검증 (Vt / Ion / Ioff)</td><td>0.264 V / 425.1 µA/µm / 3.04e-11 A/µm</td><td>lab8_verify.log</td></tr></tbody></table></div>
+<h3 id="실습-과제">실습 과제</h3>
+<ol><li>과제 1 (다른 인자 쌍): Tox를 3 nm로 고정하고 채널 도핑 Nch ∈ {6e17, 1e18, 1.4e18} cm^-3와 Lg ∈ {100, 150, 200} nm로 3×3 DOE를 수행하라. lab8_doe.in에서 바깥 루프는 그대로 두고, 안쪽 루프 변수를 Nch(1e16 단위의 정수 nchu = 60, 100, 140)로 바꾸어 로그 이름을 task1_N&lt;nchu&gt;_L&lt;lgnm&gt;.log로 남긴다. python lab8_post.py --prefix=task1_N으로 task1_doe.csv를 만들고, Nch가 Vt와 Ioff에 주는 효과와 Nch가 클 때 Vt 롤오프가 약해지는 이유를 공핍 폭으로 설명하라.</li><li>과제 2 (사양 변경과 재검증): Ioff 사양을 3e-12 A/µm로 조여 python lab8_post.py --ioff_max=3e-12로 새 최적점을 예측하고, 그 점을 lab8_base.in(run=task2verify)으로 검증한 뒤 로그를 task2_verify.log로 제출하라. 최적점이 어느 방향으로 움직였는지, Ion을 얼마나 잃었는지, 예측 오차가 LOO RMSE와 비교해 어떤지 서술하라. 최적점이 제약 경계 위에 있으면 설계값의 반올림과 대리모델의 예측 오차만으로도 사양을 벗어날 수 있다. 검증 결과가 사양을 지켰는지 직접 판정하고, 넘었다면 사양을 LOO 오차만큼 조여 다시 최적화하는 방법을 함께 적어라.</li><li>과제 3 (AI 활용): 과제 1을 실행하기 전에 AI에게 &#x27;Lg = 150 nm, Tox = 3 nm NMOS에서 Nch를 1e18에서 1.4e18 cm^-3로 올리면 Vt와 Ioff가 얼마나 바뀌는가&#x27;를 묻고 답(방향과 크기)을 기록하라. 과제 1 결과와 비교해 오차를 수치로 적고, 틀렸다면 그 원인(단채널 효과 누락, 장채널 식의 가정 등)을 분석하여 report.md의 &#x27;AI 사용 기록&#x27;에 정리하라.</li></ol>
+<h3 id="제출물">제출물</h3>
+<ul><li>lab8_base.log : 중심점 Id-Vg (단계 4)</li><li>lab8_t2_L100.log ~ lab8_t4_L200.log : DOE 9개 로그 (단계 7). 채점은 lab8_t*_L150.log와 lab8_t3_L*.log 묶음으로 경향을 본다.</li><li>lab8_doe.csv : lab8_post.py가 만든 DOE 표 (단계 7)</li><li>lab8_verify.log : 예측 최적점의 검증 실행 (단계 9)</li><li>task1_N60_L100.log ~ task1_N140_L200.log, task1_doe.csv : 과제 1. 채점은 task1_N*_L150.log와 task1_N100_L*.log 묶음으로 본다.</li><li>task2_verify.log : 과제 2의 검증 실행</li><li>report.md : 결과 표(vt, pred_vt, pred_ion, pred_ioff, t2_pred_vt, t2_pred_ion, t2_pred_ioff 행에 자기 값 기재, Ion은 µA/µm), 과제 답, AI 사용 기록</li></ul></main></div>
+<footer><div class="wrap">TCAD를 이용한 반도체 소자 시뮬레이션과 설계 · AX 교과목 (AI 활용 학습·AI 채점 피드백) · 생성 2026-12-03</div></footer>
+</body></html>

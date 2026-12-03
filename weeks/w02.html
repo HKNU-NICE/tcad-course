@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2주차 소자 동작 &amp; 시뮬레이션 기초 · TCAD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/style.css"><script defer src="../assets/site.js"></script>
+</head><body>
+<header class="top"><div class="wrap"><a class="brand" href="../index.html">TCAD<span>소자 시뮬레이션과 설계</span></a>
+<button class="menu" type="button" aria-label="메뉴">☰</button><nav><a href="../index.html">홈</a><a href="../schedule.html" class="on">주차별 일정</a><a href="../labs.html">실습</a><a href="../projects.html">프로젝트</a><a href="../grading.html">평가</a><a href="../ai.html">AI 활용</a><a href="../start.html">시작하기</a></nav></div></header>
+<div class="wrap main"><main><div class="crumb"><a href="../schedule.html">주차별 일정</a> › 2주차</div><h1>2주차  소자 동작 &amp; 시뮬레이션 기초</h1><p class="sub">이론: 드리프트-확산·Poisson·연속방정식, 메시·솔버 · 실습/활동: 방정식·메시 데모</p><div class="actions"><a class="btn" href="../lectures/w02.html">▶ 강의 슬라이드 (나레이션)</a></div><div class="box goals"><div class="boxt">학습 목표</div><ul><li>캐리어 농도 n·p, 페르미 준위, 드리프트·확산 전류를 설명할 수 있다.</li><li>TCAD가 푸는 세 가지 지배 방정식(Poisson·연속·전류)과 경계조건을 설명할 수 있다.</li><li>비선형 연립방정식을 이산화하고 반복법으로 푸는 원리를 설명할 수 있다.</li><li>메시가 무엇이고 어디를 세밀하게 해야 하는지 판단할 수 있다.</li><li>Gummel법과 Newton법의 차이, 그리고 수렴 실패에 대한 대처법을 설명할 수 있다.</li><li>Victory Mesh로 메시를 직접 생성할 수 있다.</li></ul></div><h2>이 주의 내용</h2><ol class='outline'><li>2.1 반도체 소자 물리의 재정리</li><li>2.2 지배 방정식</li><li>2.3 수치해석 기초</li><li>2.4 메시의 개념과 전략</li><li>2.5 솔버와 수렴 전략</li><li>2.6 Victory Device 덱의 구성</li><li>2.7 예제: Victory Mesh로 메시 만들기</li><li>2.8 설계 관점에서 본 메시와 솔버</li></ol><div class="aibox"><h2 id="ai-활용-이론-학습-지배-방정식과-수치해법">AI 활용 이론 학습: 지배 방정식과 수치해법</h2>
+<p>이 주차의 내용은 방정식과 수치해법이어서 생성형 AI가 매끄럽게 설명해 주는 분야이다. 그만큼 그럴듯한 설명 속에 부호나 적용 조건이 틀린 곳이 숨어 있기 쉽다. 원칙은 1주차와 같다. 해석·설계는 내가 하고, AI는 리뷰·검증 파트너다. 혼자 먼저 답을 쓰고, 그다음에 AI에게 묻는다. 판정 근거는 ① 이 주차의 식·가정·물리, ② 시뮬레이션 결과(로그, 구조, EXTRACT 값), ③ Victory 매뉴얼·덱 문법, ④ 원출처 문헌·측정 데이터의 네 가지뿐이며, &#x27;AI가 그렇다고 했다&#x27;는 근거가 아니다. 이 주차까지는 AI를 개념 질문에만 쓴다.</p>
+<h3 id="혼자-먼저-개념-점검">혼자 먼저: 개념 점검</h3>
+<p>강의 자료를 덮고 다음 문항에 답한다. 식을 쓸 때는 기호의 뜻과 부호까지 적는다. 모범 답은 싣지 않는다. 다 쓴 뒤 해당 절을 다시 읽고 맞음, 틀림, 불확실을 스스로 표시한다.</p>
+<ol><li>Poisson 방정식, 연속 방정식, 전류식을 하나씩 따로 풀 수 없는 이유는 무엇인가? 이 사정이 방정식을 비선형으로 만드는 까닭과 함께 설명하라.</li><li>질량작용의 법칙 \(n\cdot p = n_i^{2}\)는 어떤 조건에서 성립하는가? 순방향과 역방향 바이어스에서 np는 ni²에 비해 어떻게 되는가?</li><li>정공 전류식 \(J_p = q\mu_p p E - q D_p \nabla p\)의 확산항 부호가 전자 전류식 \(J_n = q\mu_n n E + q D_n \nabla n\)과 다른 이유를 전하의 부호와 확산 방향으로 설명하라.</li><li>Gummel법과 Newton법의 수렴 차수는 각각 무엇인가? Newton법이 발산할 수 있는 상황과, 그것을 피하려고 덱에서 쓰는 두 가지 장치를 적어라.</li><li>솔버의 잔차가 허용오차 아래로 내려갔다면 결과를 믿어도 되는가? 이산화 오차와 반복 오차를 구분하여 답하라.</li><li>Scharfetter-Gummel 식 \(J_{n,\,i+\frac{1}{2}} = \frac{q D_n}{h}\left[\,n_{i+1}B(\Delta) - n_i B(-\Delta)\,\right], \qquad B(x) = \frac{x}{e^{x}-1}\)에서 두 격자점의 전위차가 0에 가까워지면(Δ → 0) 어떤 전류 성분만 남는가?</li></ol>
+<h3 id="ai에게-개념-질문하기">AI에게 개념 질문하기</h3>
+<p>틀림이나 불확실로 표시한 문항만 코드 2.1의 형식으로 묻는다. 자기 답을 붙여 넣고 지적만 받는다. 이 주차에서는 특히 AI가 평형에서만 성립하는 식을 바이어스 조건에 그대로 쓰는지, Newton법을 &#x27;항상 빠르고 정확한 방법&#x27;으로 설명하는지를 눈여겨본다.</p>
+<div class="code"><div class="cap"><b>코드 2.1</b> 지배 방정식과 솔버 개념에 대한 리뷰 요청 양식. 가정을 함께 적게 한다.<button class="copy" type="button">복사</button></div><pre><code>나는 반도체 TCAD의 지배 방정식과 수치해법을 배우는 학부생이다.
+아래는 내가 강의 자료를 덮고 혼자 쓴 답이다.
+[문항]
+[내 답]
+
+규칙:
+1. 고친 전체 답은 주지 말고 지적만 해라.
+2. 지적은 많아야 5개, 각각 (어디가) (무엇이) (왜) (어떤 식·시뮬레이션으로 확인할 수 있는지)를 적어라.
+3. 확신이 없으면 &#x27;불확실&#x27;이라고 표시해라.
+4. 식을 쓸 때는 그 식이 성립하는 가정(열평형, 비축퇴, 정상상태 등)을 함께 적어라.
+5. 덱 명령을 예로 들 때는 Silvaco Victory Device 문법만 쓰고 Atlas 문법은 쓰지 마라.</code></pre></div>
+<p>AI의 지적은 다음 근거로 하나씩 판정하고, 판정마다 사용한 근거 번호를 적는다.</p>
+<ul><li>자기일관성과 비선형성은 2주차 강의, 식 \(n = n_i \exp\!\left(\frac{q\psi}{kT}\right)\)로 판정한다(①).</li><li>np와 ni²의 관계는 식 \(n\,p = n_i^{2}\exp\!\left(\frac{E_{Fn} - E_{Fp}}{kT}\right)\)와 강의의 표「열평형과 비평형의 비교」로 판정한다(①). AI가 바이어스가 걸린 상태에서도 np = ni²를 쓰면 틀린 것으로 기록한다.</li><li>전류식과 연속 방정식의 부호는 강의의 표「TCAD의 지배 방정식」와 2주차 강의의 설명으로 판정한다(①).</li><li>수렴 차수와 발산 조건은 식 \(|e_{k+1}| \le C\,|e_k|^{2}\), 강의의 표「Gummel법과 Newton법의 비교」, 강의의 표「trap의 자동 스텝 제어」으로 판정한다(①). trap과 연속법이 실제로 어떻게 동작하는지는 실행 로그에서 스텝이 절반으로 줄어드는 기록으로 확인한다(②). maxtraps 같은 인자 이름은 Victory 매뉴얼로 확인한다(③).</li><li>잔차와 메시의 관계는 2주차 강의로 판정하고(①), 2주차 강의처럼 spacing을 바꾼 두 메시로 같은 Vt가 나오는지 직접 계산하여 확인한다(②).</li><li>Δ → 0의 극한은 식 \(J_{n,\,i+\frac{1}{2}} = \frac{q D_n}{h}\left[\,n_{i+1}B(\Delta) - n_i B(-\Delta)\,\right], \qquad B(x) = \frac{x}{e^{x}-1}\)의 Bernoulli 함수에 직접 극한을 취해 판정한다(①). AI가 극한값을 다르게 말하면 계산 과정을 적어 두고 비교한다.</li></ul>
+<h3 id="ai-설명이-이-장과-다를-때">AI 설명이 이 주차와 다를 때</h3>
+<p>이 주차의 식들은 저마다 가정 위에 서 있다. 식 \(n = n_i \exp\!\left(\frac{E_{Fn} - E_i}{kT}\right)\)와 \(p = n_i \exp\!\left(\frac{E_i - E_{Fp}}{kT}\right)\)는 Boltzmann 근사가 성립하는 비축퇴 반도체의 식이고, 아인슈타인 관계 \(\frac{D_n}{\mu_n} = \frac{D_p}{\mu_p} = \frac{kT}{q} = V_T\)도 비축퇴 조건의 관계이다. 드리프트-확산 모델은 채널이 아주 짧아져 탄도 수송이 중요해지면 가정이 깨진다(2주차 강의). AI의 설명이 이 주차와 다를 때는 먼저 둘이 같은 가정을 두고 있는지 확인한다. 가정이 달라서 생긴 차이라면 어느 조건에서 어느 쪽이 맞는지를 적고, 이 주차의 식으로 AI가 틀렸음을 보일 수 있으면 그 식 번호를 적는다. 어느 쪽인지 가릴 수 없으면 질문 목록에 올려 담당 교수나 조교에게 확인한다.</p>
+<div class="box tip"><div class="boxt">실무 팁</div><p>단위: 농도는 cm⁻³, 이동도는 cm²/V·s, 확산계수는 cm²/s, 열전압은 300 K에서 약 0.0259 V이다. 아인슈타인 관계로 단위가 맞는지 확인한다.</p><p>부호: 전자와 정공의 연속 방정식에서 발산항의 부호가 반대인지, 전계가 E = −∇ψ인지 본다.</p><p>자릿수: 다수캐리어와 소수캐리어의 농도는 2주차 강의의 예처럼 열 자릿수 넘게 차이 날 수 있다. AI의 계산이 이 규모를 놓치지 않았는지 본다.</p><p>가정: 열평형 전용 식(np = ni²), 비축퇴 전용 식(Boltzmann 근사), 정상상태 전용 식(시간 미분 0)을 다른 조건에 쓰지 않았는지 확인한다.</p><p>문법: METHOD gummel newton trap, SOLVE vstep= vfinal= name= 같은 Victory 문법(강의의 표「이 주차의 개념과 대표 명령」)과 Atlas 문법이 섞이지 않았는지 본다.</p></div>
+<p>AI를 쓴 뒤에는 그 주의 &#x27;AI 사용 기록&#x27;에 물은 것, 받아들인 것, 틀린 것과 그것을 알아챈 근거(①~④)를 적는다. 이 기록은 형성 평가 자료이며 별도로 채점하지 않는다. AI에게는 개인정보, 시험 문제, 과제의 답을 보내지 않는다.</p></div></main></div>
+<footer><div class="wrap">TCAD를 이용한 반도체 소자 시뮬레이션과 설계 · AX 교과목 (AI 활용 학습·AI 채점 피드백) · 생성 2026-12-03</div></footer>
+</body></html>

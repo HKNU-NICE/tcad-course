@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>실습 7 확산에서 접합으로, 공정에서 Id-Vg까지 · TCAD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/style.css"><script defer src="../assets/site.js"></script>
+</head><body>
+<header class="top"><div class="wrap"><a class="brand" href="../index.html">TCAD<span>소자 시뮬레이션과 설계</span></a>
+<button class="menu" type="button" aria-label="메뉴">☰</button><nav><a href="../index.html">홈</a><a href="../schedule.html">주차별 일정</a><a href="../labs.html" class="on">실습</a><a href="../projects.html">프로젝트</a><a href="../grading.html">평가</a><a href="../ai.html">AI 활용</a><a href="../start.html">시작하기</a></nav></div></header>
+<div class="wrap main withtoc"><aside class="toc"><div class="toct">차례</div><a class="l2" href="#실습-7-확산에서-접합으로-공정에서-id-vg까지">실습 7  확산에서 접합으로, 공정에서 Id-Vg까지</a><a class="l3" href="#단계-1-접합-실험용-n형-기판">단계 1  접합 실험용 n형 기판</a><a class="l3" href="#단계-2-붕소-주입-직후의-분포">단계 2  붕소 주입 직후의 분포</a><a class="l3" href="#단계-3-드라이브인-어닐과-접합-깊이-추출">단계 3  드라이브인 어닐과 접합 깊이 추출</a><a class="l3" href="#단계-4-nmos-공정-게이트에서-s-d-주입까지">단계 4  NMOS 공정: 게이트에서 S/D 주입까지</a><a class="l3" href="#단계-5-활성화-어닐과-금속-접촉">단계 5  활성화 어닐과 금속 접촉</a><a class="l3" href="#단계-6-소자-해석용-재메시">단계 6  소자 해석용 재메시</a><a class="l3" href="#단계-7-소자-구조-전극-모델">단계 7  소자 구조, 전극, 모델</a><a class="l3" href="#단계-8-id-vg-계산">단계 8  Id-Vg 계산</a><a class="l3" href="#ai-활용-소자-덱의-해설과-vt-예측-검증">AI 활용  소자 덱의 해설과 Vt 예측 검증</a><a class="l3" href="#기준-결과">기준 결과</a><a class="l3" href="#실습-과제">실습 과제</a><a class="l3" href="#제출물">제출물</a></aside><main><div class="crumb"><a href="../labs.html">실습</a> › 실습 7</div><h1>실습 7  확산에서 접합으로, 공정에서 Id-Vg까지</h1><p class="sub">10주차</p><div class="cards two"><div class="card"><h3>준비 파일</h3><p><a href="../files/labs/lab7/lab7_junction_flow.in"><code>lab7_junction_flow.in</code></a></p></div><div class="card"><h3>제출 (GitHub Classroom)</h3><ul><li><code>lab7_asimpl.csv</code> — STEP 2 구조의 x = 0.1 um 붕소 깊이 분포 (주입 직후)</li><li><code>lab7_anneal.csv</code> — STEP 3 구조의 x = 0.1 um 붕소 깊이 분포 (1000 C, 20 min 어닐 후)</li><li><code>lab7_idvg.log</code> — STEP 8 Id-Vg (Vd = 0.05 V, Lg = 0.5 um)</li><li><code>report.md</code> — 결과 표(metric id별 기재값), 과제 답, AI 사용 기록</li><li><code>task1_tann_*.csv</code> — 과제 1: Tann = 5, 10, 20, 40 min의 lab7_anneal.csv</li><li><code>task2_temp_*.csv</code> — 과제 2: Temp = 900, 950, 1000, 1050 C의 lab7_anneal.csv</li><li><code>task3_lg_*.log</code> — 과제 3: Lg = 300, 500, 1000 nm의 lab7_idvg.log</li><li><code>report.md</code> — 결과 표·과제 답·AI 사용 기록</li></ul><span class="btn off" title="학기 시작 시 공지">과제 초대 링크: 학기 시작 시 공지</span></div></div><h2 id="실습-7-확산에서-접합으로-공정에서-id-vg까지">실습 7  확산에서 접합으로, 공정에서 Id-Vg까지</h2>
+<p>이 실습은 두 부분으로 이루어진다. 앞부분(단계 1~3)은 n형 기판에 붕소를 주입한 직후의 분포와 어닐 후의 분포를 비교해, 열처리가 접합 깊이 xj를 얼마나 밀어 넣는지 확인한다. 뒷부분(단계 4~8)은 실습 6의 NMOS 공정에 활성화 어닐과 금속 접촉을 더하고, Victory Mesh로 다시 메시를 만든 뒤 Victory Device로 Id-Vg를 계산한다. 한 덱 안에서 Process → Mesh → Device가 구조 파일로 이어지는 10주차 강의의 풀플로우를 직접 실행하는 것이 목표이다.</p>
+<p>준비물과 실행 방법은 다음과 같다.</p>
+<ul><li>덱: lab7_junction_flow.in (GO victoryprocess → victoryextract → victoryprocess → victoryextract → victorymesh → victorydevice).<ul><li>앞부분은 1분 안쪽, 전체는 수 분이 걸리며, 기기 사양과 부하에 따라 달라진다.</li></ul></li><li>실행: DeckBuild에서 덱을 열고 전체를 실행하거나 단계 표지(# ===== STEP k)까지 실행한다. 단계마다 stepk.str이 남는다.<ul><li>실습 과제 1·2는 앞부분만 다시 실행하면 된다. STEP 4 표지 직전까지 실행한다.</li></ul></li><li>Victory Device는 덱에 지정된 대로 simflags=&quot;-P 1&quot;로 실행한다(10주차 강의).</li></ul>
+<h3 id="단계-1-접합-실험용-n형-기판">단계 1  접합 실험용 n형 기판</h3>
+<p>INIT에서 dopants=phosphorus dopingvalues=1.0e16으로 인(P) 1e16 cm⁻³의 n형 기판을 만든다. 비저항 대신 농도를 직접 주었으므로, 붕소 농도가 1e16 cm⁻³이 되는 깊이가 곧 금속학적 접합 깊이이다. 횡방향 폭을 0.2 µm로 좁게 잡았다. 이 부분은 깊이 방향 분포만 보면 되므로 사실상 1차원 실험이다. 깊이는 확산이 충분히 들어갈 수 있도록 2 µm로 잡았다.</p>
+<div class="code"><div class="cap"><b>코드 10.1</b> 단계 1: n형 기판 (Tann, Temp는 단계 3의 어닐 조건)<button class="copy" type="button">복사</button></div><pre><code>GO victoryprocess simflags=&quot;-P 1&quot;
+SET Tann=20
+SET Temp=1000
+INIT material=silicon orientation=100 dopants=phosphorus dopingvalues=1.0e16 \
+ from=0 to=0.2 depth=2.0 gasheight=0.2 resolution=0.02 meshdepth=2 flow.dim=2D_xz
+LINE z location=0    spacing=0.004
+LINE z location=0.5  spacing=0.01
+LINE z location=2.0  spacing=0.1
+EXPORT name=&quot;step1.str&quot;</code></pre></div>
+<p>그림 10.1에서 깊이 방향 메시가 표면 근처에서 촘촘하고 깊어질수록 성기게 바뀌는지 확인한다.</p>
+<figure><img loading="lazy" src="../img/w10_step1_l7_substrate.png" alt="그림 10.1"><figcaption><b>그림 10.1</b> STEP 1 구조와 공정 메시(위쪽 1 µm). 표면 근처의 깊이 방향 간격이 가장 촘촘하다.</figcaption></figure>
+<h3 id="단계-2-붕소-주입-직후의-분포">단계 2  붕소 주입 직후의 분포</h3>
+<p>붕소를 30 keV, 1e14 cm⁻²로 주입한다. 실습 6과 달리 bca를 쓰지 않았으므로 해석적 분포 모델이 쓰인다. 해석적 모델은 계산이 빠르고 난수 잡음이 없다. tilt=7은 채널링을 피하려고 웨이퍼를 기울이는 실제 공정에서 흔히 쓰는 조건이다.</p>
+<div class="code"><div class="cap"><b>코드 10.2</b> 단계 2: 붕소 주입<button class="copy" type="button">복사</button></div><pre><code>IMPLANT boron energy=30 dose=1.0e14 tilt=7 rotation=0
+EXPORT name=&quot;step2.str&quot;</code></pre></div>
+<p>그림 10.2는 단계 3 뒤의 추출 블록이 저장한 lab7_asimpl.csv를 그린 것이다. 최대 농도 6.4e18 cm⁻³이 깊이 0.139 µm에 있고, 붕소가 기판 농도 1e16 cm⁻³까지 떨어지는 깊이, 곧 주입 직후의 xj는 0.412 µm이다.</p>
+<figure><img loading="lazy" src="../img/w10_step2_l7_asimpl.png" alt="그림 10.2"><figcaption><b>그림 10.2</b> 주입 직후의 붕소 깊이 분포(x = 0.1 µm). 기판 인 농도와 만나는 깊이가 주입 직후의 접합 깊이이다.</figcaption></figure>
+<h3 id="단계-3-드라이브인-어닐과-접합-깊이-추출">단계 3  드라이브인 어닐과 접합 깊이 추출</h3>
+<p>DIFFUSE time=$Tann min temperature=$Temp는 1000 °C에서 20분 동안 불활성 분위기로 열처리한다. 분위기를 지정하지 않으면 산화가 일어나지 않는다. 이어지는 victoryextract 블록은 두 구조에서 EXTRACT.depth로 붕소 = 1e16 cm⁻³인 깊이를 찾고, EXTRACT.profile로 분포를 CSV에 저장한다. 주입 직후 구조에는 활성 농도(Net Doping)가 없으므로 두 구조 모두 화학 농도(Boron)로 판정해 기준을 맞춘다.</p>
+<div class="code"><div class="cap"><b>코드 10.3</b> 단계 3: 어닐과 추출<button class="copy" type="button">복사</button></div><pre><code>DIFFUSE time=$Tann min temperature=$Temp
+EXPORT name=&quot;step3.str&quot;
+
+GO victoryextract simflags=&quot;-P 1&quot;
+LOAD in=&quot;step2.str&quot;
+EXTRACT.depth name=&quot;xj_asimpl&quot; x.val=0.1 field=&quot;Boron&quot; value=1.0e16 regions=silicon
+EXTRACT.profile name=b0 x.val=0.1 axis=z field=&quot;Boron&quot; regions=silicon csvfile=lab7_asimpl.csv
+LOAD in=&quot;step3.str&quot;
+EXTRACT.depth name=&quot;xj_anneal&quot; x.val=0.1 field=&quot;Boron&quot; value=1.0e16 regions=silicon
+EXTRACT.profile name=b1 x.val=0.1 axis=z field=&quot;Boron&quot; regions=silicon csvfile=lab7_anneal.csv</code></pre></div>
+<div class="tbl"><div class="cap"><b>표 10.1</b> 단계 3 명령 해설</div><table><thead><tr><th>명령</th><th>의미 / 설명</th></tr></thead><tbody><tr><td><code>DIFFUSE time=20 min temperature=1000</code></td><td>1000 °C 등온 20분 열처리(불활성). 열예산은 온도와 시간의 조합</td></tr><tr><td><code>EXTRACT.depth ... value=1.0e16</code></td><td>x = 0.1 µm 수직선에서 붕소 = 기판 농도인 깊이 = 접합 깊이 xj</td></tr><tr><td><code>EXTRACT.profile ... axis=z</code></td><td>Si 표면을 깊이 0으로 한 수직 분포를 CSV로 저장</td></tr></tbody></table></div>
+<p>출력 창에 xj_asimpl = 0.412 µm, xj_anneal = 0.479 µm가 찍힌다. 그림 10.3에서 어닐 후 분포는 최대 농도가 6.4e18에서 4.0e18 cm⁻³으로 낮아지고 양쪽으로 넓어졌다. 도즈(분포 아래 면적)는 보존되므로 최대 농도가 낮아진 만큼 꼬리가 깊어지고, 그 결과 접합이 0.067 µm 더 깊어졌다. 확산 길이 2√(Dt)가 이 이동량의 척도이다(10주차 강의).</p>
+<figure><img loading="lazy" src="../img/w10_step3_l7_anneal.png" alt="그림 10.3"><figcaption><b>그림 10.3</b> 1000 °C, 20분 어닐 전후의 붕소 분포. 최대 농도는 낮아지고 접합은 0.412 µm에서 0.479 µm로 깊어진다.</figcaption></figure>
+<div class="box tip"><div class="boxt">실무 팁</div><p>xj 판정 기준(1e16)은 기판 농도이다. 기판 농도를 바꾸면 같은 분포에서도 xj가 달라진다.</p><p>채점기는 CSV에서 붕소 = 1e16 cm⁻³을 처음 지나는 깊이를 다시 구해 report.md의 xj_asimpl, xj_anneal과 비교한다.</p></div>
+<h3 id="단계-4-nmos-공정-게이트에서-s-d-주입까지">단계 4  NMOS 공정: 게이트에서 S/D 주입까지</h3>
+<p>두 번째 GO victoryprocess는 새 구조를 만든다. 내용은 실습 6과 같다. p형 기판(0.2 Ω·cm), 8 nm 산화막과 150 nm n+ poly, 건식 식각 패터닝, LDD 주입(As 10 keV, 5e13), 40 nm 질화막 스페이서, S/D 주입(As 40 keV, 2e15)의 순서이다. 게이트 길이 Lg를 바꾸면 영역 폭 Xmax = Lg + 0.5 µm와 게이트·금속 좌표가 함께 바뀌도록 SET으로 묶었다. 실습 과제 3에서 Lg를 바꾼다.</p>
+<div class="code"><div class="cap"><b>코드 10.4</b> 단계 4: NMOS 공정 (요점)<button class="copy" type="button">복사</button></div><pre><code>SET Lg=0.5
+SET Xmax=$Lg+0.5
+SET Gx1=0.25
+SET Gx2=$Lg+0.25
+SET Mx1=0.17
+SET Mx2=$Lg+0.33
+INIT material=silicon orientation=100 dopants=boron resistivity=0.2 \
+ from=0 to=$Xmax depth=0.6 gasheight=0.3 resolution=0.01 meshdepth=2 flow.dim=2D_xz
+...  (게이트 스택, 패터닝, LDD, 스페이서: 실습 6과 같음)
+IMPLANT arsenic energy=40 dose=2.0e15 tilt=0 rotation=0 bca n.ion=5000 plus.n
+EXPORT name=&quot;step4.str&quot;</code></pre></div>
+<p>그림 10.4는 실습 6의 단계 7과 같은 상태이다. 주입된 As가 아직 활성화되지 않았으므로 이 구조에는 Net Doping이 없고 화학 농도만 있다.</p>
+<figure><img loading="lazy" src="../img/w10_step4_l7_implant.png" alt="그림 10.4"><figcaption><b>그림 10.4</b> STEP 4의 As 농도(log10). 실습 6과 같은 공정으로 LDD와 스페이서 바깥의 고농도 S/D가 만들어졌다.</figcaption></figure>
+<h3 id="단계-5-활성화-어닐과-금속-접촉">단계 5  활성화 어닐과 금속 접촉</h3>
+<p>세 줄의 DIFFUSE는 600 °C에서 1000 °C로 10초 동안 올리고, 1000 °C에서 5초 유지한 뒤, 10초 동안 600 °C로 내리는 급속 열처리(spike)이다. t.final을 주면 시작 온도에서 최종 온도까지 선형으로 바뀐다. 이 짧은 열예산은 주입된 As를 활성화하고 주입 손상을 회복시키되, 접합은 거의 움직이지 않게 한다. 이어서 S/D 위에 알루미늄을 스페이서에서 떨어진 위치까지만 증착해 소스·드레인 접촉을 만든다. victoryextract 블록은 활성화 뒤의 Net Doping이 0이 되는 깊이, 곧 S/D 접합 깊이 xj_sd를 출력한다.</p>
+<div class="code"><div class="cap"><b>코드 10.5</b> 단계 5: 활성화 어닐, 금속, 접합 깊이<button class="copy" type="button">복사</button></div><pre><code>DIFFUSE time=10 sec temperature=600 t.final=1000
+DIFFUSE time=5  sec temperature=1000
+DIFFUSE time=10 sec temperature=1000 t.final=600
+DEPOSIT material=aluminum thickness=0.05 conformal left.to.x=$Mx1
+DEPOSIT material=aluminum thickness=0.05 conformal right.to.x=$Mx2
+EXPORT name=&quot;step5.str&quot;
+
+GO victoryextract simflags=&quot;-P 1&quot;
+LOAD in=&quot;step5.str&quot;
+EXTRACT.depth name=&quot;xj_sd&quot; x.val=0.1 field=net value=0 regions=silicon</code></pre></div>
+<p>그림 10.5의 흰 점선이 Net Doping = 0인 n+/p 접합이다. 기준 실행의 xj_sd는 0.226 µm이다. 0도 BCA 주입의 채널링 꼬리 때문에 접합 경계는 매끈하지 않고, 몬테카를로 잡음 때문에 좌우가 똑같지도 않다.</p>
+<figure><img loading="lazy" src="../img/w10_step5_l7_anneal.png" alt="그림 10.5"><figcaption><b>그림 10.5</b> 활성화 어닐 후의 |Net Doping|(log10)과 n+/p 접합(흰 점선). S/D 위에는 Al 접촉이 놓였다.</figcaption></figure>
+<h3 id="단계-6-소자-해석용-재메시">단계 6  소자 해석용 재메시</h3>
+<p>GO victorymesh는 공정 구조를 읽어 소자 해석에 맞는 새 메시를 만든다. 공정 메시는 식각 형상과 주입 분포를 해상하도록 짜여 있어, 채널 반전층(표면 수 nm)과 접합 공핍 영역을 풀기에는 맞지 않는다. LINE으로 표면(z = 0)에 3 nm, 게이트 가장자리에 6 nm 간격을 주고 REMESH conformal로 다시 짠다. SAVE out=step6.str이 결과이며, 이 파일은 이진 형식이다.</p>
+<div class="code"><div class="cap"><b>코드 10.6</b> 단계 6: Victory Mesh 재메시 (요점)<button class="copy" type="button">복사</button></div><pre><code>GO victorymesh simflags=&quot;-P 1&quot;
+LOAD in=step5.str
+LINE x location=$Gx1   spacing=0.006
+LINE z location=0      spacing=0.003
+LINE z location=0.05   spacing=0.008
+REMESH conformal
+SAVE out=step6.str</code></pre></div>
+<p>그림 10.6에서 실리콘 표면 바로 아래의 간격이 매우 촘촘하고, 게이트 가장자리(x = 0.25 µm) 부근이 조밀한지 확인한다. 같은 메시가 단계 7의 소자 구조에 그대로 쓰인다(그림은 step7.str에서 그렸다).</p>
+<figure><img loading="lazy" src="../img/w10_step6_l7_mesh.png" alt="그림 10.6"><figcaption><b>그림 10.6</b> 재메시된 소자 메시(왼쪽 절반). 채널 표면과 게이트 가장자리가 조밀하고, 기판 깊은 곳은 성기다.</figcaption></figure>
+<h3 id="단계-7-소자-구조-전극-모델">단계 7  소자 구조, 전극, 모델</h3>
+<p>GO victorydevice가 소자 해석을 시작한다. MESH infile=step6.str로 구조를 읽고, ELECTRODE의 coor.region으로 좌표가 들어 있는 영역을 전극으로 지정한다. (Xs, -0.03)과 (Xd, -0.03)은 두 Al 접촉 안의 점이고, (Xg, -0.08)은 poly 게이트 안의 점이다. substrate는 아랫면 전체이다. CONTACT workfunction=4.5는 게이트 일함수를 정하고, MODELS는 이동도(cvt, fldmob)와 재결합(srh) 모델을 켠다. SOLVE init으로 평형 해를 구해 step7.str에 저장한다.</p>
+<div class="code"><div class="cap"><b>코드 10.7</b> 단계 7: 소자 구조와 모델<button class="copy" type="button">복사</button></div><pre><code>GO victorydevice simflags=&quot;-P 1&quot;
+SET Xs=0.08
+SET Xd=$Xmax-0.08
+SET Xg=$Xmax/2
+SET Vd=0.05
+MESH infile=step6.str
+ELECTRODE name=source    coor.region=($Xs, -0.03)
+ELECTRODE name=drain     coor.region=($Xd, -0.03)
+ELECTRODE name=gate      coor.region=($Xg, -0.08)
+ELECTRODE name=substrate bottom
+CONTACT name=gate workfunction=4.5
+MODELS cvt srh fldmob temperature=300 print
+METHOD gummel newton trap
+SOLVE init
+SAVE outfile=step7.str</code></pre></div>
+<div class="tbl"><div class="cap"><b>표 10.2</b> 단계 7 명령 해설</div><table><thead><tr><th>명령</th><th>의미 / 설명</th></tr></thead><tbody><tr><td><code>MESH infile=step6.str</code></td><td>Victory Mesh가 만든 구조(도핑 포함)를 읽음</td></tr><tr><td><code>ELECTRODE ... coor.region=(x, z)</code></td><td>그 점이 속한 영역(Al, poly)을 전극으로 지정</td></tr><tr><td><code>ELECTRODE name=substrate bottom</code></td><td>구조 아랫면을 기판 전극으로</td></tr><tr><td><code>CONTACT workfunction=4.5</code></td><td>게이트 일함수 4.5 eV</td></tr><tr><td><code>MODELS cvt srh fldmob</code></td><td>표면·도핑 의존 이동도(CVT), SRH 재결합, 전계 의존 이동도</td></tr><tr><td><code>SOLVE init</code></td><td>모든 전극 0 V의 평형 해</td></tr></tbody></table></div>
+<p>그림 10.7에서 source, drain, gate, substrate 네 전극이 제자리에 있는지 확인한다. 출력 창에 Joining electrode 경고가 나오는 것은 Al 영역을 접촉 이름에 묶는다는 안내이며 오류가 아니다.</p>
+<figure><img loading="lazy" src="../img/w10_step7_l7_device.png" alt="그림 10.7"><figcaption><b>그림 10.7</b> STEP 7 소자 구조. 회색 Al이 source/drain, 붉은 poly가 gate 전극이며 아랫면 전체가 substrate이다.</figcaption></figure>
+<h3 id="단계-8-id-vg-계산">단계 8  Id-Vg 계산</h3>
+<p>드레인을 0.01 V, 0.05 V로 차례로 올려 수렴을 돕고, LOG로 lab7_idvg.log를 연 뒤 게이트를 0 V에서 2.0 V까지 0.05 V 간격으로 올린다. 작은 Vd(0.05 V)에서의 Id-Vg는 선형 영역 특성이며, 최대 gm 점의 접선이 Vg축과 만나는 점을 문턱전압 Vt로 읽는다.</p>
+<div class="code"><div class="cap"><b>코드 10.8</b> 단계 8: Id-Vg 스윕<button class="copy" type="button">복사</button></div><pre><code>SOLVE vdrain=0.01
+SOLVE vdrain=$Vd
+LOG outfile=lab7_idvg.log
+SOLVE vgate=0.0
+SOLVE vstep=0.05 vfinal=2.0 name=gate
+LOG off
+SAVE outfile=step8.str
+QUIT</code></pre></div>
+<p>그림 10.8에서 Vt = 0.609 V, 부문턱 기울기 SS = 76.4 mV/dec, Vg = 2 V에서 Id = 2.68e-5 A/µm이다. 로그 축의 직선 구간이 6자리 넘게 이어지는 것은 공정으로 만든 접합의 누설이 작다는 뜻이다(Vg = 0에서 1.6e-14 A/µm).</p>
+<figure><img loading="lazy" src="../img/w10_step8_l7_idvg.png" alt="그림 10.8"><figcaption><b>그림 10.8</b> 공정 기반 NMOS(Lg = 0.5 µm)의 Id-Vg(Vd = 0.05 V). 점선은 최대 gm 점의 접선이다.</figcaption></figure>
+<div class="box tip"><div class="boxt">실무 팁</div><p>10주차 강의의 예제는 Vd = 0.1 V를 쓴다. 이 실습은 Vd = 0.05 V이므로 같은 구조라도 전류 값이 다르다.</p><p>Lg를 바꿀 때는 덱 맨 위 부분이 아니라 STEP 4의 SET Lg만 바꾼다. 영역 폭과 전극 좌표는 자동으로 따라온다.</p></div>
+<h3 id="ai-활용-소자-덱의-해설과-vt-예측-검증">AI 활용  소자 덱의 해설과 Vt 예측 검증</h3>
+<p>생성형 AI에게 단계 7~8의 소자 덱을 주고 각 줄의 의미를 해설하게 한 다음, 이 소자의 선형 영역 Vt가 대략 얼마일지 근거와 함께 예측하게 한다. 예측의 근거(기판 농도 약 1e17 cm⁻³, 산화막 8 nm, n+ poly 게이트)와 계산 과정을 기록하고, 단계 8에서 얻은 Vt와 비교한다. AI가 coor.region이나 workfunction 같은 옵션의 의미를 잘못 설명하거나 다른 시뮬레이터의 명령을 섞으면 매뉴얼로 확인해 바로잡는다. 예측과 시뮬레이션이 어긋나면 어떤 가정(장채널 근사, 균일 도핑, 일함수 값 등)이 원인인지 적는다. 기록은 report.md의 &#x27;AI 사용 기록&#x27;에 남긴다.</p>
+<div class="box tip"><div class="boxt">실무 팁</div><p>AI의 수치 예측은 출발점일 뿐이다. 판단의 근거는 언제나 시뮬레이션 결과이다.</p><p>게이트 일함수 4.5 eV는 실제 n+ poly(약 4.1 eV)와 다르다. AI가 이 점을 짚는지 확인한다.</p></div>
+<h3 id="기준-결과">기준 결과</h3>
+<p>표 10.3는 기준 실행의 결과이다. id는 report.md 결과 표의 행 이름과 같다.</p>
+<div class="tbl"><div class="cap"><b>표 10.3</b> 실습 7 기준 결과 (Tann = 20 min, Temp = 1000 °C, Lg = 0.5 µm)</div><table><thead><tr><th>id</th><th>항목</th><th>기준값</th><th>얻는 방법</th></tr></thead><tbody><tr><td>xj_asimpl</td><td>주입 직후 접합 깊이</td><td>0.412 µm</td><td>EXTRACT.depth / lab7_asimpl.csv</td></tr><tr><td>xj_anneal</td><td>1000 °C, 20분 어닐 후 접합 깊이</td><td>0.479 µm</td><td>EXTRACT.depth / lab7_anneal.csv</td></tr><tr><td>peak_anneal</td><td>어닐 후 붕소 최대 농도</td><td>4.04e18 cm⁻³</td><td>lab7_anneal.csv 최댓값</td></tr><tr><td>xj_sd</td><td>활성화 후 S/D 접합 깊이</td><td>0.226 µm</td><td>EXTRACT.depth (Net Doping = 0)</td></tr><tr><td>vt</td><td>Vt (최대 gm 외삽, Vd = 0.05 V)</td><td>0.609 V</td><td>lab7_idvg.log</td></tr><tr><td>ss</td><td>부문턱 기울기</td><td>76.4 mV/dec</td><td>lab7_idvg.log</td></tr><tr><td>ion</td><td>Id (Vg = 2 V, Vd = 0.05 V)</td><td>2.68e-5 A/µm</td><td>lab7_idvg.log</td></tr></tbody></table></div>
+<h3 id="실습-과제">실습 과제</h3>
+<ol><li>어닐 시간 Tann을 5, 10, 20, 40분으로 바꿔 앞부분(STEP 1~3)을 실행하고 lab7_anneal.csv를 task1_tann_5.csv, task1_tann_10.csv, task1_tann_20.csv, task1_tann_40.csv로 저장하라. 주입 직후 xj에서 늘어난 양을 t와 √t에 대해 각각 그려 어느 쪽에 더 가깝게 늘어나는지 판정하고, 분포 폭이 σ² = ΔRp² + 2Dt로 넓어진다는 관점에서 확산 길이가 초기 폭 ΔRp보다 작을 때와 클 때를 나눠 설명하라.</li><li>어닐 온도 Temp를 900, 950, 1000, 1050 °C로 바꿔(시간 20분) 같은 방법으로 task2_temp_900.csv ~ task2_temp_1050.csv를 만들라. 온도가 50 °C 오를 때 xj 증가량이 커지는 이유를 확산계수의 Arrhenius 관계로 설명하라(10주차 강의).</li><li>STEP 4의 Lg를 0.3, 0.5, 1.0 µm로 바꿔 전체를 실행하고 lab7_idvg.log를 task3_lg_300.log, task3_lg_500.log, task3_lg_1000.log(nm 단위)로 저장하라. Vt와 Vg = 2 V 전류가 Lg에 따라 변하는 방향을 문턱전압 롤오프와 채널 저항으로 설명하라.</li><li>(AI 활용) AI에게 1000 °C에서의 붕소 확산계수와 20분 어닐의 확산 길이 2√(Dt)를 묻고, 그 값으로 xj 증가량을 예측하게 하라. 과제 1의 시뮬레이션 결과와 비교해 AI 값의 출처, 단위 실수, 근사(가우시안 해, 농도 의존성 무시)의 영향을 평가하라.</li></ol>
+<h3 id="제출물">제출물</h3>
+<p>다음 파일을 과제 저장소에 올린다. 파일 이름은 정확히 지킨다. 채점기는 CSV와 로그에서 지표를 직접 추출해 기준값, 경향, report.md 기재값과 비교한다.</p>
+<ul><li>lab7_asimpl.csv, lab7_anneal.csv : 단계 3에서 생성된 붕소 분포</li><li>lab7_idvg.log : 단계 8의 Id-Vg</li><li>task1_tann_5.csv, task1_tann_10.csv, task1_tann_20.csv, task1_tann_40.csv : 과제 1</li><li>task2_temp_900.csv, task2_temp_950.csv, task2_temp_1000.csv, task2_temp_1050.csv : 과제 2</li><li>task3_lg_300.log, task3_lg_500.log, task3_lg_1000.log : 과제 3</li><li>report.md : 결과 표(xj_asimpl, xj_anneal, xj_sd, vt 행), 과제 답(q1~q6), AI 사용 기록</li></ul></main></div>
+<footer><div class="wrap">TCAD를 이용한 반도체 소자 시뮬레이션과 설계 · AX 교과목 (AI 활용 학습·AI 채점 피드백) · 생성 2026-12-03</div></footer>
+</body></html>

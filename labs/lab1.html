@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>실습 1 구조를 한 단계씩 만들고 시각화하기 · TCAD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/style.css"><script defer src="../assets/site.js"></script>
+</head><body>
+<header class="top"><div class="wrap"><a class="brand" href="../index.html">TCAD<span>소자 시뮬레이션과 설계</span></a>
+<button class="menu" type="button" aria-label="메뉴">☰</button><nav><a href="../index.html">홈</a><a href="../schedule.html">주차별 일정</a><a href="../labs.html" class="on">실습</a><a href="../projects.html">프로젝트</a><a href="../grading.html">평가</a><a href="../ai.html">AI 활용</a><a href="../start.html">시작하기</a></nav></div></header>
+<div class="wrap main withtoc"><aside class="toc"><div class="toct">차례</div><a class="l2" href="#실습-1-구조를-한-단계씩-만들고-시각화하기">실습 1  구조를 한 단계씩 만들고 시각화하기</a><a class="l3" href="#단계-1-기판과-초기-격자를-만든다">단계 1  기판과 초기 격자를 만든다</a><a class="l3" href="#단계-2-게이트-산화막을-쌓는다">단계 2  게이트 산화막을 쌓는다</a><a class="l3" href="#단계-3-폴리실리콘-게이트-막을-쌓는다">단계 3  폴리실리콘 게이트 막을 쌓는다</a><a class="l3" href="#단계-4-게이트-모양으로-식각한다">단계 4  게이트 모양으로 식각한다</a><a class="l3" href="#단계-5-소스-드레인에-비소를-주입한다">단계 5  소스·드레인에 비소를 주입한다</a><a class="l3" href="#단계-6-열처리로-활성화하고-확산시킨다">단계 6  열처리로 활성화하고 확산시킨다</a><a class="l3" href="#단계-7-알루미늄-접촉을-붙인다">단계 7  알루미늄 접촉을 붙인다</a><a class="l3" href="#단계-8-깊이-방향-농도-프로파일을-뽑는다">단계 8  깊이 방향 농도 프로파일을 뽑는다</a><a class="l3" href="#ai-활용-공정-명령-해설을-받고-실행으로-확인한다">AI 활용  공정 명령 해설을 받고 실행으로 확인한다</a><a class="l3" href="#기준-결과">기준 결과</a><a class="l3" href="#실습-과제">실습 과제</a><a class="l3" href="#제출물">제출물</a></aside><main><div class="crumb"><a href="../labs.html">실습</a> › 실습 1</div><h1>실습 1  구조를 한 단계씩 만들고 시각화하기</h1><p class="sub">3주차</p><div class="cards two"><div class="card"><h3>준비 파일</h3><p><a href="../files/labs/lab1/lab1_structure.in"><code>lab1_structure.in</code></a></p></div><div class="card"><h3>제출 (GitHub Classroom)</h3><ul><li><code>lab1_as_implant.csv</code> — 주입 직후(step5) x = 0.1 um 비소 프로파일</li><li><code>lab1_as_anneal.csv</code> — 열처리 후(step6) x = 0.1 um 비소 프로파일</li><li><code>task1_e_*.csv</code> — 과제 1: Eimp = 20, 40, 80 keV 열처리 후 프로파일</li><li><code>task2_t_*.csv</code> — 과제 2: Tann = 900, 1000, 1100 C 열처리 후 프로파일</li><li><code>report.md</code> — 결과 표(행 키 = metrics id), 구조 그림, 과제 답, AI 사용 기록</li><li><code>report.md</code> — 결과 표·과제 답·AI 사용 기록</li></ul><span class="btn off" title="학기 시작 시 공지">과제 초대 링크: 학기 시작 시 공지</span></div></div><h2 id="실습-1-구조를-한-단계씩-만들고-시각화하기">실습 1  구조를 한 단계씩 만들고 시각화하기</h2>
+<p>이 실습의 목표는 DeckBuild에서 덱을 열고 실행하는 흐름을 몸에 익히면서, 덱의 명령 한 줄 한 줄이 구조를 어떻게 바꾸는지 눈으로 확인하는 것이다. 만들 구조는 실리콘 기판 위에 게이트 산화막과 폴리실리콘을 올리고, 게이트 모양으로 식각한 뒤, 소스와 드레인에 비소를 주입하고 열처리하여 알루미늄 접촉을 붙인 단순한 MOS 형태의 단면이다. 공정의 물리는 9주차와 10주차에서 자세히 다루므로, 여기서는 각 명령이 무엇을 하는지와 결과를 어떻게 확인하는지에 집중한다.</p>
+<p>준비물은 덱 파일 lab1_structure.in 하나이다. DeckBuild의 File 메뉴로 덱을 열고 F9(Run/Continue)로 실행한다. 덱 전체를 실행하는 데 2~3분이 걸린다. 덱은 &#x27;# ===== STEP k&#x27; 표지로 여덟 단계로 나뉘어 있고, 단계마다 EXPORT 명령이 구조를 stepk.str로 저장한다. 단계 표지에서 실행을 멈추어 가며 진행하거나, 덱을 끝까지 실행한 뒤 step1.str부터 step7.str까지를 Victory Visual로 차례로 열어 비교한다. 마지막 단계는 Victory Extract로 깊이 방향 농도 프로파일을 CSV 파일로 뽑는다.</p>
+<div class="code"><div class="cap"><b>코드 3.1</b> 덱의 머리: 공정 시뮬레이터 호출과 실습 변수<button class="copy" type="button">복사</button></div><pre><code>GO victoryprocess simflags=&quot;-P 1&quot;
+
+SET Eimp=40           # arsenic implant energy [keV]
+SET Tann=1000         # anneal temperature [C]</code></pre></div>
+<p>코드 3.1의 GO 줄은 이후의 명령을 Victory Process가 처리하라는 뜻이고, SET 두 줄은 실습 과제에서 바꿀 이온주입 에너지(keV)와 열처리 온도(°C)이다. 덱 안에서는 $Eimp, $Tann으로 불린다. 덱 파일에는 ASCII 문자만 쓴다. 한글 주석이 들어가면 줄바꿈이 깨져 뒤따르는 명령이 조용히 사라질 수 있다.</p>
+<h3 id="단계-1-기판과-초기-격자를-만든다">단계 1  기판과 초기 격자를 만든다</h3>
+<p>INIT 명령은 시뮬레이션 영역을 만들고 그 안을 기판 재질로 채운다. 이 덱에서는 가로 0~1 µm, 깊이 0.6 µm의 p형 실리콘 기판을 만든다. Victory Process의 2차원 단면에서 x는 가로 방향, z는 깊이 방향이며 실리콘 표면이 z = 0이다. z가 양수이면 기판 안쪽이고, 나중에 쌓는 막은 z가 음수인 쪽으로 자란다. LINE 명령은 격자선을 넣을 위치와 간격을 지정한다. 게이트 가장자리가 놓일 x = 0.25, 0.75 µm와 표면 부근에서 간격을 좁혔다.</p>
+<div class="code"><div class="cap"><b>코드 3.2</b> 단계 1: 기판과 격자<button class="copy" type="button">복사</button></div><pre><code>INIT material=silicon orientation=100 dopants=boron resistivity=0.2 \
+ from=0 to=1.0 depth=0.6 gasheight=0.3 resolution=0.01 meshdepth=2 \
+ flow.dim=2D_xz
+LINE x location=0     spacing=0.05
+LINE x location=0.25  spacing=0.01
+LINE x location=0.75  spacing=0.01
+LINE x location=1.0   spacing=0.05
+LINE z location=0     spacing=0.005
+LINE z location=0.1   spacing=0.01
+LINE z location=0.6   spacing=0.1
+EXPORT name=&quot;step1.str&quot;</code></pre></div>
+<div class="tbl"><div class="cap"><b>표 3.1</b> 단계 1 명령의 의미</div><table><thead><tr><th>명령</th><th>의미 / 설명</th></tr></thead><tbody><tr><td><code>INIT material=silicon orientation=100</code></td><td>기판 재질과 결정 방위 (100)</td></tr><tr><td><code>dopants=boron resistivity=0.2</code></td><td>붕소로 비저항 0.2 Ω·cm가 되게 도핑 (약 1e17 /cm³)</td></tr><tr><td><code>from=0 to=1.0 depth=0.6</code></td><td>가로 범위 0~1 µm, 기판 깊이 0.6 µm</td></tr><tr><td><code>gasheight=0.3</code></td><td>기판 위에 막이 자랄 공간(기체 영역)의 높이</td></tr><tr><td><code>resolution=0.01 meshdepth=2</code></td><td>기본 격자 해상도와 자동 세분 단계 수</td></tr><tr><td><code>flow.dim=2D_xz</code></td><td>x-z 평면의 2차원 계산</td></tr><tr><td><code>LINE x|z location= spacing=</code></td><td>그 위치에서의 격자 간격 지정</td></tr><tr><td><code>EXPORT name=&quot;step1.str&quot;</code></td><td>현재 구조를 Victory Visual용 파일로 저장</td></tr><tr><td><code>\ (줄 끝)</code></td><td>다음 줄로 이어지는 한 명령</td></tr></tbody></table></div>
+<p>step1.str을 Victory Visual로 열면 그림 3.1과 같이 실리콘 한 재질과 격자만 보인다. 기준 실행에서 이 단계의 격자는 절점 1917개, 삼각형 3640개이다. 표면 부근의 격자가 촘촘한지, 좌표축이 x와 깊이로 되어 있는지 확인한다.</p>
+<figure><img loading="lazy" src="../img/w03_step1_substrate.png" alt="그림 3.1"><figcaption><b>그림 3.1</b> 단계 1의 결과(step1.str). 깊이 0.6 µm의 p형 실리콘 기판과 초기 격자이다. 표면(z = 0) 부근의 격자가 가장 촘촘하다.</figcaption></figure>
+<div class="box tip"><div class="boxt">실무 팁</div><p>Victory Visual의 격자 표시(mesh)를 켜고 끄면서 재질 경계와 격자를 번갈아 확인한다.</p><p>INIT에 from/to/depth를 빠뜨리면 영역을 정할 수 없어 오류가 난다.</p></div>
+<h3 id="단계-2-게이트-산화막을-쌓는다">단계 2  게이트 산화막을 쌓는다</h3>
+<p>DEPOSIT은 표면 위에 지정한 재질의 막을 쌓는다. conformal은 표면의 모양을 따라 모든 방향으로 같은 두께가 쌓이는 등각 증착이다. 아직 표면이 평평하므로 결과는 두께 10 nm의 평평한 산화막이다.</p>
+<div class="code"><div class="cap"><b>코드 3.3</b> 단계 2: 산화막 증착<button class="copy" type="button">복사</button></div><pre><code>DEPOSIT material=oxide thickness=0.01 conformal
+EXPORT name=&quot;step2.str&quot;</code></pre></div>
+<p>step2.str에서 실리콘 위에 얇은 산화막(노란색)이 생겼는지 확인한다(그림 3.2). 두께 10 nm는 전체 구조에 비해 아주 얇으므로 깊이 방향을 확대해서 본다.</p>
+<figure><img loading="lazy" src="../img/w03_step2_oxide.png" alt="그림 3.2"><figcaption><b>그림 3.2</b> 단계 2의 결과(step2.str). 실리콘 표면 위에 10 nm 산화막이 덮였다(깊이 방향 확대).</figcaption></figure>
+<h3 id="단계-3-폴리실리콘-게이트-막을-쌓는다">단계 3  폴리실리콘 게이트 막을 쌓는다</h3>
+<p>같은 DEPOSIT 명령으로 폴리실리콘 150 nm를 쌓는다. dopants와 dopingvalues는 막을 쌓으면서 인을 1e20 /cm³ 넣으라는 뜻이고, doping.activate=full은 그 불순물을 모두 전기적으로 활성화한다. 게이트가 도체처럼 동작하려면 이렇게 고농도로 도핑해야 한다.</p>
+<div class="code"><div class="cap"><b>코드 3.4</b> 단계 3: 도핑된 폴리실리콘 증착<button class="copy" type="button">복사</button></div><pre><code>DEPOSIT material=polysilicon thickness=0.15 conformal \
+ dopants=phosphorus dopingvalues=1.0e20 doping.activate=full
+EXPORT name=&quot;step3.str&quot;</code></pre></div>
+<p>step3.str에서는 산화막 위에 폴리실리콘이 평평하게 덮인다(그림 3.3). 기준 실행에서 재질 영역은 실리콘, 산화막, 폴리실리콘의 세 개가 되었다.</p>
+<figure><img loading="lazy" src="../img/w03_step3_poly.png" alt="그림 3.3"><figcaption><b>그림 3.3</b> 단계 3의 결과(step3.str). 산화막 위에 n+ 폴리실리콘 150 nm가 덮였다.</figcaption></figure>
+<h3 id="단계-4-게이트-모양으로-식각한다">단계 4  게이트 모양으로 식각한다</h3>
+<p>ETCH는 지정한 재질을 지정한 두께만큼 깎는다. left.to.x=0.25는 x = 0.25 µm의 왼쪽만, right.to.x=0.75는 x = 0.75 µm의 오른쪽만 깎으라는 뜻이다. 두 줄을 차례로 실행하면 가운데 0.5 µm 폭만 남아 게이트가 된다. thickness=0.16은 폴리실리콘 150 nm와 산화막 10 nm를 합한 두께이고, dry는 수직으로 깎는 건식 식각 모델이다.</p>
+<div class="code"><div class="cap"><b>코드 3.5</b> 단계 4: 게이트 식각<button class="copy" type="button">복사</button></div><pre><code>ETCH dry material=&quot;polysilicon,oxide&quot; thickness=0.16 left.to.x=0.25
+ETCH dry material=&quot;polysilicon,oxide&quot; thickness=0.16 right.to.x=0.75
+EXPORT name=&quot;step4.str&quot;</code></pre></div>
+<p>실제 공정에서는 감광막으로 마스크를 만들고 노광과 현상을 거치지만, 여기서는 좌표로 식각 범위를 직접 지정해 같은 모양을 얻는다. step4.str에서 게이트 폭이 0.5 µm이고 양옆의 실리콘 표면이 드러났는지 확인한다(그림 3.4).</p>
+<figure><img loading="lazy" src="../img/w03_step4_etch.png" alt="그림 3.4"><figcaption><b>그림 3.4</b> 단계 4의 결과(step4.str). 폴리실리콘과 산화막이 0.25 &lt; x &lt; 0.75 µm에만 남아 길이 0.5 µm의 게이트가 되었다.</figcaption></figure>
+<div class="box tip"><div class="boxt">실무 팁</div><p>left.to.x와 right.to.x는 한 명령에 함께 쓸 수 없다. 가운데만 깎으려면 between.x=a,b를 쓴다.</p></div>
+<h3 id="단계-5-소스-드레인에-비소를-주입한다">단계 5  소스·드레인에 비소를 주입한다</h3>
+<p>IMPLANT는 이온주입이다. 비소(arsenic)를 에너지 $Eimp(기준 40 keV), 면적당 2e15 /cm²만큼 주입한다. tilt=7과 rotation=22는 웨이퍼를 기울이고 돌려 결정 축을 따라 이온이 깊이 파고드는 채널링을 줄이는 표준 조건이다. bca를 붙이지 않았으므로 몬테카를로 계산 대신 표로 정리된 해석적 분포를 쓰며, 계산이 빠르다. 게이트가 가린 가운데에는 이온이 실리콘에 닿지 않으므로 소스와 드레인이 게이트에 자기정렬된다.</p>
+<div class="code"><div class="cap"><b>코드 3.6</b> 단계 5: 비소 이온주입<button class="copy" type="button">복사</button></div><pre><code>IMPLANT arsenic energy=$Eimp dose=2.0e15 tilt=7 rotation=22
+EXPORT name=&quot;step5.str&quot;</code></pre></div>
+<p>step5.str에서 Arsenic 농도를 컬러맵으로 표시하면 그림 3.5와 같다. 게이트 양옆의 표면 아래에 고농도 영역이 생기고, 게이트 아래는 비어 있다. 기준 실행에서 x = 0.1 µm 단면의 최대 농도는 표면 아래 34 nm에서 6.06e20 /cm³이다.</p>
+<figure><img loading="lazy" src="../img/w03_step5_implant.png" alt="그림 3.5"><figcaption><b>그림 3.5</b> 단계 5의 결과(step5.str). 40 keV, 2e15 /cm² 비소 주입 직후의 농도 분포. 게이트가 가린 영역에는 주입되지 않는다.</figcaption></figure>
+<div class="box note"><div class="boxt">참고</div><p>tilt=0으로 주입하면 이온이 결정축을 따라 깊이 파고드는 채널링 꼬리가 생겨 접합이 깊어지고, 열처리에 의한 변화가 꼬리에 가려질 수 있다. 웨이퍼를 기울여 주입하면 꼬리가 줄어든다. 주입 각도도 접합 깊이를 정하는 공정 변수이다.</p></div>
+<h3 id="단계-6-열처리로-활성화하고-확산시킨다">단계 6  열처리로 활성화하고 확산시킨다</h3>
+<p>주입 직후의 비소는 격자 자리에 들어가지 않아 전기적으로 거의 활성화되어 있지 않고, 결정도 손상되어 있다. DIFFUSE는 지정한 온도와 시간 동안 열처리를 하여 불순물을 활성화하고 확산시킨다. 이 덱은 $Tann(기준 1000 °C)에서 10분 동안 열처리한다. time의 단위는 minutes처럼 단어로 적는다.</p>
+<div class="code"><div class="cap"><b>코드 3.7</b> 단계 6: 열처리<button class="copy" type="button">복사</button></div><pre><code>DIFFUSE time=10 minutes temperature=$Tann
+EXPORT name=&quot;step6.str&quot;</code></pre></div>
+<p>그림 3.6에서 열처리 뒤의 비소 분포는 주입 직후보다 깊고 넓게 퍼졌으며, 게이트 아래로도 조금 파고들었다. 최대 농도는 6.06e20에서 1.09e20 /cm³로 낮아졌다. 고농도 비소의 확산 계수는 농도가 높을수록 커지므로 분포가 가우스 모양이 아니라 윗부분이 평평한 상자 모양이 된다.</p>
+<p>최대 농도가 낮아진 데에는 확산 말고 다른 원인도 함께 작용한다. 단계 8에서 받는 x = 0.1 µm 단면의 CSV를 깊이로 적분(사다리꼴)하면 실리콘 안에 남은 비소 선량은 주입 직후 1.97e15 /cm²에서 열처리 후 1.15e15 /cm²로 줄어든다. 확산만 일어난다면 분포가 퍼지기만 하고 적분값은 보존되어야 하므로, 이 감소는 불순물이 실리콘 밖으로 빠져나갔음을 뜻한다. 단계 4에서 게이트 바깥의 산화막을 모두 식각했으므로 소스·드레인 표면은 차단 산화막(screen/cap oxide) 없이 드러난 채로 열처리된다. 이 노출된 표면을 통한 외확산(out-diffusion), 곧 선량 손실(dose loss)이 확산과 함께 최대 농도를 낮춘다고 해석한다.</p>
+<figure><img loading="lazy" src="../img/w03_step6_anneal.png" alt="그림 3.6"><figcaption><b>그림 3.6</b> 단계 6의 결과(step6.str). 1000 °C, 10분 열처리 후의 비소 분포. 분포가 깊어지고 게이트 아래로 옆 확산이 생겼다.</figcaption></figure>
+<h3 id="단계-7-알루미늄-접촉을-붙인다">단계 7  알루미늄 접촉을 붙인다</h3>
+<p>마지막으로 소스와 드레인 위에 알루미늄 50 nm를 쌓는다. left.to.x=0.2는 x = 0.2 µm의 왼쪽에만, right.to.x=0.8은 x = 0.8 µm의 오른쪽에만 증착하라는 뜻이다. 금속을 게이트에서 0.05 µm 떼어 놓은 것은 나중에 소자 시뮬레이션에서 전극이 서로 붙어 단락되지 않게 하기 위해서이다.</p>
+<div class="code"><div class="cap"><b>코드 3.8</b> 단계 7: 금속 접촉<button class="copy" type="button">복사</button></div><pre><code>DEPOSIT material=aluminum thickness=0.05 conformal left.to.x=0.2
+DEPOSIT material=aluminum thickness=0.05 conformal right.to.x=0.8
+EXPORT name=&quot;step7.str&quot;</code></pre></div>
+<p>step7.str이 완성된 구조이다(그림 3.7). 재질 영역은 실리콘, 산화막, 폴리실리콘, 알루미늄 두 개를 합해 다섯 개이다. Victory Visual에서 재질별 색과 영역 경계를 확인하고, 그림 파일(PNG)로 저장해 보고서에 붙인다.</p>
+<figure><img loading="lazy" src="../img/w03_step7_contact.png" alt="그림 3.7"><figcaption><b>그림 3.7</b> 단계 7의 결과(step7.str, 최종 구조). 게이트 양옆에 알루미늄 소스·드레인 접촉이 게이트와 간격을 두고 놓였다.</figcaption></figure>
+<h3 id="단계-8-깊이-방향-농도-프로파일을-뽑는다">단계 8  깊이 방향 농도 프로파일을 뽑는다</h3>
+<p>GO victoryextract로 도구를 바꾸면 저장한 구조에서 값을 추출할 수 있다. LOAD로 구조를 읽고, EXTRACT.profile로 x = 0.1 µm(소스 영역)의 수직선을 따라 비소와 붕소 농도를 CSV 파일로 저장한다. axis=z는 깊이 좌표를 실리콘 표면 기준으로 적으라는 지정이다. 이것을 빠뜨리면 깊이가 구조 맨 위(폴리실리콘 윗면)부터 재어져 0.16 µm만큼 밀린 값이 나온다. EXTRACT.depth는 비소 농도가 1e17 /cm³(기판 붕소 농도와 비슷한 값)이 되는 깊이, 곧 접합 깊이 xj를 출력창에 바로 찍어 준다.</p>
+<div class="code"><div class="cap"><b>코드 3.9</b> 단계 8: 프로파일 추출<button class="copy" type="button">복사</button></div><pre><code>GO victoryextract simflags=&quot;-P 1&quot;
+LOAD in=step5.str
+EXTRACT.profile name=as5 regions=silicon field=&quot;Arsenic&quot; x.val=0.1 axis=z csvfile=lab1_as_implant.csv
+EXTRACT.depth name=&quot;xj_implant&quot; x.val=0.1 field=&quot;Arsenic&quot; value=1.0e17 regions=silicon
+LOAD in=step6.str
+EXTRACT.profile name=as6 regions=silicon field=&quot;Arsenic&quot; x.val=0.1 axis=z csvfile=lab1_as_anneal.csv
+EXTRACT.profile name=b6  regions=silicon field=&quot;Boron&quot;   x.val=0.1 axis=z csvfile=lab1_boron.csv
+EXTRACT.depth name=&quot;xj_anneal&quot; x.val=0.1 field=&quot;Arsenic&quot; value=1.0e17 regions=silicon
+QUIT</code></pre></div>
+<p>기준 실행의 출력창에는 xj_implant=0.154831과 xj_anneal=0.177625가 찍혔다. 세 CSV 파일을 한 그래프에 그리면 그림 3.8이 된다. 열처리로 봉우리가 낮아지고 분포가 상자 모양으로 바뀌며, 접합 깊이가 0.155 µm에서 0.178 µm로 23 nm 깊어졌다. 1e17 /cm³보다 낮은 꼬리 부분은 두 곡선이 거의 겹친다. 저농도에서는 확산 계수가 작아 10분 동안 거의 움직이지 않기 때문이다. 두 비소 곡선 아래 넓이(선량)가 같지 않다는 점도 확인한다. 단계 6에서 설명한 대로 열처리 후의 넓이가 약 40 % 작으며, 이는 노출된 표면을 통한 선량 손실 때문이다.</p>
+<figure><img loading="lazy" src="../img/w03_step8_profile.png" alt="그림 3.8"><figcaption><b>그림 3.8</b> 단계 8의 결과. x = 0.1 µm에서 깊이 방향 비소 농도(주입 직후, 열처리 후)와 기판 붕소 농도. 점선은 1e17 /cm³ 기준의 접합 깊이이다.</figcaption></figure>
+<div class="box tip"><div class="boxt">실무 팁</div><p>CSV의 첫 줄은 &quot;depth&quot;, &quot;arsenic&quot; 같은 머리글이다. 스프레드시트나 Python으로 열어 로그 축으로 그린다.</p><p>EXTRACT.depth의 value를 실제 기판 농도에 맞추어야 의미 있는 접합 깊이가 된다. 붕소 CSV에서 깊은 쪽 농도(기준 실행 9.76e16)를 확인한다.</p></div>
+<h3 id="ai-활용-공정-명령-해설을-받고-실행으로-확인한다">AI 활용  공정 명령 해설을 받고 실행으로 확인한다</h3>
+<p>AI 도구는 처음 보는 명령의 뜻을 빠르게 알려 주지만, 다른 공정 시뮬레이터(예: Athena)의 문법을 섞거나 없는 매개변수를 만들어 내기도 한다. 이 단계에서는 AI의 설명을 매뉴얼과 실제 실행 결과로 검증한다.</p>
+<ol><li>AI 도구에 코드 3.5의 두 ETCH 줄과 코드 3.8의 두 DEPOSIT 줄을 보여 주고, 게이트 길이를 0.3 µm로 줄이려면 어느 숫자를 어떻게 바꾸어야 하는지 묻는다.</li><li>AI의 답대로 덱을 고쳐 실행하고, step4.str과 step7.str에서 게이트 길이가 0.3 µm인지, 금속과 게이트 사이 간격이 유지되는지 확인한다.</li><li>AI가 제시한 명령이나 매개변수 가운데 Victory Process 매뉴얼(또는 DeckBuild의 명령 도움말)에 없는 것이 있는지 찾는다.</li><li>AI에게 &#x27;axis=z를 빼면 EXTRACT.profile의 깊이 값이 어떻게 되는가&#x27;를 묻고, 실제로 빼고 실행해 단계 8의 설명과 비교한다.</li><li>맞은 점, 틀린 점, 빠뜨린 점을 report.md의 &#x27;AI 사용 기록&#x27; 절에 적는다.</li></ol>
+<div class="box note"><div class="boxt">참고</div><p>게이트 길이를 바꿀 때 금속 증착 위치(left.to.x, right.to.x)도 함께 옮겨야 게이트와의 간격이 유지된다. AI가 식각 줄만 고치라고 답했다면 그것이 검증으로 찾아야 할 빠뜨림이다.</p></div>
+<h3 id="기준-결과">기준 결과</h3>
+<p>표 3.2는 덱을 수정 없이 실행한 기준 결과이다. 모두 x = 0.1 µm 단면의 CSV에서 추출한 값이며, 같은 덱이므로 농도는 10 %, 깊이는 5 nm 안에서 일치해야 한다.</p>
+<div class="tbl"><div class="cap"><b>표 3.2</b> 실습 1의 기준 추출값</div><table><thead><tr><th>지표 (id)</th><th>정의</th><th>기준값</th></tr></thead><tbody><tr><td>peak_imp</td><td>lab1_as_implant.csv의 최대 비소 농도</td><td>6.06e20 /cm³</td></tr><tr><td>xj_imp</td><td>lab1_as_implant.csv에서 비소 1e17 /cm³ 깊이</td><td>0.155 µm</td></tr><tr><td>peak_ann</td><td>lab1_as_anneal.csv의 최대 비소 농도</td><td>1.09e20 /cm³</td></tr><tr><td>xj</td><td>lab1_as_anneal.csv에서 비소 1e17 /cm³ 깊이</td><td>0.178 µm</td></tr><tr><td>dxj</td><td>열처리에 의한 접합 깊이 증가 xj - xj_imp</td><td>0.023 µm</td></tr></tbody></table></div>
+<h3 id="실습-과제">실습 과제</h3>
+<ol><li>(과제 1) Eimp를 20, 40, 80 keV로 바꾸어 실행하고, 각 실행의 lab1_as_anneal.csv를 task1_e_20.csv, task1_e_40.csv, task1_e_80.csv로 저장하라. 접합 깊이 xj가 에너지에 따라 어떻게 변하는지 그래프로 그리고, 투사 거리 Rp가 에너지에 따라 늘어나는 이유로 설명하라.</li><li>(과제 2) Tann을 900, 1000, 1100 °C로 바꾸어 실행하고, lab1_as_anneal.csv를 task2_t_900.csv, task2_t_1000.csv, task2_t_1100.csv로 저장하라. xj와 최대 농도의 변화를 그래프로 그리고, 확산 계수의 아레니우스 관계 \(D = D_0 \exp(-E_a/kT)\)와 확산 거리 \(\sqrt{Dt}\)로 설명하라.</li><li>(과제 3, AI 활용) 과제 2를 실행하기 전에 AI 도구에게 &#x27;1100 °C에서는 1000 °C보다 xj가 몇 nm 깊어지는가&#x27;를 묻고 답과 근거를 기록하라. 시뮬레이션 결과와 비교해 오차를 구하고, 차이의 원인(농도 의존 확산, 꼬리 영역 등)을 report.md의 &#x27;AI 사용 기록&#x27;에 적어라.</li></ol>
+<h3 id="제출물">제출물</h3>
+<ul><li>lab1_as_implant.csv, lab1_as_anneal.csv: 실습 본편의 주입 직후·열처리 후 비소 프로파일</li><li>task1_e_20.csv, task1_e_40.csv, task1_e_80.csv: 과제 1의 열처리 후 비소 프로파일</li><li>task2_t_900.csv, task2_t_1000.csv, task2_t_1100.csv: 과제 2의 열처리 후 비소 프로파일</li><li>report.md: 결과 표(행 키 peak_imp, xj_imp, peak_ann, xj, dxj), 단계 1~7 구조 그림, 과제 답, AI 사용 기록</li></ul></main></div>
+<footer><div class="wrap">TCAD를 이용한 반도체 소자 시뮬레이션과 설계 · AX 교과목 (AI 활용 학습·AI 채점 피드백) · 생성 2026-12-03</div></footer>
+</body></html>

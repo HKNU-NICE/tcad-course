@@ -1,0 +1,60 @@
+# LAB 5 - one-variable sweep: gate oxide thickness Tox.
+# Same n-MOSFET as Lab 4. For each Tox level, edit the three lines marked EDIT,
+# run the deck, and keep the two IdVg logs. Then run lab5_extract.in.
+# Levels: toxnm = 4, 6, 8, 10, 12.  Run with -P 1 on this machine.
+GO victorydevice simflags="-P 1"
+
+# ===== STEP 1 : design variable and output names =====
+SET toxnm=8                     # <-- EDIT: gate oxide thickness [nm]
+SET flo="lab5_tox_8_lo.log"     # <-- EDIT: same number as toxnm
+SET fhi="lab5_tox_8_hi.log"     # <-- EDIT: same number as toxnm
+SET tox=$toxnm/1000             # [um]
+SET Lsd=0.3
+SET Lg=0.5
+SET Nch=1.0e17                  # channel (body) doping [cm^-3]
+SET wf=4.5                      # gate workfunction [eV]
+SET tsi=0.6
+SET Vdd=1.5
+SET xend=2*$Lsd+$Lg
+
+# ===== STEP 2 : structure (same as Lab 4, Tox now a variable) =====
+MESH space.mult=1.0
+x.mesh location=0.0          spacing=0.05
+x.mesh location=$Lsd         spacing=0.01
+x.mesh location=$Lsd+$Lg/2   spacing=0.02
+x.mesh location=$Lsd+$Lg     spacing=0.01
+x.mesh location=$xend        spacing=0.05
+y.mesh location=-$tox        spacing=0.002
+y.mesh location=0.0          spacing=0.002
+y.mesh location=0.05         spacing=0.01
+y.mesh location=$tsi         spacing=0.1
+REGION number=1 y.max=0 material=oxide
+REGION number=2 y.min=0 material=silicon
+ELECTRODE name=gate      x.min=$Lsd x.max=$Lsd+$Lg y.min=-$tox y.max=-$tox
+ELECTRODE name=source    x.max=$Lsd               y.min=0 y.max=0
+ELECTRODE name=drain     x.min=$Lsd+$Lg           y.min=0 y.max=0
+ELECTRODE name=substrate bottom
+DOPING uniform p.type conc=$Nch  x.min=0 x.max=$xend y.min=0 y.max=$tsi
+DOPING uniform n.type conc=1.0e20 x.min=0 x.max=$Lsd y.min=0 y.max=0.12
+DOPING uniform n.type conc=1.0e20 x.min=$Lsd+$Lg x.max=$xend y.min=0 y.max=0.12
+SAVE outfile=lab5_struct.str
+CONTACT name=gate workfunction=$wf
+MODELS cvt srh fldmob temperature=300
+METHOD gummel newton trap
+
+# ===== STEP 3 : IdVg at Vd = 0.05 V and Vd = Vdd =====
+SOLVE init
+SOLVE vdrain=0.05
+LOG outfile=$flo
+SOLVE vgate=0.0
+SOLVE vstep=0.025 vfinal=$Vdd name=gate
+LOG off
+SOLVE init
+SOLVE vdrain=0.05
+SOLVE vstep=0.25 vfinal=$Vdd name=drain
+LOG outfile=$fhi
+SOLVE vgate=0.0
+SOLVE vstep=0.025 vfinal=$Vdd name=gate
+LOG off
+
+QUIT

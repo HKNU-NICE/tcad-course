@@ -1,0 +1,59 @@
+# LAB 1 - Build a simple MOS-like structure step by step with Victory Process
+# substrate -> gate oxide -> poly -> gate etch -> As implant -> anneal -> Al contacts
+# 2D cross-section: x = lateral [um], z = depth [um] (z > 0 into silicon, layers grow to z < 0)
+# Every step exports a structure (stepk.str) that can be opened in Victory Visual.
+GO victoryprocess simflags="-P 1"
+
+SET Eimp=40           # arsenic implant energy [keV]
+SET Tann=1000         # anneal temperature [C]
+
+# ===== STEP 1 : p-type silicon substrate and the mesh lines =====
+INIT material=silicon orientation=100 dopants=boron resistivity=0.2 \
+ from=0 to=1.0 depth=0.6 gasheight=0.3 resolution=0.01 meshdepth=2 \
+ flow.dim=2D_xz
+LINE x location=0     spacing=0.05
+LINE x location=0.25  spacing=0.01
+LINE x location=0.75  spacing=0.01
+LINE x location=1.0   spacing=0.05
+LINE z location=0     spacing=0.005
+LINE z location=0.1   spacing=0.01
+LINE z location=0.6   spacing=0.1
+EXPORT name="step1.str"
+
+# ===== STEP 2 : gate oxide (10 nm) =====
+DEPOSIT material=oxide thickness=0.01 conformal
+EXPORT name="step2.str"
+
+# ===== STEP 3 : n+ polysilicon gate layer (150 nm) =====
+DEPOSIT material=polysilicon thickness=0.15 conformal \
+ dopants=phosphorus dopingvalues=1.0e20 doping.activate=full
+EXPORT name="step3.str"
+
+# ===== STEP 4 : gate etch (keep poly/oxide only for 0.25 < x < 0.75) =====
+ETCH dry material="polysilicon,oxide" thickness=0.16 left.to.x=0.25
+ETCH dry material="polysilicon,oxide" thickness=0.16 right.to.x=0.75
+EXPORT name="step4.str"
+
+# ===== STEP 5 : arsenic implant for source/drain (self-aligned to the gate) =====
+IMPLANT arsenic energy=$Eimp dose=2.0e15 tilt=7 rotation=22
+EXPORT name="step5.str"
+
+# ===== STEP 6 : anneal (activation and diffusion) =====
+DIFFUSE time=10 minutes temperature=$Tann
+EXPORT name="step6.str"
+
+# ===== STEP 7 : aluminum source/drain contacts =====
+DEPOSIT material=aluminum thickness=0.05 conformal left.to.x=0.2
+DEPOSIT material=aluminum thickness=0.05 conformal right.to.x=0.8
+EXPORT name="step7.str"
+
+# ===== STEP 8 : depth profiles in the source region (x = 0.1 um) =====
+GO victoryextract simflags="-P 1"
+LOAD in=step5.str
+EXTRACT.profile name=as5 regions=silicon field="Arsenic" x.val=0.1 axis=z csvfile=lab1_as_implant.csv
+EXTRACT.depth name="xj_implant" x.val=0.1 field="Arsenic" value=1.0e17 regions=silicon
+LOAD in=step6.str
+EXTRACT.profile name=as6 regions=silicon field="Arsenic" x.val=0.1 axis=z csvfile=lab1_as_anneal.csv
+EXTRACT.profile name=b6  regions=silicon field="Boron"   x.val=0.1 axis=z csvfile=lab1_boron.csv
+EXTRACT.depth name="xj_anneal" x.val=0.1 field="Arsenic" value=1.0e17 regions=silicon
+QUIT

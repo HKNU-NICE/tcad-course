@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1주차 오리엔테이션 &amp; TCAD 개론 · TCAD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/style.css"><script defer src="../assets/site.js"></script>
+</head><body>
+<header class="top"><div class="wrap"><a class="brand" href="../index.html">TCAD<span>소자 시뮬레이션과 설계</span></a>
+<button class="menu" type="button" aria-label="메뉴">☰</button><nav><a href="../index.html">홈</a><a href="../schedule.html" class="on">주차별 일정</a><a href="../labs.html">실습</a><a href="../projects.html">프로젝트</a><a href="../grading.html">평가</a><a href="../ai.html">AI 활용</a><a href="../start.html">시작하기</a></nav></div></header>
+<div class="wrap main"><main><div class="crumb"><a href="../schedule.html">주차별 일정</a> › 1주차</div><h1>1주차  오리엔테이션 &amp; TCAD 개론</h1><p class="sub">이론: 반도체 소자·공정 시뮬레이션, Process·Device TCAD, 산업·설계 흐름 · 실습/활동: 환경 둘러보기</p><div class="actions"><a class="btn" href="../lectures/w01.html">▶ 강의 슬라이드 (나레이션)</a></div><div class="box goals"><div class="boxt">학습 목표</div><ul><li>TCAD가 무엇이고 왜 쓰는지 설명할 수 있다.</li><li>Process TCAD와 Device TCAD의 역할을 구분할 수 있다.</li><li>TCAD가 소자 설계·최적화(DTCO)로 이어지는 흐름을 설명할 수 있다.</li><li>TCAD가 다루는 반도체 물리(밴드·접합·MOS·수송)를 요약할 수 있다.</li><li>이 강의 전체의 구성과 실습 환경을 파악한다.</li></ul></div><h2>이 주의 내용</h2><ol class='outline'><li>1.1 반도체 미세화와 TCAD의 필요성</li><li>1.2 TCAD의 정의와 가치</li><li>1.3 TCAD의 위상과 작업 흐름</li><li>1.4 TCAD와 설계: DTCO</li><li>1.5 Process TCAD 개요</li><li>1.6 Device TCAD 개요</li><li>1.7 반도체 물리 요약</li><li>1.8 시뮬레이션 방법론 개관</li><li>1.9 이 강의의 구성과 실습 환경</li></ol><div class="aibox"><h2 id="ai-활용-이론-학습-tcad의-개념과-설계-흐름">AI 활용 이론 학습: TCAD의 개념과 설계 흐름</h2>
+<p>이 절은 생성형 AI를 이 주차의 이론을 익히는 데 쓰는 방법을 다룬다. 원칙은 하나이다. 해석·설계는 내가 하고, AI는 리뷰·검증 파트너다. 이 강의가 기르려는 능력은 AI의 답을 받아 적는 능력이 아니라 AI가 내놓은 답을 판단하는 능력이다. 그래서 언제나 혼자 먼저 답이나 예측을 써 본 뒤에 AI에게 묻는다. 순서를 바꾸면 AI의 설명이 자기 생각처럼 느껴져 틀린 곳을 알아채지 못한다.</p>
+<p>AI의 답이 맞는지 판정하는 근거는 다음 네 가지뿐이다. &#x27;AI가 그렇다고 했다&#x27;는 근거가 아니다.</p>
+<ol><li>① 이 주차의 식·가정·물리: 절 번호나 식 번호를 들어 대조한다.</li><li>② 시뮬레이션 결과: 로그, 구조 파일, EXTRACT 값으로 확인한다.</li><li>③ Victory 매뉴얼·덱 문법: 명령과 인자의 실제 형식을 확인한다.</li><li>④ 원출처 문헌·측정 데이터: AI가 인용한 수치나 문헌은 원문에서 확인한다.</li></ol>
+<p>1주차부터 3주차까지는 AI를 개념 질문에만 쓴다. 혼자 개념 점검 문항에 답하고, 틀렸거나 자신이 없는 개념만 AI에게 묻는다. AI의 설명이 이 주차의 내용과 다르면 어느 쪽이 맞다고 단정하지 말고 질문 목록에 적어 담당 교수나 조교에게 확인한다.</p>
+<h3 id="혼자-먼저-개념-점검">혼자 먼저: 개념 점검</h3>
+<p>강의 자료를 덮고 다음 다섯 문항에 각각 서너 문장으로 답한다. 이 강의는 모범 답을 싣지 않는다. 답을 다 쓴 뒤 해당 절을 다시 읽고 스스로 맞음, 틀림, 불확실을 표시한다.</p>
+<ol><li>Process TCAD와 Device TCAD는 각각 무엇을 입력으로 받아 무엇을 내놓는가? 각각이 푸는 물리는 무엇인가?</li><li>공정, 메시, 소자, 추출, 시각화의 다섯 단계에서 앞 단계의 산출물이 다음 단계의 입력이 되는 방식을 설명하라. Device 단독 방식에서는 무엇이 달라지는가?</li><li>Dennard 스케일링에서 치수와 전압을 같은 비율로 줄이면 단위 면적당 전력이 일정하게 유지되는 이유를 식 \(P_{dyn} = \alpha\, C\, V_{dd}^{2}\, f\)으로 설명하라. 이 규칙이 2005년경 더는 지켜지지 않은 이유는 무엇인가?</li><li>SS가 80 mV/dec인 소자에서 Vt를 80 mV 낮추면 Ioff는 어떻게 변하는가? 식 \(I_{off} \approx I_{0}\cdot 10^{-V_t/SS}\)를 근거로 답하라.</li><li>TCAD는 절대값의 정확도와 경향·상대 비교 가운데 어느 쪽에 강한가? 그 이유와, 약점을 보완하는 절차를 함께 적어라.</li></ol>
+<h3 id="ai에게-개념-질문하기">AI에게 개념 질문하기</h3>
+<p>틀림이나 불확실로 표시한 문항만 골라 코드 1.1의 형식으로 AI에게 묻는다. 자기 답을 함께 붙여 넣고, 고친 전체 답 대신 지적만 받는 것이 요점이다. 전체 답을 받으면 그것을 옮겨 적고 끝나기 쉽지만, 지적만 받으면 고치는 일은 여전히 자기 몫으로 남는다.</p>
+<div class="code"><div class="cap"><b>코드 1.1</b> 개념 답 리뷰를 요청하는 질의 양식. 전체 답이 아니라 지적만 받는다.<button class="copy" type="button">복사</button></div><pre><code>나는 반도체 TCAD를 배우는 학부생이다. 아래는 내가 강의 자료를 덮고 혼자 쓴 개념 답이다.
+[문항]
+[내 답]
+
+규칙:
+1. 고친 전체 답은 주지 말고 지적만 해라.
+2. 지적은 많아야 5개, 각각 (어디가) (무엇이) (왜) (어떤 식·시뮬레이션으로 확인할 수 있는지)를 적어라.
+3. 확신이 없으면 &#x27;불확실&#x27;이라고 표시해라.
+4. 시뮬레이터 명령을 예로 들 때는 Silvaco Victory 이름만 쓰고, 다른 도구의 명령은 쓰지 마라.
+5. 수치나 연도를 말할 때는 출처를 함께 적어라. 출처가 없으면 &#x27;출처 없음&#x27;이라고 적어라.</code></pre></div>
+<p>AI의 지적을 받으면 하나씩 다음 근거로 판정한다. 각 판정 옆에 어느 근거(①~④)를 썼는지 적는다.</p>
+<ul><li>입력·출력과 물리의 구분은 강의의 표「Process TCAD와 Device TCAD의 비교」와 1주차 강의로 판정한다(①). Device TCAD가 Poisson 방정식과 캐리어 수송 방정식을 자기일관적으로 푼다는 설명이 빠졌거나, 확산·산화 같은 공정 물리가 Device 쪽에 섞여 있으면 표시한다.</li><li>다섯 단계의 순서와 산출물은 1주차 강의, 강의의 그림「DeckBuild 덱의 구성」, 강의의 코드「DeckBuild 덱의 뼈대」로 판정한다(①). 모듈 이름은 Victory 매뉴얼로 확인한다(③). AI가 과거의 2차원 도구(강의의 표「주요 TCAD 도구」)나 다른 벤더의 명령 이름을 섞으면 그 사실을 기록한다.</li><li>Dennard 스케일링의 인수별 변화(C, Vdd, f, 소자 수)는 1주차 강의의 유도와 식 \(P_{dyn} = \alpha\, C\, V_{dd}^{2}\, f\)으로 하나씩 대조한다(①). 붕괴 원인으로 문턱전압 아래 전류의 지수 의존과 누설 증가를 드는지 확인한다.</li><li>Ioff의 변화는 식 \(I_{off} \approx I_{0}\cdot 10^{-V_t/SS}\)에 직접 대입하여 판정한다(①). 6주차에서 시뮬레이션한 Id-Vg 곡선의 기울기로 다시 확인한다(②).</li><li>AI가 집적도, 노드, 주파수의 연도별 수치를 단정하면 강의의 그림「마이크로프로세서 트랜지스터 수의 연도별 추세(로그축)」~강의의 그림「기술 노드별 PPA 상대값(130 nm = 1, 로그축)」가 대표값 재구성이라는 1주차 강의 참고 상자를 떠올리고, 참고 문헌의 원출처로 확인한다(④).</li></ul>
+<h3 id="ai-설명이-이-장과-다를-때">AI 설명이 이 주차와 다를 때</h3>
+<p>AI의 설명이 이 주차와 어긋나는 경우는 세 가지로 나누어 기록한다. 첫째, 이 주차의 식이나 표로 AI가 틀렸음을 보일 수 있는 경우이다. 이때는 근거가 된 식 번호나 절 번호를 함께 적는다. 둘째, AI가 이 주차가 다루지 않은 조건을 끌어온 경우이다. 예를 들어 식 \(V_t = V_{FB} + 2\phi_F + \frac{\sqrt{2\varepsilon_{s} q N_A (2\phi_F)}}{C_{ox}}, \qquad C_{ox} = \frac{\varepsilon_{ox}}{T_{ox}}\)는 장채널 1차원 식인데, AI가 짧은 채널의 Vt까지 이 식으로 설명한다면 1주차 강의에서 말한 단채널효과를 빠뜨린 것인지 확인한다. 셋째, 어느 쪽이 맞는지 이 주차의 근거만으로 가릴 수 없는 경우이다. 이것은 질문 목록에 올려 담당 교수나 조교에게 묻는다. 어느 경우든 &#x27;AI 말이 더 그럴듯하다&#x27;는 이유로 강의 자료의 내용을 지우지 않는다.</p>
+<div class="box tip"><div class="boxt">실무 팁</div><p>단위: SS는 mV/dec, DIBL은 mV/V, 2차원 시뮬레이션의 전류는 폭 1 µm당 A/µm이다. AI의 답에 단위가 빠졌거나 다르면 표시한다.</p><p>부호와 방향: 강의의 표「MOSFET의 주요 설계 변수와 특성의 관계」의 화살표(Tox↓ → Cox↑ 등)와 AI 설명의 증감 방향이 같은지 본다.</p><p>자릿수: 식 강의의 그림「마이크로프로세서 트랜지스터 수의 연도별 추세(로그축)」처럼 지수가 들어간 계산은 로그를 취해 자릿수만 먼저 확인한다.</p><p>가정: AI가 쓴 식이 주차채널, 열평형, 상온 같은 가정 아래의 식인지, 그 가정이 질문의 조건에 맞는지 확인한다.</p><p>문법: Victory의 GO victoryprocess / victorydevice와 Atlas의 go atlas 같은 다른 도구의 문법이 섞이지 않았는지 본다.</p></div>
+<p>AI를 쓴 뒤에는 그 주의 &#x27;AI 사용 기록&#x27;에 물은 것, 받아들인 것, 틀린 것과 그것을 알아챈 근거(①~④)를 짧게 적는다. 이 기록은 학습 과정을 돌아보기 위한 형성 평가 자료이며 별도로 채점하지 않는다. AI에게는 개인정보, 시험 문제, 과제의 답을 보내지 않는다.</p></div></main></div>
+<footer><div class="wrap">TCAD를 이용한 반도체 소자 시뮬레이션과 설계 · AX 교과목 (AI 활용 학습·AI 채점 피드백) · 생성 2026-12-03</div></footer>
+</body></html>

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>실습 4 MOSFET 전달·출력 특성 · TCAD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/style.css"><script defer src="../assets/site.js"></script>
+</head><body>
+<header class="top"><div class="wrap"><a class="brand" href="../index.html">TCAD<span>소자 시뮬레이션과 설계</span></a>
+<button class="menu" type="button" aria-label="메뉴">☰</button><nav><a href="../index.html">홈</a><a href="../schedule.html">주차별 일정</a><a href="../labs.html" class="on">실습</a><a href="../projects.html">프로젝트</a><a href="../grading.html">평가</a><a href="../ai.html">AI 활용</a><a href="../start.html">시작하기</a></nav></div></header>
+<div class="wrap main withtoc"><aside class="toc"><div class="toct">차례</div><a class="l2" href="#실습-4-mosfet-전달-출력-특성">실습 4  MOSFET 전달·출력 특성</a><a class="l3" href="#단계-1-설계-변수와-메시-정의">단계 1  설계 변수와 메시 정의</a><a class="l3" href="#단계-2-재질-영역-지정">단계 2  재질 영역 지정</a><a class="l3" href="#단계-3-전극-배치">단계 3  전극 배치</a><a class="l3" href="#단계-4-도핑">단계 4  도핑</a><a class="l3" href="#단계-5-게이트-일함수-물리-모델-평형-해">단계 5  게이트 일함수, 물리 모델, 평형 해</a><a class="l3" href="#단계-6-vd-0-05-v-전달-특성">단계 6  Vd = 0.05 V 전달 특성</a><a class="l3" href="#단계-7-vd-vdd-전달-특성">단계 7  Vd = Vdd 전달 특성</a><a class="l3" href="#단계-8-출력-특성">단계 8  출력 특성</a><a class="l3" href="#단계-9-반전층-단면">단계 9  반전층 단면</a><a class="l3" href="#단계-10-victory-extract로-특성-추출">단계 10  Victory Extract로 특성 추출</a><a class="l3" href="#ai-활용-덱-해설과-vt-예측을-시뮬레이션으로-검증">AI 활용  덱 해설과 Vt 예측을 시뮬레이션으로 검증</a><a class="l3" href="#기준-결과">기준 결과</a><a class="l3" href="#실습-과제">실습 과제</a><a class="l3" href="#제출물">제출물</a></aside><main><div class="crumb"><a href="../labs.html">실습</a> › 실습 4</div><h1>실습 4  MOSFET 전달·출력 특성</h1><p class="sub">6주차</p><div class="cards two"><div class="card"><h3>준비 파일</h3><p><a href="../files/labs/lab4/lab4_extract.in"><code>lab4_extract.in</code></a> · <a href="../files/labs/lab4/lab4_mosfet.in"><code>lab4_mosfet.in</code></a></p></div><div class="card"><h3>제출 (GitHub Classroom)</h3><ul><li><code>lab4_idvg_lo.log</code> — Vd = 0.05 V 전달 특성 (단계 6)</li><li><code>lab4_idvg_hi.log</code> — Vd = 1.5 V 전달 특성 (단계 7)</li><li><code>lab4_idvd_vg1p0.log</code> — Vg = 1.0 V 출력 특성 (단계 8)</li><li><code>lab4_idvd_vg1p5.log</code> — Vg = 1.5 V 출력 특성 (단계 8)</li><li><code>task1_lo.log</code> — 과제 1 (Lg = 0.25 um), Vd = 0.05 V</li><li><code>task1_hi.log</code> — 과제 1 (Lg = 0.25 um), Vd = 1.5 V</li><li><code>task2_lo.log</code> — 과제 2 (몸체 3e17 cm^-3), Vd = 0.05 V</li><li><code>report.md</code> — 결과 표(metrics id = 행 키), 과제 답, AI 사용 기록</li><li><code>report.md</code> — 결과 표·과제 답·AI 사용 기록</li></ul><span class="btn off" title="학기 시작 시 공지">과제 초대 링크: 학기 시작 시 공지</span></div></div><h2 id="실습-4-mosfet-전달-출력-특성">실습 4  MOSFET 전달·출력 특성</h2>
+<p>이 실습은 공정 시뮬레이션 없이 Victory Device 명령만으로 평면형 n채널 MOSFET을 한 줄씩 만들고, 그 소자의 전달 특성(Id-Vg)과 출력 특성(Id-Vd)을 계산한다. 앞의 다섯 단계는 메시, 재질 영역, 전극, 도핑, 평형 해를 차례로 쌓아 올리며 단계마다 구조 파일을 저장해 눈으로 확인한다. 뒤의 다섯 단계는 두 드레인 전압에서 전달 특성을 구하고, 출력 특성을 그리고, 반전층의 전자 분포를 단면으로 본 다음, Victory Extract로 문턱전압(threshold voltage) Vt, 서브문턱 기울기(subthreshold swing) SS, 구동 전류 Ion, 누설 전류 Ioff, 드레인 유도 장벽 저하(DIBL)를 숫자로 뽑는다. 마지막에는 AI 도구가 내놓은 해설과 예측을 시뮬레이션으로 검증한다.</p>
+<p>준비물은 덱 두 개이다. lab4_mosfet.in은 구조와 전기 특성을 계산하고, lab4_extract.in은 그 결과 로그에서 특성값을 추출한다. 두 덱 모두 labs/w06/deck 폴더에 있다. DeckBuild에서 lab4_mosfet.in을 열고, 단계 표지 &#x27;# ===== STEP k&#x27; 아래 명령까지만 실행하거나(해당 줄에서 Run to line) 덱 전체를 실행한 뒤 단계마다 저장된 파일을 TonyPlot이나 Victory Visual로 연다. 기준 결과와 같은 값을 얻도록 GO 줄의 simflags=&quot;-P 1&quot;을 그대로 둔다(6주차 강의).</p>
+<div class="tbl"><div class="cap"><b>표 6.1</b> 실습 4의 단계와 단계별 산출물</div><table><thead><tr><th>단계</th><th>덱 명령</th><th>저장 파일</th><th>확인할 결과</th></tr></thead><tbody><tr><td>1</td><td>SET, MESH, x.mesh, y.mesh</td><td>(단계 2에서 함께 저장)</td><td>격자 간격</td></tr><tr><td>2</td><td>REGION</td><td>lab4_step2.str</td><td>산화막·실리콘 영역</td></tr><tr><td>3</td><td>ELECTRODE</td><td>lab4_step3.str</td><td>전극 4개의 위치</td></tr><tr><td>4</td><td>DOPING</td><td>lab4_step4.str</td><td>n+ 소스·드레인, p형 몸체</td></tr><tr><td>5</td><td>CONTACT, MODELS, METHOD, SOLVE init</td><td>lab4_step5.str</td><td>평형 전자 농도</td></tr><tr><td>6</td><td>SOLVE, LOG (Vd = 0.05 V)</td><td>lab4_idvg_lo.log</td><td>선형 영역 Id-Vg</td></tr><tr><td>7</td><td>SOLVE, LOG (Vd = 1.5 V)</td><td>lab4_idvg_hi.log</td><td>포화 영역 Id-Vg</td></tr><tr><td>8</td><td>SOLVE, LOG (Vg 고정, Vd 스윕)</td><td>lab4_idvd_vg1p0.log, lab4_idvd_vg1p5.log</td><td>출력 특성</td></tr><tr><td>9</td><td>SAVE (동작점)</td><td>lab4_on_lin.str, lab4_on_sat.str</td><td>반전층 단면</td></tr><tr><td>10</td><td>lab4_extract.in</td><td>(Output 창의 추출값)</td><td>Vt, SS, Ion, Ioff, DIBL</td></tr></tbody></table></div>
+<h3 id="단계-1-설계-변수와-메시-정의">단계 1  설계 변수와 메시 정의</h3>
+<p>덱의 첫 부분은 소자 치수를 SET 변수로 정한 다음 메시를 정의한다. 변수로 써 두면 나중에 게이트 길이나 산화막 두께를 바꿀 때 한 줄만 고치면 된다. x 방향은 소자 길이 방향이고 y 방향은 깊이 방향이며, y &lt; 0은 실리콘 표면 위의 게이트 산화막, y &gt; 0은 실리콘이다. x.mesh와 y.mesh는 지정한 위치에서의 격자 간격을 정하고, 위치 사이에서는 간격이 서서히 바뀐다. 코드 6.1가 이 단계의 명령이다.</p>
+<div class="code"><div class="cap"><b>코드 6.1</b> 단계 1: 설계 변수와 메시<button class="copy" type="button">복사</button></div><pre><code>SET Lsd=0.3           # source/drain length [um]
+SET Lg=0.5            # gate length [um]
+SET tox=0.008         # gate oxide thickness [um] (8 nm)
+SET tsi=0.6           # silicon depth [um]
+SET Vdd=1.5           # supply voltage [V]
+SET xend=2*$Lsd+$Lg   # total device width [um]
+
+MESH space.mult=1.0
+x.mesh location=0.0          spacing=0.05
+x.mesh location=$Lsd         spacing=0.01
+x.mesh location=$Lsd+$Lg/2   spacing=0.02
+x.mesh location=$Lsd+$Lg     spacing=0.01
+x.mesh location=$xend        spacing=0.05
+y.mesh location=-$tox        spacing=0.002
+y.mesh location=0.0          spacing=0.002
+y.mesh location=0.05         spacing=0.01
+y.mesh location=$tsi         spacing=0.1</code></pre></div>
+<div class="tbl"><div class="cap"><b>표 6.2</b> 단계 1 명령의 의미</div><table><thead><tr><th>명령</th><th>의미 / 설명</th></tr></thead><tbody><tr><td><code>SET Lg=0.5</code></td><td>게이트 길이 0.5 µm. 이후 $Lg로 참조한다</td></tr><tr><td><code>SET xend=2*$Lsd+$Lg</code></td><td>전체 폭 1.1 µm. DeckBuild가 산술식을 미리 계산한다</td></tr><tr><td><code>MESH space.mult=1.0</code></td><td>직접 메시를 만든다. space.mult는 모든 간격에 곱하는 배율이다</td></tr><tr><td><code>x.mesh location=$Lsd spacing=0.01</code></td><td>소스 접합(x = 0.3 µm) 근처를 10 nm로 촘촘하게</td></tr><tr><td><code>y.mesh location=0.0 spacing=0.002</code></td><td>실리콘 표면을 2 nm 간격으로. 반전층이 수 nm 두께이기 때문이다</td></tr><tr><td><code>y.mesh location=$tsi spacing=0.1</code></td><td>기판 바닥은 100 nm로 성기게 두어 절점 수를 줄인다</td></tr></tbody></table></div>
+<p>메시만 있고 재질이 정해지지 않은 상태는 저장할 수 없다(Victory Device가 &#x27;No material defined&#x27; 오류를 낸다). 그래서 메시는 단계 2에서 영역을 정한 뒤 저장한 lab4_step2.str로 확인한다. 그림 6.1에서 표면과 접합 근처의 격자가 촘촘하고 기판 깊은 곳이 성긴 것을 확인한다. 기준 실행의 메시는 절점 1711개, 삼각형 3248개이다.</p>
+<figure><img loading="lazy" src="../img/w06_step1_mesh.png" alt="그림 6.1"><figcaption><b>그림 6.1</b> lab4_step2.str에서 읽은 메시. (a) 소자 전체, (b) 소스 쪽 채널 끝(빨간 상자) 확대. 표면(y = 0)과 접합(x = 0.3 µm) 근처에 격자가 몰려 있다.</figcaption></figure>
+<div class="box tip"><div class="boxt">실무 팁</div><p>표면 간격(y = 0에서 0.002)을 0.004로 키우고 다시 실행해 Vt가 몇 mV 바뀌는지 보면 메시 수렴을 직접 확인할 수 있다.</p></div>
+<h3 id="단계-2-재질-영역-지정">단계 2  재질 영역 지정</h3>
+<p>REGION 명령은 메시의 어느 부분이 어떤 재질인지 정한다. y.max=0은 표면 위 전부(산화막), y.min=0은 표면 아래 전부(실리콘)를 뜻한다. 영역 번호는 이후 결과 파일에서 재질을 구분하는 번호가 된다. 이 단계 끝의 SAVE가 첫 번째 구조 파일을 쓴다.</p>
+<div class="code"><div class="cap"><b>코드 6.2</b> 단계 2: 재질 영역<button class="copy" type="button">복사</button></div><pre><code>REGION number=1 y.max=0 material=oxide
+REGION number=2 y.min=0 material=silicon
+SAVE outfile=lab4_step2.str</code></pre></div>
+<p>lab4_step2.str을 열어 그림 6.2처럼 실리콘 위에 8 nm 산화막이 덮여 있는지 확인한다. 소자 전체 그림에서는 산화막이 너무 얇아 보이지 않으므로 표면을 확대해야 한다.</p>
+<figure><img loading="lazy" src="../img/w06_step2_regions.png" alt="그림 6.2"><figcaption><b>그림 6.2</b> 재질 영역. (a) 소자 전체는 대부분 실리콘이고, (b) 표면을 확대하면 두께 8 nm의 게이트 산화막(노랑)이 보인다.</figcaption></figure>
+<h3 id="단계-3-전극-배치">단계 3  전극 배치</h3>
+<p>ELECTRODE는 전압을 걸고 전류를 읽을 경계를 지정한다. 게이트는 산화막 윗면(y = -tox)의 채널 위 구간, 소스와 드레인은 실리콘 표면(y = 0)의 양 끝 구간, 기판(substrate)은 소자 바닥 전체이다. 전극 이름은 나중에 SOLVE vgate=, vdrain= 같은 명령과 로그 열 이름(gate voltage, drain current)에 그대로 쓰인다.</p>
+<div class="code"><div class="cap"><b>코드 6.3</b> 단계 3: 전극<button class="copy" type="button">복사</button></div><pre><code>ELECTRODE name=gate      x.min=$Lsd x.max=$Lsd+$Lg y.min=-$tox y.max=-$tox
+ELECTRODE name=source    x.max=$Lsd               y.min=0 y.max=0
+ELECTRODE name=drain     x.min=$Lsd+$Lg           y.min=0 y.max=0
+ELECTRODE name=substrate bottom
+SAVE outfile=lab4_step3.str</code></pre></div>
+<div class="tbl"><div class="cap"><b>표 6.3</b> 단계 3 명령의 의미</div><table><thead><tr><th>명령</th><th>의미 / 설명</th></tr></thead><tbody><tr><td><code>x.min=$Lsd x.max=$Lsd+$Lg</code></td><td>게이트를 x = 0.3~0.8 µm에 둔다. 이 길이가 게이트 길이 Lg이다</td></tr><tr><td><code>y.min=-$tox y.max=-$tox</code></td><td>y 범위가 한 점이므로 전극은 산화막 윗면의 선이 된다</td></tr><tr><td><code>x.max=$Lsd</code></td><td>x.min을 생략하면 소자 왼쪽 끝(x = 0)부터라는 뜻이다</td></tr><tr><td><code>bottom</code></td><td>소자 바닥 경계 전체를 전극으로 쓴다</td></tr></tbody></table></div>
+<p>그림 6.3에서 전극 네 개가 서로 겹치지 않고 제자리에 있는지 확인한다. 게이트 끝과 소스·드레인 끝이 같은 x에서 만나면 게이트가 소스·드레인 확산 영역과 겹치지 않는 구조가 된다.</p>
+<figure><img loading="lazy" src="../img/w06_step3_electrodes.png" alt="그림 6.3"><figcaption><b>그림 6.3</b> lab4_step3.str의 전극 위치. 게이트(빨강)는 산화막 위, 소스(초록)와 드레인(보라)은 실리콘 표면, 기판(회색)은 바닥에 있다.</figcaption></figure>
+<div class="box note"><div class="boxt">참고</div><p>DeckBuild 없이 victorydevice를 직접 실행하면 $Lsd+$Lg 같은 산술식이 계산되지 않아 소스와 드레인이 같은 위치로 겹친다(&#x27;Overlapping Contacts&#x27;). DeckBuild에서 실행하면 이 문제는 생기지 않는다.</p></div>
+<h3 id="단계-4-도핑">단계 4  도핑</h3>
+<p>DOPING uniform은 지정한 직사각형 안에 일정한 농도의 불순물을 넣는다. 먼저 실리콘 전체를 1e17 cm^-3의 p형으로 만들고, 그 위에 소스와 드레인 자리에 1e20 cm^-3의 n형을 깊이 0.12 µm까지 겹쳐 넣는다. 겹친 영역의 알짜 도핑은 도너와 억셉터의 차이이므로 n+가 된다.</p>
+<div class="code"><div class="cap"><b>코드 6.4</b> 단계 4: 도핑<button class="copy" type="button">복사</button></div><pre><code>DOPING uniform p.type conc=1.0e17 x.min=0 x.max=$xend y.min=0 y.max=$tsi
+DOPING uniform n.type conc=1.0e20 x.min=0 x.max=$Lsd y.min=0 y.max=0.12
+DOPING uniform n.type conc=1.0e20 x.min=$Lsd+$Lg x.max=$xend y.min=0 y.max=0.12
+SAVE outfile=lab4_step4.str</code></pre></div>
+<p>lab4_step4.str에서 Net Doping을 로그 눈금으로 표시하고, 채널 중앙과 소스에서 깊이 방향 단면을 잘라 그림 6.4와 비교한다. 소스 단면에서 깊이 0.12 µm 근처의 골은 n형과 p형이 상쇄되는 금속학적 접합이다.</p>
+<figure><img loading="lazy" src="../img/w06_step4_doping.png" alt="그림 6.4"><figcaption><b>그림 6.4</b> lab4_step4.str의 도핑. (a) 알짜 도핑 2차원 분포, (b) 소스(x = 0.15 µm)와 채널 중앙(x = 0.55 µm)의 깊이 방향 단면. 접합 깊이는 0.12 µm이다.</figcaption></figure>
+<h3 id="단계-5-게이트-일함수-물리-모델-평형-해">단계 5  게이트 일함수, 물리 모델, 평형 해</h3>
+<p>CONTACT는 게이트 재료의 일함수를 4.5 eV로 정한다. 일함수는 평탄대 전압을 통해 Vt를 직접 움직이는 손잡이이다. MODELS의 cvt는 표면 산란과 전계에 따른 이동도 감소를 함께 다루는 반전층 이동도 모델이고, srh는 쇼클리-리드-홀 재결합, fldmob는 수평 전계에 따른 속도 포화이다. METHOD는 처음 몇 번은 Gummel 반복으로 가까이 간 다음 Newton 반복으로 수렴시키고, 수렴하지 않으면 전압 간격을 줄여(trap) 다시 시도하라는 뜻이다. SOLVE init은 모든 전극이 0 V인 평형 해를 구한다.</p>
+<div class="code"><div class="cap"><b>코드 6.5</b> 단계 5: 접촉, 모델, 평형 해<button class="copy" type="button">복사</button></div><pre><code>CONTACT name=gate workfunction=4.5
+MODELS cvt srh fldmob temperature=300
+METHOD gummel newton trap
+SOLVE init
+SAVE outfile=lab4_step5.str</code></pre></div>
+<p>lab4_step5.str에서 Electron Conc를 로그 눈금으로 본다. 그림 6.5처럼 n+ 소스·드레인에는 전자가 1e20 cm^-3 가까이 있지만 게이트 아래 채널은 비어 있어야 한다. 이 상태에서는 소스와 드레인 사이에 전류 통로가 없다.</p>
+<figure><img loading="lazy" src="../img/w06_step5_equilibrium.png" alt="그림 6.5"><figcaption><b>그림 6.5</b> 평형 상태(모든 전극 0 V)의 전자 농도. 게이트 아래 채널에는 전자가 거의 없다.</figcaption></figure>
+<h3 id="단계-6-vd-0-05-v-전달-특성">단계 6  Vd = 0.05 V 전달 특성</h3>
+<p>드레인에 작은 전압 0.05 V를 먼저 걸고, LOG로 기록을 시작한 다음 게이트 전압을 0 V에서 Vdd까지 25 mV씩 올린다. 드레인 전압이 작으면 채널 전체가 고르게 반전되므로 이 곡선을 선형 영역 전달 특성이라 한다. LOG off 뒤의 SAVE는 마지막 바이어스(Vg = 1.5 V, Vd = 0.05 V)의 내부 분포를 단계 9에서 쓰려고 저장한다.</p>
+<div class="code"><div class="cap"><b>코드 6.6</b> 단계 6: 선형 영역 Id-Vg<button class="copy" type="button">복사</button></div><pre><code>SOLVE vdrain=0.05
+LOG outfile=lab4_idvg_lo.log
+SOLVE vgate=0.0
+SOLVE vstep=0.025 vfinal=$Vdd name=gate
+LOG off
+SAVE outfile=lab4_on_lin.str</code></pre></div>
+<div class="tbl"><div class="cap"><b>표 6.4</b> 단계 6 명령의 의미</div><table><thead><tr><th>명령</th><th>의미 / 설명</th></tr></thead><tbody><tr><td><code>LOG outfile=...</code></td><td>이후 SOLVE마다 전극 전압·전류를 한 줄씩 기록한다(SSF 형식 .log)</td></tr><tr><td><code>SOLVE vgate=0.0</code></td><td>기록의 첫 점. LOG 앞에서 바이어스를 미리 잡아 두면 첫 점이 깨끗하다</td></tr><tr><td><code>vstep=0.025 vfinal=$Vdd name=gate</code></td><td>게이트만 25 mV씩 1.5 V까지 올린다(61점)</td></tr><tr><td><code>LOG off</code></td><td>기록을 닫는다. 다음 LOG는 새 파일을 연다</td></tr></tbody></table></div>
+<p>lab4_idvg_lo.log를 TonyPlot으로 열어 x축 gate voltage, y축 drain current로 놓는다. 그림 6.6의 (a)는 선형 눈금이다. 전달 컨덕턴스 gm = dId/dVg가 최대인 점에서 접선을 그어 전압축과 만나는 점이 최대 gm 외삽 문턱전압 Vt,lin이고, 기준 실행에서 0.623 V이다. 이 실습의 Vt,lin은 식 eq:vtlin의 Vd/2 보정을 하지 않은 접선 절편 그 자체이다. Vd/2 = 0.025 V를 빼면 약 0.597 V로, 본문 예제의 선형외삽 Vt와 같아진다. 이 실습은 Vd/2 보정 전의 접선 절편(0.623 V)을 Vt,lin으로 기록한다. (b)는 로그 눈금이다. 서브문턱 영역에서 전류가 한 자릿수(decade) 늘어나는 데 필요한 게이트 전압이 SS이며, 1e-12~1e-8 A/µm 구간에서 76.6 mV/dec이다. 상온의 이론 한계 60 mV/dec보다 큰 것은 공핍층 정전용량이 게이트 전압의 일부를 나눠 갖기 때문이다.</p>
+<figure><img loading="lazy" src="../img/w06_step6_idvg_lin.png" alt="그림 6.6"><figcaption><b>그림 6.6</b> Vd = 0.05 V 전달 특성. (a) 선형 눈금과 최대 gm 접선(빨간 점선), 초록선은 gm, (b) 로그 눈금과 SS 계산 구간(주황 띠).</figcaption></figure>
+<div class="box tip"><div class="boxt">실무 팁</div><p>전류 단위는 A/µm이다. 2차원 시뮬레이션은 깊이 방향(z) 폭 1 µm당 전류를 준다.</p><p>Vt,lin은 정의에 따라 값이 다르다. 같은 곡선에서 일정전류 기준(2e-7 A/µm)으로 읽으면 0.575 V이다.</p></div>
+<h3 id="단계-7-vd-vdd-전달-특성">단계 7  Vd = Vdd 전달 특성</h3>
+<p>SOLVE init으로 평형으로 돌아간 뒤 드레인 전압을 0.05 V에서 0.25 V 간격으로 1.5 V까지 올리고, 같은 게이트 스윕을 반복한다. 드레인을 한 번에 1.5 V로 올리지 않고 나눠 올리는 것은 Newton 반복이 앞 해를 초기값으로 써서 수렴하게 하기 위해서이다.</p>
+<div class="code"><div class="cap"><b>코드 6.7</b> 단계 7: 포화 영역 Id-Vg<button class="copy" type="button">복사</button></div><pre><code>SOLVE init
+SOLVE vdrain=0.05
+SOLVE vstep=0.25 vfinal=$Vdd name=drain
+LOG outfile=lab4_idvg_hi.log
+SOLVE vgate=0.0
+SOLVE vstep=0.025 vfinal=$Vdd name=gate
+LOG off
+SAVE outfile=lab4_on_sat.str</code></pre></div>
+<p>두 로그를 같은 그래프에 겹쳐 로그 눈금으로 그린다(그림 6.7). 일정전류 기준 2e-7 A/µm에서 읽은 문턱전압은 Vd = 0.05 V에서 0.575 V, Vd = 1.5 V에서 0.553 V이다. 드레인 전압이 소스 쪽 전위 장벽을 낮춰 문턱전압이 줄어든 것이고, 그 변화를 드레인 전압 변화로 나눈 값이 DIBL이다. 구동 전류 Ion은 Vg = Vd = 1.5 V의 전류 128.6 µA/µm, 누설 전류 Ioff는 Vg = 0 V, Vd = 1.5 V의 전류 1.79e-14 A/µm이다.</p>
+<div class="eq">\[\mathrm{DIBL} = \frac{V_{t,cc}(V_d=0.05\,\mathrm{V}) - V_{t,cc}(V_d=V_{dd})}{V_{dd}-0.05\,\mathrm{V}}\]<span class="eqn">(6.1)</span></div>
+<figure><img loading="lazy" src="../img/w06_step7_idvg_sat.png" alt="그림 6.7"><figcaption><b>그림 6.7</b> 두 드레인 전압의 전달 특성. 일정전류 기준선(회색 점선)과 만나는 두 점(삼각형)의 간격이 DIBL이 되고, 동그라미는 Ion과 Ioff를 읽는 점이다.</figcaption></figure>
+<div class="box note"><div class="boxt">참고</div><p>포화 곡선에서는 최대 gm 외삽을 Vt로 쓰지 않는다. 포화 영역의 전류는 (Vg - Vt)^2에 비례하므로 gm이 Vg = Vdd 근처에서 가장 크고, 그 접선의 절편(기준 실행에서 0.94 V)은 문턱전압이 아니다. 그래서 DIBL은 식 (6.1)처럼 두 곡선 모두 일정전류 기준으로 구한다.</p></div>
+<h3 id="단계-8-출력-특성">단계 8  출력 특성</h3>
+<p>출력 특성은 게이트 전압을 고정하고 드레인 전압을 0 V에서 Vdd까지 올리며 구한다. 게이트를 0.5 V씩 올려 원하는 값에 도달시킨 뒤 기록을 시작한다. Vg = 1.0 V와 1.5 V 두 곡선을 각각 다른 로그 파일에 쓴다.</p>
+<div class="code"><div class="cap"><b>코드 6.8</b> 단계 8: Id-Vd (Vg = 1.0 V, 1.5 V 중 앞부분)<button class="copy" type="button">복사</button></div><pre><code>SOLVE init
+SOLVE vgate=0.5
+SOLVE vgate=1.0
+LOG outfile=lab4_idvd_vg1p0.log
+SOLVE vdrain=0.0
+SOLVE vstep=0.05 vfinal=$Vdd name=drain
+LOG off</code></pre></div>
+<p>그림 6.8에서 드레인 전압이 작을 때는 전류가 거의 직선으로 늘고(선형 영역), Vd가 대략 Vg - Vt를 넘으면 드레인 쪽 채널이 핀치오프되어 전류가 거의 일정해진다(포화 영역). 점선은 단계 6의 Vt,lin으로 계산한 Vg - Vt이다. 포화 영역에서도 전류가 조금씩 늘어나는 것은 핀치오프 점이 소스 쪽으로 움직여 유효 채널 길이가 짧아지는 채널 길이 변조 때문이다. Vd = 1.5 V에서 Vg = 1.0 V의 전류는 33.2 µA/µm, Vg = 1.5 V는 128.4 µA/µm이다.</p>
+<figure><img loading="lazy" src="../img/w06_step8_idvd.png" alt="그림 6.8"><figcaption><b>그림 6.8</b> 출력 특성(Vg = 1.0 V, 1.5 V). 점선은 Vg - Vt,lin으로, 선형 영역과 포화 영역의 대략적인 경계를 표시한다.</figcaption></figure>
+<h3 id="단계-9-반전층-단면">단계 9  반전층 단면</h3>
+<p>단계 6과 7의 마지막에 저장한 두 구조 파일은 같은 게이트 전압(1.5 V)에서 드레인 전압만 다르다. lab4_on_lin.str과 lab4_on_sat.str을 Victory Visual로 열고 Electron Conc를 로그 눈금으로 표시한 뒤, 표면 40 nm만 보이도록 확대한다. 추가 명령은 없고, 덱에서 이미 실행한 SAVE 두 줄이 이 단계의 입력이다.</p>
+<div class="code"><div class="cap"><b>코드 6.9</b> 단계 9에서 여는 두 동작점 파일<button class="copy" type="button">복사</button></div><pre><code>SAVE outfile=lab4_on_lin.str    # end of STEP 6: Vg=1.5 V, Vd=0.05 V
+SAVE outfile=lab4_on_sat.str    # end of STEP 7: Vg=1.5 V, Vd=1.5 V</code></pre></div>
+<p>그림 6.9 (a)에서 채널 표면 전체가 소스·드레인과 같은 색으로 이어져 있다. 이것이 반전층이다. (c)의 깊이 단면에서 Vg = 1.5 V의 표면 전자 농도는 약 1e19 cm^-3으로, 평형 상태(약 1e9 cm^-3)보다 열 자릿수 가까이 크고, 깊이 수 nm 안에서 급격히 줄어든다. 단계 1에서 표면 메시를 2 nm로 촘촘하게 잡은 이유가 여기에 있다. (b)는 드레인 전압이 1.5 V일 때이다. 드레인 가까운 표면의 전자 농도가 낮아진 것이 핀치오프이며, 이 구간에서는 전자가 반전층이 아니라 공핍 영역의 강한 전계에 실려 드레인으로 간다.</p>
+<figure><img loading="lazy" src="../img/w06_step9_inversion.png" alt="그림 6.9"><figcaption><b>그림 6.9</b> Vg = 1.5 V에서의 전자 농도. (a) Vd = 0.05 V, (b) Vd = 1.5 V(드레인 쪽 핀치오프), (c) 채널 중앙의 깊이 방향 단면: 평형(회색 점선)과 반전 상태(파랑)의 비교.</figcaption></figure>
+<h3 id="단계-10-victory-extract로-특성-추출">단계 10  Victory Extract로 특성 추출</h3>
+<p>lab4_extract.in은 두 전달 특성 로그를 읽어 곡선(CURVE)을 만들고 EXTRACT로 수치를 뽑는다. maxslope.xintercept는 최대 기울기 점의 접선 절편, 즉 최대 gm 외삽 Vt이다. intercept(y=..)는 곡선이 주어진 전류와 만나는 게이트 전압, intercept(x=..)는 주어진 게이트 전압의 전류를 돌려준다. SS는 전류 1e-8 A/µm에서의 로그 기울기의 역수이다. DeckBuild는 EXTRACT 결과를 변수로 저장하므로 마지막 줄에서 $vtcc_lin처럼 앞의 결과를 쓸 수 있다.</p>
+<div class="code"><div class="cap"><b>코드 6.10</b> 단계 10: lab4_extract.in의 추출 명령<button class="copy" type="button">복사</button></div><pre><code>LOAD in=lab4_idvg_lo.log
+CURVE name=lin     x=&quot;abs(gate Voltage)&quot; y=&quot;abs(drain Current)&quot;
+CURVE name=lin_log x=&quot;abs(gate Voltage)&quot; y=&quot;log10(abs(drain Current))&quot;
+CURVE name=lin_slope expression=&quot;derivative(curve.lin_log)&quot;
+EXTRACT.maxslope.xintercept name=vt_lin in=lin
+EXTRACT.curve name=vtcc_lin expression=&quot;intercept(y=$Iref, abs(curve.lin))&quot;
+EXTRACT.curve name=vg_ss expression=&quot;intercept(y=1e-8, abs(curve.lin))&quot;
+EXTRACT.curve name=slope_lin expression=&quot;intercept(x=$vg_ss, curve.lin_slope)&quot;
+EXTRACT.vdoe name=ss expression=&quot;1000/$slope_lin&quot;
+
+LOAD in=lab4_idvg_hi.log
+CURVE name=sat     x=&quot;abs(gate Voltage)&quot; y=&quot;abs(drain Current)&quot;
+EXTRACT.curve name=vtcc_sat expression=&quot;intercept(y=$Iref, abs(curve.sat))&quot;
+EXTRACT.curve name=ion  expression=&quot;intercept(x=$Vdd, abs(curve.sat))&quot;
+EXTRACT.curve name=ioff expression=&quot;intercept(x=0.0, abs(curve.sat))&quot;
+EXTRACT.vdoe name=dibl expression=&quot;1000*($vtcc_lin - $vtcc_sat)/($Vdd - $Vdlin)&quot;</code></pre></div>
+<p>Output 창에 vt_lin=0.622597, vtcc_lin=0.574993, ss=76.9219, vtcc_sat=0.552168, ion=0.000128569, ioff=1.78664e-14, dibl=15.7414가 출력되면 기준 실행과 같다. 같은 로그에서 SS를 1e-12~1e-8 A/µm 구간의 최솟값으로 정의하거나 일정전류 Vt를 로그 전류에서 보간하면, SS와 DIBL이 Victory Extract 값과 조금 다르게 나온다(표 6.5의 두 열). 지표의 값은 추출 정의에 따라 달라지므로, 값을 보고할 때는 정의를 함께 적는다.</p>
+<div class="box tip"><div class="boxt">실무 팁</div><p>CURVE의 열 이름은 대소문자를 가리지 않는다. 로그 파일을 TonyPlot으로 열었을 때 보이는 이름을 그대로 쓴다.</p><p>intercept(y=..)는 첫 교차점을 돌려준다. 곡선이 잡음으로 여러 번 교차하면 값이 튈 수 있다.</p></div>
+<h3 id="ai-활용-덱-해설과-vt-예측을-시뮬레이션으로-검증">AI 활용  덱 해설과 Vt 예측을 시뮬레이션으로 검증</h3>
+<p>AI 도구는 덱 명령을 설명하거나 결과를 예측하는 데 쓸모가 있지만, 틀린 매개변수 이름이나 그럴듯한 숫자를 자신 있게 내놓기도 한다. 이 단계의 목적은 AI의 답을 그대로 쓰지 않고 매뉴얼과 시뮬레이션으로 확인하는 습관을 들이는 것이다. 다음 절차를 따른다.</p>
+<ol><li>코드 6.5의 네 줄(CONTACT, MODELS, METHOD, SOLVE init)을 AI에게 주고 줄마다 의미를 설명하게 한다. 설명이 Victory Device 사용자 매뉴얼의 해당 명령 항목과 맞는지 대조하고, 틀리거나 매뉴얼에 없는 내용을 기록한다.</li><li>AI에게 이 소자(tox = 8 nm, 몸체 1e17 cm^-3, 게이트 일함수 4.5 eV)의 문턱전압을 장채널 식으로 계산하게 하고, 사용한 식과 중간값(Cox, 페르미 전위, 평탄대 전압)을 함께 받는다.</li><li>AI의 Vt 예측을 단계 10의 vt_lin, vtcc_lin과 비교하고 차이를 계산한다. 차이가 생긴 원인(Vt 정의의 차이, 단채널 효과, 양자 효과 무시 등)을 한 문단으로 쓴다.</li><li>AI에게 workfunction을 4.7 eV로 바꾸면 Vt가 얼마나 변하는지 예측하게 한 뒤, 덱의 그 값만 바꿔 실행해 확인한다.</li></ol>
+<p>결과는 report.md의 &#x27;AI 사용 기록&#x27; 절에 도구 이름, 질문의 요지, AI 답의 핵심, 검증 방법과 결과, 틀린 점의 순서로 적는다. AI 답이 맞았더라도 무엇으로 확인했는지를 반드시 적는다.</p>
+<h3 id="기준-결과">기준 결과</h3>
+<p>표 6.5는 기준 실행에서 얻은 값이다. 같은 덱을 그대로 실행했다면 자기 결과가 이 값과 거의 같아야 한다. 맞지 않으면 덱을 고쳤거나 메시가 바뀌었는지 먼저 확인한다. &#x27;로그 직접 계산&#x27; 열은 로그에서 SS를 1e-12~1e-8 A/µm 구간의 최솟값으로, 일정전류 Vt를 로그 전류 보간으로 구한 값이다.</p>
+<div class="tbl"><div class="cap"><b>표 6.5</b> 실습 4 기준 결과 (Lg = 0.5 µm, tox = 8 nm, 몸체 1e17 cm^-3, 일함수 4.5 eV)</div><table><thead><tr><th>지표</th><th>정의</th><th>기준값 (로그 직접 계산)</th><th>Victory Extract</th></tr></thead><tbody><tr><td>Vt,lin</td><td>Vd = 0.05 V, 최대 gm 외삽</td><td>0.623 V</td><td>0.623 V</td></tr><tr><td>Vt,cc(lin)</td><td>Vd = 0.05 V, Id = 2e-7 A/µm</td><td>0.575 V</td><td>0.575 V</td></tr><tr><td>Vt,cc(sat)</td><td>Vd = 1.5 V, Id = 2e-7 A/µm</td><td>0.553 V</td><td>0.552 V</td></tr><tr><td>SS</td><td>Vd = 0.05 V, 1e-12~1e-8 A/µm 최소</td><td>76.6 mV/dec</td><td>76.9 mV/dec</td></tr><tr><td>Ion</td><td>Vg = Vd = 1.5 V</td><td>128.6 µA/µm</td><td>128.6 µA/µm</td></tr><tr><td>Ioff</td><td>Vg = 0 V, Vd = 1.5 V</td><td>1.79e-14 A/µm</td><td>1.79e-14 A/µm</td></tr><tr><td>DIBL</td><td>식 (6.1)</td><td>15.2 mV/V</td><td>15.7 mV/V</td></tr><tr><td>Id(Vg=1.0, Vd=1.5)</td><td>출력 특성 끝점</td><td>33.2 µA/µm</td><td>-</td></tr><tr><td>Id(Vg=1.5, Vd=1.5)</td><td>출력 특성 끝점</td><td>128.4 µA/µm</td><td>-</td></tr></tbody></table></div>
+<h3 id="실습-과제">실습 과제</h3>
+<p>다음 과제는 lab4_mosfet.in에서 변수 하나만 바꿔 실행한다. 실행이 끝나면 lab4_idvg_lo.log와 lab4_idvg_hi.log의 이름을 과제 번호에 맞게 바꿔 둔다(다음 실행이 같은 이름으로 덮어쓰기 때문이다). 각 과제에서 예상 경향을 먼저 물리로 적고, 시뮬레이션 결과로 확인한다.</p>
+<ol><li>단채널 효과: SET Lg=0.25로 바꿔 실행하고 두 로그를 task1_lo.log, task1_hi.log로 저장한다. Vt,cc(lin), Vt,cc(sat), DIBL을 기준 결과와 비교하고, 게이트 길이가 줄 때 문턱전압이 낮아지고(Vt 롤오프) DIBL이 커지는 이유를 소스·드레인 공핍 영역이 채널 전하를 나눠 갖는 전하 분담 관점에서 설명한다.</li><li>몸체 도핑: Lg를 0.5로 되돌리고 첫 번째 DOPING 줄의 conc를 3.0e17로 바꿔 실행한 뒤 lab4_idvg_lo.log를 task2_lo.log로 저장한다. Vt,lin과 SS가 어느 쪽으로 움직이는지 예측하고, 공핍 전하 Qdep와 공핍층 정전용량 Cdep로 설명한다. 주의: 이 소자는 문턱전압이 높아져 Vd = 0.05 V 스윕(Vg ≤ 1.5 V)의 끝 부근에서 gm이 최대가 된다. 최대 gm 점이 스윕 끝에 걸리면 접선 위치가 스윕 범위에 따라 달라질 수 있으므로, gm 곡선을 함께 그려 최대점이 스윕 끝에 있는지 확인하고 보고서에 적는다.</li><li>AI 활용 과제: AI에게 과제 2의 Vt,lin을 장채널 문턱전압 식으로 예측하게 하고(식과 중간값 포함), 과제 2의 시뮬레이션 값과 비교한다. 장채널 식의 Vt는 표면 전위가 2φF인 조건의 문턱전압이므로, 시뮬레이션의 접선 절편 Vt,lin에서 Vd/2(0.025 V)를 뺀 값과 비교하는 것이 정의가 맞는 비교이다(식 eq:vtlin). 보정 전후 두 값과의 오차를 모두 적고, 예측 오차와 그 원인을 report.md의 &#x27;AI 사용 기록&#x27;에 쓴다.</li></ol>
+<h3 id="제출물">제출물</h3>
+<p>단계 6~8과 과제에서 얻은 전달·출력 특성 로그, 결과 표, 과제 답, AI 사용 기록을 제출한다. 구체적인 제출 파일 목록과 형식은 과제 안내서를 따른다.</p></main></div>
+<footer><div class="wrap">TCAD를 이용한 반도체 소자 시뮬레이션과 설계 · AX 교과목 (AI 활용 학습·AI 채점 피드백) · 생성 2026-12-03</div></footer>
+</body></html>

@@ -1,0 +1,138 @@
+# ===== FINAL PROJECT - NMOS built by PROCESS: Victory Process -> Mesh -> Device =====
+# Team project. Edit ONLY the "PROCESS KNOBS" block (and the VARIANT block once,
+# with the Lg/Vdd of your team variant). Everything else is fixed for fair grading.
+# 2D cross-section (x = lateral, z = depth). Implants are analytic (Pearson tables):
+# deterministic, so the same deck always gives the same numbers.
+# Run the whole deck in DeckBuild; it takes about 3-4 minutes.
+# Do NOT put QUIT between the GO sections - DeckBuild would stop there.
+GO victoryprocess simflags="-P 1"
+
+#### VARIANT (fixed - copy the values of your team variant) ####
+SET Lg=0.18           # drawn gate length [um]   A=0.18  B=0.15  C=0.13
+SET Vdd=1.5           # supply voltage [V]       A=1.5   B=1.2   C=1.2
+
+#### PROCESS KNOBS (free, within the allowed range) ####
+SET Tox=0.004         # gate oxide [um]                0.0025 .. 0.006 AND Vdd/Tox <= 5 MV/cm
+SET VtDose=5.0e12     # Vt-adjust boron dose [cm-2]    1e10 .. 3e13   (1e10 = practically none)
+SET VtE=15            # Vt-adjust boron energy [keV]   10 .. 30
+SET HaloDose=1.0e10   # halo boron dose, total [cm-2]  1e10 .. 8e13   (split left/right)
+SET HaloE=15          # halo boron energy [keV]        10 .. 20       (tilt 30 deg fixed)
+SET LddDose=1.0e14    # LDD arsenic dose [cm-2]        1e13 .. 1e15   (5 keV fixed)
+SET Tspc=0.04         # nitride spacer width [um]      0.02 .. 0.06
+SET Tpk=1000          # S/D anneal peak temp [C]       950 .. 1100
+SET Tsoak=2           # soak time at peak [s]          1 .. 30
+
+#### FIXED (do not change) ####
+SET Nsub=3.0e16       # p-substrate boron [cm-3]
+SET Lsd=0.35          # source/drain length [um]
+SET Tpoly=0.10        # n+ poly gate thickness [um]
+SET Tsub=0.6          # silicon depth [um]
+SET Xmax=2*$Lsd+$Lg   # domain width
+SET Gx1=$Lsd          # gate left edge
+SET Gx2=$Lsd+$Lg      # gate right edge
+SET Tgs=$Tpoly+$Tox   # gate stack height (etch depth)
+SET HaloHalf=$HaloDose/2
+SET Tetch=$Tspc+0.01  # spacer etch-back depth
+SET Tramp=($Tpk-700)/50   # ramp time at 50 C/s [s]
+SET Mx1=$Gx1-$Tspc-0.05   # source metal right edge (clear of the spacer)
+SET Mx2=$Gx2+$Tspc+0.05   # drain metal left edge
+SET Ma=$Gx1-0.03      # mesh lines around the gate edges
+SET Mb=$Gx1+0.03
+SET Mc=$Gx2-0.03
+SET Md=$Gx2+0.03
+SET Xs=$Lsd/4         # electrode pick points (inside the Al pads / poly)
+SET Xd=$Xmax-$Lsd/4
+SET Xg=$Lsd+$Lg/2
+SET Zg=-$Tox-$Tpoly/2
+
+#### (0) p-type substrate ####
+INIT material=silicon orientation=100 dopants=boron dopingvalues=$Nsub \
+ from=0 to=$Xmax depth=$Tsub gasheight=0.3 resolution=0.01 meshdepth=2 \
+ flow.dim=2D_xz
+LINE x location=0      spacing=0.05
+LINE x location=$Gx1   spacing=0.005
+LINE x location=$Gx2   spacing=0.005
+LINE x location=$Xmax  spacing=0.05
+LINE z location=0      spacing=0.002
+LINE z location=0.1    spacing=0.01
+LINE z location=$Tsub  spacing=0.1
+
+#### (1) Vt-adjust implant (blanket, 7 deg tilt against channeling) + well drive ####
+#     the 900 C / 10 min step stands for the thermal budget of gate oxidation
+IMPLANT boron energy=$VtE dose=$VtDose tilt=7 rotation=90
+DIFFUSE time=10 minutes temperature=900
+
+#### (2) gate stack: oxide + n+ poly, then pattern ####
+DEPOSIT material=oxide thickness=$Tox conformal
+DEPOSIT material=polysilicon thickness=$Tpoly conformal \
+ dopants=phosphorus dopingvalues=1.0e20 doping.activate=full
+ETCH dry material="polysilicon,oxide" thickness=$Tgs left.to.x=$Gx1
+ETCH dry material="polysilicon,oxide" thickness=$Tgs right.to.x=$Gx2
+
+#### (3) LDD (self-aligned to the gate) + halo (tilt 30 deg, from both sides) ####
+IMPLANT arsenic energy=5 dose=$LddDose tilt=7 rotation=90
+IMPLANT boron energy=$HaloE dose=$HaloHalf tilt=30 rotation=0
+IMPLANT boron energy=$HaloE dose=$HaloHalf tilt=30 rotation=180
+
+#### (4) nitride spacer: conformal deposit + anisotropic etch-back ####
+DEPOSIT conformal material=nitride thickness=$Tspc
+ETCH dry material=nitride thickness=$Tetch
+
+#### (5) deep S/D implant (masked by gate + spacer) ####
+IMPLANT arsenic energy=20 dose=3.0e15 tilt=7 rotation=90
+
+#### (6) S/D activation anneal: ramp up 50 C/s -> soak -> ramp down ####
+DIFFUSE time=$Tramp sec temperature=700 t.final=$Tpk
+DIFFUSE time=$Tsoak sec temperature=$Tpk
+DIFFUSE time=$Tramp sec temperature=$Tpk t.final=700
+SAVE name=fin_after_anneal visualstr.conformal
+
+#### (7) S/D contacts ####
+DEPOSIT material=aluminum thickness=0.05 conformal left.to.x=$Mx1
+DEPOSIT material=aluminum thickness=0.05 conformal right.to.x=$Mx2
+EXPORT name="fin_proc.str"
+
+GO victorymesh simflags="-P 4"
+#### re-mesh for the device: fine at the channel surface and the gate edges ####
+LOAD in=fin_proc.str
+LINE x location=0      spacing=0.04
+LINE x location=$Ma    spacing=0.004
+LINE x location=$Mb    spacing=0.004
+LINE x location=$Mc    spacing=0.004
+LINE x location=$Md    spacing=0.004
+LINE x location=$Xmax  spacing=0.04
+LINE z location=-0.15  spacing=0.05
+LINE z location=0      spacing=0.001
+LINE z location=0.03   spacing=0.005
+LINE z location=0.15   spacing=0.02
+LINE z location=$Tsub  spacing=0.1
+REMESH conformal
+SAVE out=fin_mesh.str
+
+GO victorydevice simflags="-P 1"
+MESH infile=fin_mesh.str
+ELECTRODE name=source    coor.region=($Xs, -0.03)
+ELECTRODE name=drain     coor.region=($Xd, -0.03)
+ELECTRODE name=gate      coor.region=($Xg, $Zg)
+ELECTRODE name=substrate bottom
+#### n+ poly gate: workfunction fixed (Vt must come from the PROCESS) ####
+CONTACT name=gate workfunction=4.17
+MODELS cvt srh fldmob temperature=300 print
+METHOD gummel newton trap
+#### (1) Id-Vg at Vd=0.05 V -> Vt(lin), SS ####
+SOLVE init
+SOLVE vdrain=0.05
+LOG outfile=fin_idvg_lo.log
+SOLVE vgate=0.0
+SOLVE vstep=0.025 vfinal=$Vdd name=gate
+LOG off
+#### (2) Id-Vg at Vd=Vdd -> Vt(sat), DIBL, Ion, Ioff ####
+SOLVE init
+SOLVE vdrain=0.1
+SOLVE vstep=0.1 vfinal=$Vdd name=drain
+LOG outfile=fin_idvg_hi.log
+SOLVE vgate=0.0
+SOLVE vstep=0.025 vfinal=$Vdd name=gate
+LOG off
+SAVE outfile=fin_final.str
+QUIT

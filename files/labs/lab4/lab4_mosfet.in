@@ -1,0 +1,86 @@
+# LAB 4 - planar n-MOSFET built line by line in Victory Device.
+# Structure (mesh, regions, electrodes, doping) -> IdVg (Vd=0.05 V, Vd=Vdd)
+# -> IdVd -> inversion layer. Each step saves a file you can open in
+# TonyPlot / Victory Visual. Run with -P 1 on this machine.
+GO victorydevice simflags="-P 1"
+
+# ===== STEP 1 : variables and mesh =====
+SET Lsd=0.3           # source/drain length [um]
+SET Lg=0.5            # gate length [um]
+SET tox=0.008         # gate oxide thickness [um] (8 nm)
+SET tsi=0.6           # silicon depth [um]
+SET Vdd=1.5           # supply voltage [V]
+SET xend=2*$Lsd+$Lg   # total device width [um]
+
+MESH space.mult=1.0
+x.mesh location=0.0          spacing=0.05
+x.mesh location=$Lsd         spacing=0.01
+x.mesh location=$Lsd+$Lg/2   spacing=0.02
+x.mesh location=$Lsd+$Lg     spacing=0.01
+x.mesh location=$xend        spacing=0.05
+y.mesh location=-$tox        spacing=0.002
+y.mesh location=0.0          spacing=0.002
+y.mesh location=0.05         spacing=0.01
+y.mesh location=$tsi         spacing=0.1
+
+# ===== STEP 2 : regions (materials) =====
+REGION number=1 y.max=0 material=oxide
+REGION number=2 y.min=0 material=silicon
+SAVE outfile=lab4_step2.str
+
+# ===== STEP 3 : electrodes =====
+ELECTRODE name=gate      x.min=$Lsd x.max=$Lsd+$Lg y.min=-$tox y.max=-$tox
+ELECTRODE name=source    x.max=$Lsd               y.min=0 y.max=0
+ELECTRODE name=drain     x.min=$Lsd+$Lg           y.min=0 y.max=0
+ELECTRODE name=substrate bottom
+SAVE outfile=lab4_step3.str
+
+# ===== STEP 4 : doping =====
+DOPING uniform p.type conc=1.0e17 x.min=0 x.max=$xend y.min=0 y.max=$tsi
+DOPING uniform n.type conc=1.0e20 x.min=0 x.max=$Lsd y.min=0 y.max=0.12
+DOPING uniform n.type conc=1.0e20 x.min=$Lsd+$Lg x.max=$xend y.min=0 y.max=0.12
+SAVE outfile=lab4_step4.str
+
+# ===== STEP 5 : gate contact, physical models, equilibrium =====
+CONTACT name=gate workfunction=4.5
+MODELS cvt srh fldmob temperature=300
+METHOD gummel newton trap
+SOLVE init
+SAVE outfile=lab4_step5.str
+
+# ===== STEP 6 : IdVg at Vd = 0.05 V (linear region) =====
+SOLVE vdrain=0.05
+LOG outfile=lab4_idvg_lo.log
+SOLVE vgate=0.0
+SOLVE vstep=0.025 vfinal=$Vdd name=gate
+LOG off
+SAVE outfile=lab4_on_lin.str
+
+# ===== STEP 7 : IdVg at Vd = Vdd (saturation region) =====
+SOLVE init
+SOLVE vdrain=0.05
+SOLVE vstep=0.25 vfinal=$Vdd name=drain
+LOG outfile=lab4_idvg_hi.log
+SOLVE vgate=0.0
+SOLVE vstep=0.025 vfinal=$Vdd name=gate
+LOG off
+SAVE outfile=lab4_on_sat.str
+
+# ===== STEP 8 : IdVd at Vg = 1.0 V and Vg = 1.5 V =====
+SOLVE init
+SOLVE vgate=0.5
+SOLVE vgate=1.0
+LOG outfile=lab4_idvd_vg1p0.log
+SOLVE vdrain=0.0
+SOLVE vstep=0.05 vfinal=$Vdd name=drain
+LOG off
+SOLVE init
+SOLVE vgate=0.5
+SOLVE vgate=1.0
+SOLVE vgate=1.5
+LOG outfile=lab4_idvd_vg1p5.log
+SOLVE vdrain=0.0
+SOLVE vstep=0.05 vfinal=$Vdd name=drain
+LOG off
+
+QUIT

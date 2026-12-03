@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4주차 Victory Device 구조 정의 · TCAD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/style.css"><script defer src="../assets/site.js"></script>
+</head><body>
+<header class="top"><div class="wrap"><a class="brand" href="../index.html">TCAD<span>소자 시뮬레이션과 설계</span></a>
+<button class="menu" type="button" aria-label="메뉴">☰</button><nav><a href="../index.html">홈</a><a href="../schedule.html" class="on">주차별 일정</a><a href="../labs.html">실습</a><a href="../projects.html">프로젝트</a><a href="../grading.html">평가</a><a href="../ai.html">AI 활용</a><a href="../start.html">시작하기</a></nav></div></header>
+<div class="wrap main"><main><div class="crumb"><a href="../schedule.html">주차별 일정</a> › 4주차</div><h1>4주차  Victory Device 구조 정의</h1><p class="sub">이론: MESH·REGION·DOPING·ELECTRODE, 전극·솔브 · 실습/활동: 실습 2</p><div class="actions"><a class="btn" href="../lectures/w04.html">▶ 강의 슬라이드 (나레이션)</a><a class="btn" href="../labs/lab2.html">실습 2 따라하기</a></div><div class="box goals"><div class="boxt">학습 목표</div><ul><li>victorydevice만으로 소자 구조를 직접 정의할 수 있다.</li><li>MESH, REGION, DOPING, ELECTRODE의 역할과 작성 순서를 구분할 수 있다.</li><li>메시 밀도를 공핍층과 표면처럼 물리량이 급변하는 곳에 맞추어 설계할 수 있다.</li><li>MODELS, METHOD, SOLVE로 바이어스를 램프하여 첫 I-V 곡선을 얻을 수 있다.</li><li>소자 도구 단독의 PN 다이오드 덱을 완성하고 각 명령 블록의 역할을 설명할 수 있다.</li></ul></div><h2>이 주의 내용</h2><ol class='outline'><li>4.1 소자 도구 단독 흐름</li><li>4.2 MESH: 격자 정의</li><li>4.3 REGION: 영역 정의</li><li>4.4 DOPING: 도핑 정의</li><li>4.5 ELECTRODE와 CONTACT: 단자 정의</li><li>4.6 MODELS, METHOD, SOLVE: 물리와 해법</li><li>4.7 실습 예제: 소자 도구 단독 PN 다이오드</li><li>4.8 정리: 흔한 실수와 설계 관점</li><li>실습 2  Victory Device 단독 구조 정의와 첫 I-V</li></ol><div class="aibox"><h2 id="ai-활용-이론-학습-구조-정의와-메시-설계의-물리">AI 활용 이론 학습: 구조 정의와 메시 설계의 물리</h2>
+<p>4주차부터는 AI를 쓰는 방식이 한 단계 넓어진다. 앞의 세 장에서는 개념 질문만 했다면, 이제는 AI가 내놓을 법한 답을 감별하는 연습을 한다. 원칙은 그대로이다. 해석·설계는 내가 하고, AI는 리뷰·검증 파트너다. 혼자 먼저 풀고, 그다음에 AI의 답을 본다. 판정 근거는 ① 이 주차의 식·가정·물리, ② 시뮬레이션 결과(로그, 구조, EXTRACT 값), ③ Victory 매뉴얼·덱 문법, ④ 원출처 문헌·측정 데이터의 네 가지뿐이다. &#x27;AI가 그렇다고 했다&#x27;는 근거가 아니다.</p>
+<h3 id="혼자-먼저-풀기">혼자 먼저 풀기</h3>
+<p>다음 질문에 강의 자료를 보지 않고 답을 쓴다. 계산은 식 \(V_{bi} = \frac{kT}{q} \ln\!\left(\frac{N_A N_D}{n_i^2}\right)\)와 \(W = \sqrt{\frac{2\varepsilon_s V_{bi}}{q}\left(\frac{1}{N_A} + \frac{1}{N_D}\right)} \;\approx\; \sqrt{\frac{2\varepsilon_s V_{bi}}{q N_D}} \quad (N_A \gg N_D)\), 실온 값 kT/q ≈ 0.0259 V, ni ≈ 10¹⁰ cm⁻³, εs = 11.7 ε0만 쓴다. 질문: &#x27;p+ 쪽 \(N_A = 10^{18}\), n 쪽 \(N_D = 10^{16}\,\mathrm{cm^{-3}}\)인 계단 접합 다이오드에서 내장전위와 공핍층 폭을 어림하고, 공핍층이 어느 쪽으로 퍼지는지 밝혀라. 그 결과로 접합부 메시 간격을 정하고, 순방향 I-V를 얻는 Victory Device 덱의 머리와 해석부를 써라.&#x27; 자기 답을 다 쓴 다음에 4주차 강의로 넘어간다.</p>
+<h3 id="ai-답-감별">AI 답 감별</h3>
+<p>코드 4.1는 같은 질문에 대해 AI가 낼 법한 답을 흉내 내어 교수자가 작성한 예시이다. 실제 AI의 출력이 아니며, 이 주차에서 흔히 나오는 유형의 오류가 3개 들어 있다. AI를 쓰지 말고 이 주차의 내용만으로 오류를 모두 찾는다. 각 오류마다 어디가, 무엇이, 왜 틀렸는지를 적고, 그것을 반박하는 근거가 ①~④ 가운데 무엇인지 절 번호, 식 번호, 표 번호를 들어 밝힌다. 맞는 문장을 틀렸다고 지적한 경우도 오답으로 친다.</p>
+<div class="code"><div class="cap"><b>코드 4.1</b> 감별 연습용 &#x27;AI가 낼 법한 답&#x27;. 교수자가 AI의 답을 흉내 내어 작성하였고 오류 3개를 일부러 넣었다.<button class="copy" type="button">복사</button></div><pre><code>[AI가 낼 법한 답 - 교수자 작성 예시, 오류 3개 포함]
+1. 내장전위: Vbi = (kT/q) ln(NA*ND/ni^2) = 0.0259 x ln(1e34/1e20) ~ 0.83 V.
+2. 공핍층 폭: NA &gt;&gt; ND이므로 W ~ sqrt(2*es*Vbi/(q*ND)) ~ 0.33 um.
+   도핑이 높은 p+ 쪽이 이온화 전하를 더 많이 내놓으므로 공핍층은 대부분 p+ 쪽으로 퍼진다.
+3. 메시: 접합부 간격 4 nm는 W보다 80배 이상 작아 공핍층을 충분히 분해한다.
+   벌크로 갈수록 간격을 점진적으로 늘린다. 덱을 처음 시험할 때는
+   MESH space.mult=0.5로 두면 격자가 성겨져 빨리 돈다.
+4. 덱:
+go atlas
+MESH space.mult=1.0
+x.mesh location=0.0 spacing=0.2
+x.mesh location=1.0 spacing=0.2
+y.mesh location=0.0 spacing=0.005
+y.mesh location=0.5 spacing=0.004
+y.mesh location=3.0 spacing=0.2
+REGION number=1 material=silicon
+ELECTRODE name=anode y.min=0 y.max=0
+ELECTRODE name=cathode bottom
+DOPING uniform p.type conc=1e18 y.min=0 y.max=0.5
+DOPING uniform n.type conc=1e16 y.min=0.5 y.max=3.0
+MODELS conmob fldmob srh auger bgn temperature=300 print
+METHOD gummel newton trap
+SOLVE init
+LOG outfile=pn_fwd.log
+SOLVE vstep=0.025 vfinal=1.0 name=anode
+LOG off</code></pre></div>
+<p>찾은 오류는 표 4.1의 형식으로 정리한다. 근거 열에는 &#x27;4주차 강의, 식 \(W = \sqrt{\frac{2\varepsilon_s V_{bi}}{q}\left(\frac{1}{N_A} + \frac{1}{N_D}\right)} \;\approx\; \sqrt{\frac{2\varepsilon_s V_{bi}}{q N_D}} \quad (N_A \gg N_D)\)(①)&#x27;, &#x27;복사본에서 실행한 로그(②)&#x27;, &#x27;Victory 매뉴얼의 MESH 설명(③)&#x27;처럼 출처와 번호를 함께 적는다. 덱에 관한 오류를 실행으로 확인할 때는 실습 폴더가 아니라 복사본 폴더에서 실행한다.</p>
+<div class="tbl"><div class="cap"><b>표 4.1</b> AI 답 감별 기록표. 오류 하나에 한 줄씩 적는다.</div><table><thead><tr><th>위치</th><th>무엇이 틀렸나</th><th>왜 틀렸나 (근거 ①~④와 출처)</th><th>확인 방법</th></tr></thead><tbody><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr></tbody></table></div>
+<h3 id="ai-유도-검증-공핍층-폭">AI 유도 검증: 공핍층 폭</h3>
+<p>식 \(W = \sqrt{\frac{2\varepsilon_s V_{bi}}{q}\left(\frac{1}{N_A} + \frac{1}{N_D}\right)} \;\approx\; \sqrt{\frac{2\varepsilon_s V_{bi}}{q N_D}} \quad (N_A \gg N_D)\)을 먼저 혼자 유도한다. 출발점은 Poisson 방정식 \(\nabla \cdot (\varepsilon \nabla \psi) = -q\,(p - n + N_D^{+} - N_A^{-})\)이다. 공핍층 안에는 이동 캐리어가 없고 도펀트가 모두 이온화되어 있다고 보고, 양쪽 공핍 전하가 같다는 조건, 전계를 한 번 적분해 얻는 삼각형 전계 분포, 전위를 한 번 더 적분해 얻는 전위차가 Vbi와 같다는 조건을 차례로 쓴다. 자기 유도를 마친 뒤 코드 4.2로 AI에게 같은 유도를 시키고 단계별로 비교한다.</p>
+<div class="code"><div class="cap"><b>코드 4.2</b> 공핍층 폭 유도를 요청하는 질의 양식. 단계마다 가정을 따로 적게 한다.<button class="copy" type="button">복사</button></div><pre><code>1차원 계단 pn 접합의 열평형 공핍층 폭 W를 Poisson 방정식에서 유도하라.
+각 단계마다 (쓴 식) (그 단계에서 새로 들인 가정)을 따로 적어라.
+마지막에 NA &gt;&gt; ND일 때의 근사식과, 그 근사가 성립하지 않는 조건을 적어라.
+바이어스 V가 걸리면 식이 어떻게 바뀌는지도 한 줄로 적어라.</code></pre></div>
+<ol><li>AI의 각 단계를 자기 유도와 나란히 놓고, 식이 다음 식으로 넘어가는 대수가 맞는지 확인한다(①). 틀린 단계는 번호와 함께 기록한다.</li><li>AI가 적은 가정 목록에 공핍 근사, 완전 이온화, 계단 접합, 1차원, 열평형이 모두 들어 있는지 본다. 빠진 가정이 있으면 그 가정이 어느 단계에서 몰래 쓰였는지 찾는다(①).</li><li>근사식의 조건(NA ≫ ND)과 공핍층이 옅은 쪽으로 퍼진다는 결론이 4주차 강의와 일치하는지 확인한다(①).</li><li>이 주차의 값을 넣어 W를 직접 계산하고 4주차 강의의 손계산 값과 비교한다. 이때 εs와 N의 단위를 cm 기준으로 맞춘 뒤 마지막에 µm로 바꾼다(①). 4주차 강의처럼 Nd를 바꾼 실험을 복사본에서 실행하여 W가 식의 예측대로 변하는지 확인할 수 있다(②).</li></ol>
+<h3 id="ai에게-리뷰-받기">AI에게 리뷰 받기</h3>
+<p>감별 기록표와 자기 유도를 모두 마친 뒤에만 코드 4.3로 AI의 리뷰를 받는다. AI의 지적도 다시 ①~④로 판정해야 하는 하나의 주장일 뿐이다. AI가 지적한 내용이 이 주차의 근거로 확인되면 받아들이고, 확인되지 않으면 &#x27;불확실&#x27;로 남겨 질문 목록에 올린다.</p>
+<div class="code"><div class="cap"><b>코드 4.3</b> 자기 감별 결과와 유도를 리뷰받는 질의 양식. 지적만 받는다.<button class="copy" type="button">복사</button></div><pre><code>아래는 내가 혼자 작성한 (1) 오류 감별 결과와 (2) 공핍층 폭 유도이다.
+[내 감별 기록표]
+[내 유도]
+
+규칙:
+1. 고친 전체 답은 주지 말고 지적만 해라.
+2. 지적은 많아야 5개, 각각 (어디가) (무엇이) (왜) (어떤 식·시뮬레이션으로 확인할 수 있는지)를 적어라.
+3. 확신이 없으면 &#x27;불확실&#x27;이라고 표시해라.
+4. 덱에 관한 지적은 Silvaco Victory Device 문법 기준으로만 하고 Atlas 문법은 쓰지 마라.</code></pre></div>
+<div class="box tip"><div class="boxt">실무 팁</div><p>단위: 덱의 좌표와 간격은 µm, 식 \(W = \sqrt{\frac{2\varepsilon_s V_{bi}}{q}\left(\frac{1}{N_A} + \frac{1}{N_D}\right)} \;\approx\; \sqrt{\frac{2\varepsilon_s V_{bi}}{q N_D}} \quad (N_A \gg N_D)\)과 \(L_D = \sqrt{\frac{\varepsilon_s kT}{q^2 N}}\)의 계산은 cm 단위로 한다. 단위를 섞으면 자릿수가 10⁴배 틀린다.</p><p>부호: 순 도핑 \(N_{net} = N_D - N_A\)이 양수이면 n형, 음수이면 p형이다. y는 아래로 갈수록 커지고 산화막은 y &lt; 0에 둔다(4주차 강의).</p><p>자릿수: 공핍층 폭과 접합부 간격의 비, 디바이 길이와 표면 간격의 비가 4주차 강의의 크기와 같은 자릿수인지 본다.</p><p>가정: 식 \(W = \sqrt{\frac{2\varepsilon_s V_{bi}}{q}\left(\frac{1}{N_A} + \frac{1}{N_D}\right)} \;\approx\; \sqrt{\frac{2\varepsilon_s V_{bi}}{q N_D}} \quad (N_A \gg N_D)\)은 공핍 근사와 계단 접합, 식 \(V_t = V_{FB} + 2\phi_F + \frac{\sqrt{2\varepsilon_s q N_A (2\phi_F)}}{C_{ox}}, \qquad V_{FB} = \Phi_m - \Phi_s\)는 장채널과 산화막 전하 무시를 가정한다. 소자 단독 방식의 계단 접합은 공정으로 만든 완만한 접합과 다르다(강의의 표「공정 경유 방식과 소자 단독 방식의 비교」).</p><p>문법: 이 강의의 예제 덱 첫 줄은 GO victorydevice simflags=&quot;-P 1&quot;이다(강의의 표「덱 머리 부분의 명령」). go atlas 같은 다른 도구의 문법이나 매뉴얼에 없는 인자가 섞이지 않았는지 본다.</p></div>
+<p>AI를 쓴 뒤에는 그 주의 &#x27;AI 사용 기록&#x27;에 물은 것, 받아들인 것, 틀린 것과 그것을 알아챈 근거(①~④)를 적는다. 이 기록은 형성 평가 자료이며 별도로 채점하지 않는다. AI에게는 개인정보, 시험 문제, 과제의 답을 보내지 않는다.</p></div></main></div>
+<footer><div class="wrap">TCAD를 이용한 반도체 소자 시뮬레이션과 설계 · AX 교과목 (AI 활용 학습·AI 채점 피드백) · 생성 2026-12-03</div></footer>
+</body></html>

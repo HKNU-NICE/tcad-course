@@ -1,0 +1,116 @@
+# Lab 7 (Week 10) - Diffusion -> junction, then a compact Process -> Mesh -> Device flow
+# Part A (STEP 1-3): boron implant into n-Si, as-implanted vs annealed profile.
+# Part B (STEP 4-8): planar NMOS by process, re-mesh, IdVg.
+# ASCII only. Do NOT force DIF.SOLVER=PARDISO in Victory Process (use the default solver). Device runs -P 1.
+
+# ===== STEP 1 : n-type substrate for the junction study =====
+GO victoryprocess simflags="-P 1"
+SET Tann=20           # anneal time [min]
+SET Temp=1000         # anneal temperature [C]
+INIT material=silicon orientation=100 dopants=phosphorus dopingvalues=1.0e16 \
+ from=0 to=0.2 depth=2.0 gasheight=0.2 resolution=0.02 meshdepth=2 flow.dim=2D_xz
+LINE z location=0    spacing=0.004
+LINE z location=0.5  spacing=0.01
+LINE z location=2.0  spacing=0.1
+EXPORT name="step1.str"
+
+# ===== STEP 2 : boron implant (analytic model), as-implanted profile =====
+IMPLANT boron energy=30 dose=1.0e14 tilt=7 rotation=0
+EXPORT name="step2.str"
+
+# ===== STEP 3 : drive-in anneal (inert ambient) =====
+DIFFUSE time=$Tann min temperature=$Temp
+EXPORT name="step3.str"
+
+GO victoryextract simflags="-P 1"
+LOAD in="step2.str"
+EXTRACT.depth name="xj_asimpl" x.val=0.1 field="Boron" value=1.0e16 regions=silicon
+EXTRACT.profile name=b0 x.val=0.1 axis=z field="Boron" regions=silicon csvfile=lab7_asimpl.csv
+LOAD in="step3.str"
+EXTRACT.depth name="xj_anneal" x.val=0.1 field="Boron" value=1.0e16 regions=silicon
+EXTRACT.profile name=b1 x.val=0.1 axis=z field="Boron" regions=silicon csvfile=lab7_anneal.csv
+
+# ===== STEP 4 : NMOS process up to the S/D implant (see Lab 6) =====
+GO victoryprocess simflags="-P 1"
+SET Lg=0.5            # gate length [um]
+SET Xmax=$Lg+0.5      # lateral domain [um]
+SET Tox=0.008
+SET Tpoly=0.15
+SET Tspc=0.04
+SET Gx1=0.25
+SET Gx2=$Lg+0.25
+SET Mx1=0.17
+SET Mx2=$Lg+0.33
+INIT material=silicon orientation=100 dopants=boron resistivity=0.2 \
+ from=0 to=$Xmax depth=0.6 gasheight=0.3 resolution=0.01 meshdepth=2 flow.dim=2D_xz
+LINE x location=0      spacing=0.05
+LINE x location=$Gx1   spacing=0.008
+LINE x location=$Gx2   spacing=0.008
+LINE x location=$Xmax  spacing=0.05
+LINE z location=0      spacing=0.004
+LINE z location=0.1    spacing=0.02
+LINE z location=0.6    spacing=0.1
+DEPOSIT material=oxide thickness=$Tox conformal
+DEPOSIT material=polysilicon thickness=$Tpoly conformal \
+ dopants=phosphorus dopingvalues=1.0e20 doping.activate=full
+ETCH dry material="polysilicon,oxide" thickness=$Tpoly+$Tox left.to.x=$Gx1
+ETCH dry material="polysilicon,oxide" thickness=$Tpoly+$Tox right.to.x=$Gx2
+IMPLANT arsenic energy=10 dose=5.0e13 tilt=0 rotation=0 bca n.ion=5000 plus.n
+DEPOSIT conformal material=nitride thickness=$Tspc
+ETCH dry material=nitride thickness=$Tspc+0.015
+IMPLANT arsenic energy=40 dose=2.0e15 tilt=0 rotation=0 bca n.ion=5000 plus.n
+EXPORT name="step4.str"
+
+# ===== STEP 5 : activation anneal (spike) and S/D metal =====
+DIFFUSE time=10 sec temperature=600 t.final=1000
+DIFFUSE time=5  sec temperature=1000
+DIFFUSE time=10 sec temperature=1000 t.final=600
+DEPOSIT material=aluminum thickness=0.05 conformal left.to.x=$Mx1
+DEPOSIT material=aluminum thickness=0.05 conformal right.to.x=$Mx2
+EXPORT name="step5.str"
+
+GO victoryextract simflags="-P 1"
+LOAD in="step5.str"
+EXTRACT.depth name="xj_sd" x.val=0.1 field=net value=0 regions=silicon
+
+# ===== STEP 6 : re-mesh for the device simulation =====
+GO victorymesh simflags="-P 1"
+LOAD in=step5.str
+LINE x location=0      spacing=0.05
+LINE x location=$Gx1   spacing=0.006
+LINE x location=$Gx2   spacing=0.006
+LINE x location=$Xmax  spacing=0.05
+LINE z location=-0.2   spacing=0.05
+LINE z location=0      spacing=0.003
+LINE z location=0.05   spacing=0.008
+LINE z location=0.2    spacing=0.04
+LINE z location=0.6    spacing=0.1
+REMESH conformal
+SAVE out=step6.str
+
+# ===== STEP 7 : device structure, electrodes, models =====
+GO victorydevice simflags="-P 1"
+SET Xs=0.08
+SET Xd=$Xmax-0.08
+SET Xg=$Xmax/2
+SET Vd=0.05
+MESH infile=step6.str
+ELECTRODE name=source    coor.region=($Xs, -0.03)
+ELECTRODE name=drain     coor.region=($Xd, -0.03)
+ELECTRODE name=gate      coor.region=($Xg, -0.08)
+ELECTRODE name=substrate bottom
+CONTACT name=gate workfunction=4.5
+MODELS cvt srh fldmob temperature=300 print
+METHOD gummel newton trap
+SOLVE init
+SAVE outfile=step7.str
+
+# ===== STEP 8 : IdVg at Vd = 0.05 V =====
+SOLVE vdrain=0.01
+SOLVE vdrain=$Vd
+LOG outfile=lab7_idvg.log
+SOLVE vgate=0.0
+SOLVE vstep=0.05 vfinal=2.0 name=gate
+LOG off
+SAVE outfile=step8.str
+QUIT

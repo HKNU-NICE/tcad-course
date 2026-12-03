@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>실습 3 PN 다이오드의 정류·C-V·항복 특성과 에너지 밴드 · TCAD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/style.css"><script defer src="../assets/site.js"></script>
+</head><body>
+<header class="top"><div class="wrap"><a class="brand" href="../index.html">TCAD<span>소자 시뮬레이션과 설계</span></a>
+<button class="menu" type="button" aria-label="메뉴">☰</button><nav><a href="../index.html">홈</a><a href="../schedule.html">주차별 일정</a><a href="../labs.html" class="on">실습</a><a href="../projects.html">프로젝트</a><a href="../grading.html">평가</a><a href="../ai.html">AI 활용</a><a href="../start.html">시작하기</a></nav></div></header>
+<div class="wrap main withtoc"><aside class="toc"><div class="toct">차례</div><a class="l2" href="#실습-3-pn-다이오드의-정류-c-v-항복-특성과-에너지-밴드">실습 3  PN 다이오드의 정류·C-V·항복 특성과 에너지 밴드</a><a class="l3" href="#단계-1-p-n-n-다이오드-구조를-정의한다">단계 1  p+/n/n+ 다이오드 구조를 정의한다</a><a class="l3" href="#단계-2-물리-모델을-정하고-평형-에너지-밴드를-본다">단계 2  물리 모델을 정하고 평형 에너지 밴드를 본다</a><a class="l3" href="#단계-3-순방향-i-v에서-이상계수를-추출한다">단계 3  순방향 I-V에서 이상계수를 추출한다</a><a class="l3" href="#단계-4-c-v에서-도핑과-내부-전위를-추출한다">단계 4  C-V에서 도핑과 내부 전위를 추출한다</a><a class="l3" href="#단계-5-역방향-i-v로-애벌란치-항복을-찾는다">단계 5  역방향 I-V로 애벌란치 항복을 찾는다</a><a class="l3" href="#ai-활용-항복전압-어림식을-받고-시뮬레이션과-비교한다">AI 활용  항복전압 어림식을 받고 시뮬레이션과 비교한다</a><a class="l3" href="#기준-결과">기준 결과</a><a class="l3" href="#실습-과제">실습 과제</a><a class="l3" href="#제출물">제출물</a></aside><main><div class="crumb"><a href="../labs.html">실습</a> › 실습 3</div><h1>실습 3  PN 다이오드의 정류·C-V·항복 특성과 에너지 밴드</h1><p class="sub">5주차</p><div class="cards two"><div class="card"><h3>준비 파일</h3><p><a href="../files/labs/lab3/lab3_pn_diode.in"><code>lab3_pn_diode.in</code></a></p></div><div class="card"><h3>제출 (GitHub Classroom)</h3><ul><li><code>lab3_fwd.log</code> — 순방향 I-V (0 -&gt; 1.0 V)</li><li><code>lab3_cv.log</code> — 1 MHz C-V (0 -&gt; -5 V)</li><li><code>lab3_rev.log</code> — 역방향 I-V와 항복 (0 -&gt; 항복, compliance 정지)</li><li><code>task1_t_*.log</code> — 과제 1: T = 300, 350, 400 K 순방향 I-V</li><li><code>task2_cv_*.log</code> — 과제 2: Nd = 1e16, 2e16, 4e16 C-V</li><li><code>task2_rev_*.log</code> — 과제 2: Nd = 1e16, 2e16, 4e16 역방향 I-V</li><li><code>report.md</code> — 결과 표(행 키 = metrics id), 과제 답, AI 사용 기록</li><li><code>report.md</code> — 결과 표·과제 답·AI 사용 기록</li></ul><span class="btn off" title="학기 시작 시 공지">과제 초대 링크: 학기 시작 시 공지</span></div></div><h2 id="실습-3-pn-다이오드의-정류-c-v-항복-특성과-에너지-밴드">실습 3  PN 다이오드의 정류·C-V·항복 특성과 에너지 밴드</h2>
+<p>이 실습은 PN 다이오드 하나로 소자 특성 분석의 기본 측정 네 가지를 모두 해 본다. 순방향 I-V에서 이상계수를, 소신호 교류 해석으로 얻은 C-V에서 도핑 농도와 내부 전위를, 역방향 I-V에서 애벌란치 항복전압을 추출하고, 평형과 순방향 바이어스의 에너지 밴드 그림으로 이 특성들이 어디서 오는지 확인한다. 구조는 실습 2와 같은 방식(MESH, REGION, ELECTRODE, DOPING)으로 정의하되, 항복 해석을 위해 n 영역을 10 µm 가까이 두껍게 하고 바닥에 n+ 접촉층을 둔 p+/n/n+ 다이오드를 쓴다.</p>
+<p>준비물은 덱 파일 lab3_pn_diode.in 하나이다. DeckBuild에서 열어 F9로 실행하면 곡선 파일 세 개(lab3_fwd.log, lab3_cv.log, lab3_rev.log)와 구조 파일 네 개(step1, step2, step3, step5.str)가 생긴다. 단계 표지 &#x27;# ===== STEP k&#x27;까지 끊어 실행하면서 각 파일을 Victory Visual과 TonyPlot으로 확인한다.</p>
+<div class="code"><div class="cap"><b>코드 5.1</b> 덱의 머리: 실습 변수<button class="copy" type="button">복사</button></div><pre><code>GO victorydevice simflags=&quot;-P 1&quot;
+
+SET Na=1.0e18         # p+ anode doping [cm-3]
+SET Nd=1.0e16         # n drift doping [cm-3]
+SET T=300             # lattice temperature [K]</code></pre></div>
+<p>코드 5.1의 Nd와 T가 실습 과제에서 바꿀 변수이다. Nd는 C-V의 기울기와 항복전압을, T는 순방향 전압을 바꾼다.</p>
+<h3 id="단계-1-p-n-n-다이오드-구조를-정의한다">단계 1  p+/n/n+ 다이오드 구조를 정의한다</h3>
+<p>구조 정의 문장은 실습 2와 같다. 달라진 점은 세 가지이다. 첫째, n 영역을 0.5 µm에서 10 µm까지로 늘렸다. Nd = 1e16 /cm³인 계단 접합에서 공핍층 폭은 \(W \approx \sqrt{2\varepsilon_s (V_{bi}+V_R)/(qN_d)}\)이므로 역전압 50 V 부근에서 약 2.6 µm에 이른다(같은 전압에서 Nd = 1e15 /cm³라면 약 8 µm). 9.5 µm 두께의 n 영역은 이보다 충분히 두꺼워 공핍층이 바닥 전극에 닿지 않는다. n 영역이 공핍층보다 얇으면 공핍층이 바닥 전극에 닿아 항복전압이 구조 두께에 좌우된다. 둘째, 바닥 1 µm에 1e19 /cm³의 n+ 층을 더해 음극 접촉을 좋게 했다. 셋째, 1차원 구조이므로 가로 격자는 0.25 µm로 성기게 두고, 접합 부근 세로 간격은 2 nm로 더 촘촘하게 했다.</p>
+<div class="code"><div class="cap"><b>코드 5.2</b> 단계 1: 구조 정의<button class="copy" type="button">복사</button></div><pre><code>MESH space.mult=1.0
+x.mesh location=0.0   spacing=0.25
+x.mesh location=1.0   spacing=0.25
+y.mesh location=0.0   spacing=0.01
+y.mesh location=0.4   spacing=0.01
+y.mesh location=0.5   spacing=0.002
+y.mesh location=0.7   spacing=0.02
+y.mesh location=3.0   spacing=0.1
+y.mesh location=10.0  spacing=0.1
+y.mesh location=11.0  spacing=0.2
+REGION number=1 material=silicon
+ELECTRODE name=anode   top
+ELECTRODE name=cathode bottom
+DOPING uniform p.type conc=$Na  y.min=0    y.max=0.5
+DOPING uniform n.type conc=$Nd  y.min=0.5  y.max=11.0
+DOPING uniform n.type conc=1e19 y.min=10.0 y.max=11.0
+SAVE outfile=step1.str</code></pre></div>
+<p>DOPING 줄에 x 범위를 적지 않으면 상자는 가로 방향 전체를 덮는다. 셋째 DOPING 줄의 n+ 상자는 둘째 줄의 n 상자와 10~11 µm에서 겹치므로 그 구간의 농도는 1e19 + 1e16으로 더해진다. step1.str의 수직 단면이 그림 5.1이다.</p>
+<figure><img loading="lazy" src="../img/w05_step1_doping.png" alt="그림 5.1"><figcaption><b>그림 5.1</b> 단계 1의 결과(step1.str). 표면 0.5 µm의 p+ 양극(1e18), 0.5~10 µm의 n 영역(1e16), 바닥 1 µm의 n+ 접촉층(1e19)으로 이루어진다.</figcaption></figure>
+<div class="box tip"><div class="boxt">실무 팁</div><p>항복을 해석할 때는 항복전압에서의 공핍층 폭보다 저농도 영역을 두껍게 잡는다. 그렇지 않으면 관통(reach-through) 항복이 되어 다른 물리를 보게 된다.</p></div>
+<h3 id="단계-2-물리-모델을-정하고-평형-에너지-밴드를-본다">단계 2  물리 모델을 정하고 평형 에너지 밴드를 본다</h3>
+<p>MODELS 줄은 실습 2와 같고, 세 줄이 새로 들어간다. IMPACT selb는 Selberherr 충돌 이온화 모델을 켜서 높은 전계에서 캐리어가 전자-정공 쌍을 만드는 애벌란치 증배를 계산하게 한다. 낮은 전압에서는 효과가 없으므로 처음부터 켜 두어도 순방향과 C-V 결과는 달라지지 않는다. OUTPUT con.band val.band는 전도대(Ec)와 가전자대(Ev) 에너지를 구조 파일에 저장하게 하며, 이것이 있어야 밴드 그림을 그릴 수 있다. METHOD의 maxtraps=10은 수렴하지 않을 때 바이어스 간격을 최대 10번까지 줄이도록 허용한다.</p>
+<div class="code"><div class="cap"><b>코드 5.3</b> 단계 2: 모델과 평형 해<button class="copy" type="button">복사</button></div><pre><code>MODELS conmob fldmob srh auger bgn temperature=$T print
+IMPACT selb
+OUTPUT con.band val.band
+METHOD gummel newton trap maxtraps=10
+SOLVE init
+SAVE outfile=step2.str</code></pre></div>
+<div class="tbl"><div class="cap"><b>표 5.1</b> 단계 2에서 새로 쓰인 명령</div><table><thead><tr><th>명령</th><th>의미 / 설명</th></tr></thead><tbody><tr><td><code>IMPACT selb</code></td><td>충돌 이온화(애벌란치) 모델. 이온화율 \(\alpha = a\,\exp(-b/E)\)의 국소 전계 모델</td></tr><tr><td><code>OUTPUT con.band val.band</code></td><td>Conduction/Valence Band Energy를 .str에 저장</td></tr><tr><td><code>METHOD ... maxtraps=10</code></td><td>trap에 의한 바이어스 간격 축소 허용 횟수</td></tr><tr><td><code>SOLVE init</code></td><td>0 V 열평형 해</td></tr></tbody></table></div>
+<p>Victory Visual에서 step2.str을 열고 Conduction Band Energy를 고른 뒤 수직 절단선을 그으면 그림 5.2와 같은 밴드 그림을 얻는다. 평형에서는 전자와 정공의 준페르미 준위(Electron QFL, Hole QFL)가 하나로 겹쳐 0 eV에서 평탄하다. 전류가 흐르지 않는다는 뜻이다. 접합에서 밴드가 휘는 정도(n 쪽과 p 쪽 Ec의 차이)는 기준 실행에서 0.772 eV이며, 이것이 q·Vbi이다.</p>
+<figure><img loading="lazy" src="../img/w05_step2_band_eq.png" alt="그림 5.2"><figcaption><b>그림 5.2</b> 단계 2의 결과(step2.str, 0 V). 페르미 준위가 평탄하고, 접합(y = 0.5 µm)에서 밴드가 0.772 eV 휘어 전위 장벽을 이룬다.</figcaption></figure>
+<div class="box tip"><div class="boxt">실무 팁</div><p>양극 표면(y = 0) 바로 아래에서 EFn이 아래로 꺾이는 것은 옴 접촉 경계조건 때문이며 소자 내부의 물리와는 무관하다.</p></div>
+<h3 id="단계-3-순방향-i-v에서-이상계수를-추출한다">단계 3  순방향 I-V에서 이상계수를 추출한다</h3>
+<p>순방향 스윕을 0.6 V에서 한 번 끊고 구조를 저장한 뒤 1.0 V까지 이어 간다. 하나의 LOG 안에서 SOLVE를 나누어도 기록은 끊기지 않는다. 이상계수(ideality factor) n은 \(I \propto \exp(qV/nkT)\)에서 정의되며, 로그 전류의 기울기로 \(n = 1/(V_t\, d\ln I/dV)\), \(V_t = kT/q = 0.025852\,\mathrm{V}\)로 구한다.</p>
+<div class="code"><div class="cap"><b>코드 5.4</b> 단계 3: 순방향 스윕과 0.6 V 구조 저장<button class="copy" type="button">복사</button></div><pre><code>LOG outfile=lab3_fwd.log
+SOLVE vanode=0.0
+SOLVE vstep=0.025 vfinal=0.6 name=anode
+SAVE outfile=step3.str
+SOLVE vstep=0.025 vfinal=1.0 name=anode
+LOG off</code></pre></div>
+<p>그림 5.3의 오른쪽은 이웃한 두 점의 기울기로 구한 국소 이상계수이다. 0.45~0.65 V에서 n은 1.04로 확산 전류가 지배하고, 0.1~0.3 V에서는 1.72로 공핍층 재결합(SRH) 전류가 지배한다. 0.8 V를 넘으면 고주입과 직렬 저항 때문에 다시 커진다. 같은 도핑의 실습 2 다이오드보다 0.7 V 전류가 작은 것(1.77e-7 대 8.10e-7 A/µm)은 n 영역이 두꺼워져 주입된 정공의 농도 기울기가 완만해졌기 때문이다. 짧은 다이오드에서는 정공이 곧바로 음극에서 재결합하므로 기울기가 가파르다.</p>
+<figure><img loading="lazy" src="../img/w05_step3_forward.png" alt="그림 5.3"><figcaption><b>그림 5.3</b> 단계 3의 결과(lab3_fwd.log). 왼쪽은 순방향 I-V와 0.45~0.65 V 직선 맞춤(n = 1.04), 오른쪽은 전압에 따른 국소 이상계수이다.</figcaption></figure>
+<p>0.6 V에서 저장한 step3.str의 밴드(그림 5.4)에서는 두 준페르미 준위가 0.6 eV 벌어져 있다. 이 분리가 곧 인가 전압 qVa이며, 장벽이 0.6 eV만큼 낮아져 확산 전류가 흐를 수 있게 된다.</p>
+<figure><img loading="lazy" src="../img/w05_step3_band_fwd.png" alt="그림 5.4"><figcaption><b>그림 5.4</b> 단계 3의 0.6 V 에너지 밴드(step3.str). EFn과 EFp가 공핍층을 지나며 qVa = 0.6 eV만큼 벌어진 채 유지되고, 접합 장벽은 평형보다 낮다.</figcaption></figure>
+<div class="box tip"><div class="boxt">실무 팁</div><p>이상계수는 어느 전압 구간에서 추출했는지를 반드시 함께 적는다. 구간에 따라 1에서 2 사이의 다른 값이 나온다.</p></div>
+<h3 id="단계-4-c-v에서-도핑과-내부-전위를-추출한다">단계 4  C-V에서 도핑과 내부 전위를 추출한다</h3>
+<p>SOLVE 줄 끝에 ac freq=1e6을 붙이면 각 직류 바이어스 점에서 1 MHz 소신호 교류 해석을 함께 풀어 전극 사이의 정전용량과 컨덕턴스를 로그에 기록한다. 순방향 1.0 V에서 바로 0 V로 가면 변화가 크므로 0.5 V를 거쳐 돌아온 뒤, 0 V에서 -5 V까지 0.25 V씩 내린다.</p>
+<div class="code"><div class="cap"><b>코드 5.5</b> 단계 4: 소신호 C-V<button class="copy" type="button">복사</button></div><pre><code>SOLVE vanode=0.5
+SOLVE vanode=0.0
+LOG outfile=lab3_cv.log
+SOLVE vanode=0.0 ac freq=1e6
+SOLVE vstep=-0.25 vfinal=-5.0 name=anode ac freq=1e6
+LOG off</code></pre></div>
+<p>lab3_cv.log에는 양극-음극 사이의 정전용량과 컨덕턴스가 여러 열로 기록된다. TonyPlot에서 anode-cathode 정전용량 열을 y축으로 고른다. 기록된 값은 2차원 계산의 단위 두께당 값(F/µm)이므로, 폭 1 µm인 이 소자에서 면적 1e-8 cm²로 나누면 단위 면적당 정전용량이 된다. 한쪽 계단 접합의 공핍층 정전용량은 식 (5.1)를 따르므로 \(1/C^2\)을 전압에 대해 그리면 직선이 되고, 기울기에서 Nd를, 전압축 절편에서 Vbi를 얻는다.</p>
+<div class="eq">\[\frac{1}{C^2} = \frac{2\,(V_{bi} - V_a)}{q\,\varepsilon_s N_d}\]<span class="eqn">(5.1)</span></div>
+<p>그림 5.5의 오른쪽처럼 0 V와 -5 V 두 점을 잇는 직선으로 계산하면 Nd = 9.96e15 /cm³, Vbi = 0.73 V가 나온다. 덱에 넣은 Nd = 1e16과 0.4 % 안에서 일치하므로 C-V가 도핑 측정에 쓰이는 이유를 확인할 수 있다. 0 V의 정전용량은 3.37e-16 F/µm, -5 V에서는 1.20e-16 F/µm이다.</p>
+<figure><img loading="lazy" src="../img/w05_step4_cv.png" alt="그림 5.5"><figcaption><b>그림 5.5</b> 단계 4의 결과(lab3_cv.log). 왼쪽은 1 MHz C-V, 오른쪽은 \(1/C^2\) 그림과 0 V, -5 V 두 점을 잇는 직선이다. 기울기와 절편에서 Nd = 9.96e15 /cm³, Vbi = 0.73 V를 얻는다.</figcaption></figure>
+<div class="box tip"><div class="boxt">실무 팁</div><p>\(1/C^2\)이 직선이 아니면 접합이 계단형이 아니라는 뜻이다(예: 확산으로 만든 경사 접합). 그때는 국소 기울기로 깊이별 농도를 구한다.</p></div>
+<h3 id="단계-5-역방향-i-v로-애벌란치-항복을-찾는다">단계 5  역방향 I-V로 애벌란치 항복을 찾는다</h3>
+<p>역방향 전압을 -10 V까지는 0.5 V 간격으로 내리고 그 지점의 구조를 저장한 뒤, -40 V까지 1 V, 그다음 -70 V까지 0.5 V 간격으로 내린다. 항복이 일어나면 전류가 폭주해 전압 제어 계산이 수렴하지 않으므로, compliance=-5e-12 cname=anode로 양극 전류가 -5e-12 A/µm에 이르면 스윕을 멈추게 했다. 역방향에서 양극 전류는 음수이므로 compliance도 음수로 준다. 양수로 주면 멈추지 않고 항복점을 지나 수렴이 깨진다.</p>
+<div class="code"><div class="cap"><b>코드 5.6</b> 단계 5: 역방향 스윕과 항복<button class="copy" type="button">복사</button></div><pre><code>SOLVE vanode=0.0
+LOG outfile=lab3_rev.log
+SOLVE vanode=0.0
+SOLVE vstep=-0.5 vfinal=-10.0 name=anode
+SAVE outfile=step5.str
+SOLVE vstep=-1.0 vfinal=-40.0 name=anode compliance=-5e-12 cname=anode
+SOLVE vstep=-0.5 vfinal=-70.0 name=anode compliance=-5e-12 cname=anode
+LOG off
+QUIT</code></pre></div>
+<p>그림 5.6의 왼쪽에서 누설 전류는 -10 V에서 1.14e-14 A/µm로 작다가, 40 V를 넘으면서 충돌 이온화에 의한 증배로 늘기 시작하고 52 V 부근에서 급격히 치솟는다. 전류가 1e-12 A/µm를 넘는 전압을 항복전압 BV로 정의하면 기준 실행의 BV는 52.4 V이며, 스윕은 -53.5 V에서 compliance에 걸려 멈췄다. 오른쪽은 -10 V에서의 전계 분포로, 최대 전계 1.8e5 V/cm가 접합에 있고 n 쪽으로 직선적으로 줄어드는 삼각형 모양이다. 전압을 더 올리면 최대 전계가 실리콘의 임계 전계(약 4e5 V/cm 안팎)에 이르러 항복이 일어난다.</p>
+<figure><img loading="lazy" src="../img/w05_step5_breakdown.png" alt="그림 5.6"><figcaption><b>그림 5.6</b> 단계 5의 결과. 왼쪽은 역방향 I-V(lab3_rev.log)와 BV 판정선(1e-12 A/µm), 오른쪽은 0 V(step2.str)와 -10 V(step5.str)의 전계 분포이다.</figcaption></figure>
+<div class="box tip"><div class="boxt">실무 팁</div><p>항복전압의 정의(판정 전류)는 보고서마다 다르다. 값을 적을 때는 판정 기준을 함께 적는다.</p><p>IMPACT selb를 빼고 같은 스윕을 하면 -70 V까지 전류가 치솟지 않는다. 항복이 충돌 이온화 모델에서 온다는 것을 확인하는 좋은 방법이다.</p></div>
+<h3 id="ai-활용-항복전압-어림식을-받고-시뮬레이션과-비교한다">AI 활용  항복전압 어림식을 받고 시뮬레이션과 비교한다</h3>
+<p>AI 도구는 교과서 공식을 빠르게 찾아 주지만, 공식의 적용 조건이나 계수를 틀리게 말하는 일이 있다. 이 단계에서는 AI가 내놓은 항복전압 어림값을 시뮬레이션 결과와 비교해, 어디까지 믿을 수 있는지 판단한다.</p>
+<ol><li>AI 도구에 &#x27;Si p+/n 계단 접합, Nd = 1e16 /cm³의 애벌란치 항복전압을 어림하는 식과 값&#x27;을 묻는다. 출처(교과서 이름)도 함께 요구한다.</li><li>AI가 준 식과 값을 단계 5의 BV(52.4 V)와 비교하고 상대 오차를 계산한다.</li><li>AI가 제시한 식의 적용 조건(한쪽 계단 접합, 평면 접합, 관통 없음)이 이 덱의 구조에 맞는지 단계 1의 구조로 확인한다.</li><li>AI에게 compliance 매개변수의 부호 규칙을 물어보고, 단계 5의 설명(역방향 양극 전류는 음수)과 일치하는지 확인한다. 필요하면 compliance=5e-12로 바꾸어 실행해 본다.</li><li>맞은 점과 틀린 점을 report.md의 &#x27;AI 사용 기록&#x27;에 적는다.</li></ol>
+<div class="box note"><div class="boxt">참고</div><p>교과서의 어림식은 대개 임계 전계가 농도에 따라 조금씩 변하는 것을 맞춤 계수로 넣은 경험식이다. 시뮬레이션과 10~20 % 차이가 나는 것은 이상한 일이 아니며, 그 차이를 모델(selb 계수)과 판정 기준으로 설명할 수 있으면 된다.</p></div>
+<h3 id="기준-결과">기준 결과</h3>
+<p>표 5.2는 덱을 수정 없이 실행한 기준 결과이다. 같은 덱이므로 전압은 0.01~0.5 V, 전류와 정전용량은 5~10 % 안에서 일치해야 한다.</p>
+<div class="tbl"><div class="cap"><b>표 5.2</b> 실습 3의 기준 추출값</div><table><thead><tr><th>지표</th><th>정의</th><th>기준값</th></tr></thead><tbody><tr><td>이상계수(확산)</td><td>lab3_fwd.log, 0.45~0.65 V 이상계수</td><td>1.04</td></tr><tr><td>이상계수(재결합)</td><td>lab3_fwd.log, 0.10~0.30 V 이상계수</td><td>1.72</td></tr><tr><td>순방향 전류</td><td>lab3_fwd.log, Va = 0.7 V의 |I|</td><td>1.77e-7 A/µm</td></tr><tr><td>C(0 V)</td><td>lab3_cv.log, Va = 0 V의 정전용량</td><td>3.37e-16 F/µm</td></tr><tr><td>C(-5 V)</td><td>lab3_cv.log, Va = -5 V의 정전용량</td><td>1.20e-16 F/µm</td></tr><tr><td>Nd (C-V)</td><td>C(0 V), C(-5 V)로 계산한 Nd (식 (5.1)의 기울기)</td><td>9.96e15 /cm³</td></tr><tr><td>Vbi (C-V)</td><td>C(0 V), C(-5 V)로 계산한 Vbi (절편)</td><td>0.726 V</td></tr><tr><td>역방향 누설</td><td>lab3_rev.log, Va = -10 V의 |I|</td><td>1.14e-14 A/µm</td></tr><tr><td>BV</td><td>lab3_rev.log, |I| = 1e-12 A/µm가 되는 Va</td><td>-52.4 V</td></tr></tbody></table></div>
+<h3 id="실습-과제">실습 과제</h3>
+<ol><li>(과제 1) T를 300, 350, 400 K로 바꾸어 실행하고 순방향 곡선을 task1_t_300.log, task1_t_350.log, task1_t_400.log로 저장하라. 전류가 1e-6 A/µm가 되는 전압이 온도에 따라 어떻게 변하는지 mV/K 단위로 구하고, 진성 캐리어 농도 \(n_i \propto T^{3/2}\exp(-E_g/2kT)\)의 온도 의존성으로 설명하라.</li><li>(과제 2) Nd를 1e16, 2e16, 4e16 /cm³로 바꾸어 실행하고 C-V와 역방향 곡선을 task2_cv_10.log, task2_cv_20.log, task2_cv_40.log와 task2_rev_10.log, task2_rev_20.log, task2_rev_40.log로 저장하라(파일명의 숫자는 Nd를 1e15 단위로 적은 값). 0 V 정전용량과 항복전압이 Nd에 따라 어떻게 변하는지 그래프로 그리고, 공핍층 폭과 최대 전계로 설명하라.</li><li>(과제 3, AI 활용) 과제 2를 실행하기 전에 AI 도구에게 Nd = 2e16, 4e16에서의 항복전압 예측값을 묻고 기록하라. 과제 2의 시뮬레이션 BV와 비교해 Nd에 대한 의존 지수(BV ∝ Nd^-m의 m)를 양쪽에서 구하고, 차이를 report.md의 &#x27;AI 사용 기록&#x27;에 적어라.</li></ol>
+<h3 id="제출물">제출물</h3>
+<p>실습 본편과 과제에서 얻은 곡선 파일, 결과 표, 과제 답, AI 사용 기록을 제출한다. 구체적인 제출 파일 목록과 형식은 과제 안내서를 따른다.</p></main></div>
+<footer><div class="wrap">TCAD를 이용한 반도체 소자 시뮬레이션과 설계 · AX 교과목 (AI 활용 학습·AI 채점 피드백) · 생성 2026-12-03</div></footer>
+</body></html>

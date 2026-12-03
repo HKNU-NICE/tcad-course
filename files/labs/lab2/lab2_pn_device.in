@@ -1,0 +1,54 @@
+# LAB 2 - Victory Device only: define a PN diode and get its first I-V
+# No process simulation. MESH -> REGION -> ELECTRODE -> DOPING -> MODELS -> SOLVE.
+# 2D coordinates: x = lateral, y = depth (y > 0 goes into the silicon).
+# Run step by step in DeckBuild; every step saves a structure (stepk.str).
+GO victorydevice simflags="-P 1"
+
+SET Wdev=1.0          # device width in x [um]
+SET Na=1.0e18         # p+ anode doping [cm-3]
+SET Nd=1.0e16         # n cathode doping [cm-3]
+
+# ===== STEP 1 : MESH (grid lines) and REGION (material) =====
+MESH space.mult=1.0
+x.mesh location=0.0     spacing=0.2
+x.mesh location=$Wdev   spacing=0.2
+y.mesh location=0.0     spacing=0.01
+y.mesh location=0.4     spacing=0.01
+y.mesh location=0.5     spacing=0.004
+y.mesh location=0.6     spacing=0.01
+y.mesh location=1.2     spacing=0.05
+y.mesh location=3.0     spacing=0.2
+REGION number=1 material=silicon
+SAVE outfile=step1.str
+
+# ===== STEP 2 : ELECTRODE (terminals) =====
+ELECTRODE name=anode   top
+ELECTRODE name=cathode bottom
+SAVE outfile=step2.str
+
+# ===== STEP 3 : DOPING (p+ on top, n below; junction at y = 0.5 um) =====
+DOPING uniform p.type conc=$Na x.min=0 x.max=$Wdev y.min=0   y.max=0.5
+DOPING uniform n.type conc=$Nd x.min=0 x.max=$Wdev y.min=0.5 y.max=3.0
+SAVE outfile=step3.str
+
+# ===== STEP 4 : MODELS, METHOD and the equilibrium solution =====
+MODELS conmob fldmob srh auger bgn temperature=300 print
+METHOD gummel newton trap
+SOLVE init
+SAVE outfile=step4.str
+
+# ===== STEP 5 : forward I-V (anode 0 -> 1.0 V) =====
+LOG outfile=lab2_fwd.log
+SOLVE vanode=0.0
+SOLVE vstep=0.05 vfinal=1.0 name=anode
+LOG off
+SAVE outfile=step5.str
+
+# ===== STEP 6 : reverse I-V (anode 0 -> -5 V) =====
+SOLVE vanode=0.0
+LOG outfile=lab2_rev.log
+SOLVE vanode=0.0
+SOLVE vstep=-0.25 vfinal=-5.0 name=anode
+LOG off
+SAVE outfile=step6.str
+QUIT
